@@ -1112,9 +1112,10 @@ h1,h2,h3,p{margin:0}
 .mx .mxtoast{z-index:90}
 /* Spracherkennung (Klaus 30.11.2026, wie Mein Rezeptbuch 0.21.0): Wahl, Stufen, Testfeld – nur Farben der App (Variablen), folgt Farbe, Ton und Kontrast */
 .mx .thema[data-g="spracherkennung"]{min-width:0}
+.mx .thema[data-g="spracherkennung"] .eliste{background:var(--fl)}   /* graue Schrift auf der getönten Fläche fiel in Grün hell unter 4,5:1 (gemessen 4,43) */
 .mx .sr-wahl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px}
 .mx .sr-wahl small{flex-basis:100%;color:var(--muted);font-size:12.5px}
-.mx .sr-wahl .chip[aria-checked=true]{background:var(--akz);color:var(--bg);border-color:var(--akz);font-weight:600}
+.mx .sr-wahl .chip[aria-checked=true]{background:linear-gradient(120deg,var(--kn1),var(--kn2));color:var(--knt);border-color:var(--knr);font-weight:600}   /* wie jeder gedrückte Chip der App */
 .mx .sr-wahl .chip[disabled]{opacity:.5}
 .mx .sr-stufe,.mx .sr-info{cursor:default}
 .mx .sr-stufe>span:not(.sr-knoepfe) small,.mx .sr-info small{display:block;margin-left:0}
@@ -1129,13 +1130,13 @@ h1,h2,h3,p{margin:0}
 .mx .rund.sr-weg{color:var(--rot)}
 .mx.dunkel .rund.sr-weg{color:#ff9d9d}
 .mx .frag-i summary{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:700}
-.mx .sr-test{margin:4px 12px 12px;padding:12px;border:1px solid var(--linie);border-radius:14px;background:var(--fl2);color:var(--ink);min-width:0;display:grid;gap:10px}
+.mx .sr-test{margin:4px 12px 12px;padding:12px;border:1px solid var(--linie);border-radius:14px;background:var(--fl);color:var(--ink);min-width:0;display:grid;gap:10px}
 .mx .sr-kopf{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .mx .sr-chips{display:flex;flex-wrap:wrap;gap:6px}
 .mx .sr-spr{display:inline-flex;align-items:center;gap:6px;flex:1;min-width:160px}
 .mx .sr-spr .ico{color:var(--akz)}
 .mx .sr-spr select{min-height:34px;border-radius:10px;border:1px solid var(--linie);background:var(--fl);color:var(--ink);padding:0 8px;max-width:100%;font:inherit}
-.mx .sr-satz{margin:0;padding:10px 12px;border-radius:10px;background:var(--fl);border:1px solid var(--linie);font-size:1.05em;line-height:1.45;color:var(--ink)}
+.mx .sr-satz{margin:0;padding:10px 12px;border-radius:10px;background:var(--fl2);border:1px solid var(--linie);font-size:1.05em;line-height:1.45;color:var(--ink)}
 .mx .sr-test textarea{width:100%;box-sizing:border-box}
 .mx .sr-los{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .mx .sr-los .knopf.gross{flex:0 1 auto;padding:10px 20px}

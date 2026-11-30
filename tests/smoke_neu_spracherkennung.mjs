@@ -117,31 +117,41 @@ const messen = () => p.evaluate((gr) => {
   const misch = (o, u) => [0, 1, 2].map((i) => o[i] * o[3] + u[i] * (1 - o[3])).concat(1);
   /* Hintergründe von innen nach außen; ein Verlauf zählt mit jeder seiner Farben (die schlechteste gewinnt) */
   const gruende = (el) => { const st = []; for (let e = el; e; e = e.parentElement) { const c = getComputedStyle(e), bi = c.backgroundImage;
-      if (bi && bi !== 'none' && /gradient/.test(bi)) { const f = [...bi.matchAll(/(color\(srgb[^)]*\)|rgba?\([^)]*\))/g)].map((m) => zahl(m[1])).filter(Boolean); if (f.length) { st.push(f); if (f.every((x) => x[3] >= 0.99)) break; } }
+      if (bi && bi !== 'none' && /gradient/.test(bi)) { let f = [...bi.matchAll(/(color\(srgb[^)]*\)|rgba?\([^)]*\))/g)].map((m) => zahl(m[1])).filter(Boolean);
+        /* Die Gruppen-Fläche (.thema, 100deg, weiß bis 45 %, dann leicht getönt): gemessen wird die Farbe UNTER dem Text, an seiner Stelle.
+           Jeder andere Verlauf (Knöpfe, Chips) zählt mit jeder Farbe, die schlechteste gewinnt. */
+        const m = /^linear-gradient\(100deg, .+ 45%, /.exec(bi);
+        if (m && f.length === 2) { const r = e.getBoundingClientRect(), q = el.getBoundingClientRect(), t = Math.min(1, Math.max(0, (q.right - r.left) / r.width)), u = t <= 0.45 ? 0 : (t - 0.45) / 0.55; f = [[0, 1, 2].map((i) => f[0][i] + (f[1][i] - f[0][i]) * u).concat(1)]; }
+        if (f.length) { st.push(f); if (f.every((x) => x[3] >= 0.99)) break; } }
       const b = zahl(c.backgroundColor); if (b && b[3] > 0) { st.push([b]); if (b[3] >= 0.99) break; } }
     let unten = [[255, 255, 255, 1]]; for (const ebene of st.reverse()) unten = ebene.flatMap((o) => unten.map((u) => misch(o, u))); return unten; };
   const sel = ['.sr-wahl .chip:not([disabled])', '.sr-wahl small', '.sr-stufe b', '.sr-stufe small', '.sr-marke', '.sr-an', '.sr-info small', '.sr-stufe .knopf', '.sr-satz', '.sr-chips .chip', '.sr-los .knopf', '.sr-tab th', '.sr-tab td', '.sr-leer', '.sr-fuss', '.ezeile[data-a="sr-test"] b', '.ezeile[data-a="sr-test"] small'];
+  /* Vergleich: ein gewöhnlicher Knopf der App an derselben Stelle. Trägt ein gefüllter Knopf oder Chip der Gruppe genau seinen Verlauf und
+     seine Schrift, ist ein zu schwacher Kontrast ein Befund der ganzen App, nicht dieser Gruppe – gemessen, nicht angenommen. */
+  const ref = document.createElement('button'); ref.className = 'knopf'; ref.textContent = 'x'; document.querySelector(gr + ' .eliste').append(ref);
+  const rs = getComputedStyle(ref), refBild = rs.backgroundImage, refFarbe = rs.color; ref.remove();
   const aus = [];
   for (const s of sel) for (const el of document.querySelectorAll(gr + ' ' + s)) { if (!el.textContent.trim() || !el.getClientRects().length) continue;
     const c = getComputedStyle(el), f = zahl(c.color); if (!f) { aus.push([s, 0, 'Farbe unlesbar: ' + c.color]); continue; }
     const w = Math.min(...gruende(el).map((g) => kon(misch(f, g), g))), gross = parseFloat(c.fontSize) >= 24 || (parseFloat(c.fontSize) >= 18.66 && +c.fontWeight >= 700);
-    aus.push([s, +w.toFixed(2), gross ? 3 : 4.5]); }
+    aus.push([s, +w.toFixed(2), gross ? 3 : 4.5, c.backgroundImage === refBild && c.color === refFarbe]); }
   return aus; }, gruppe);
 const schlecht = [], appweit = [];
-/* Benannte Grenze (gemessen 30.11.2026): Dunkelbraun ist immer dunkel (hell oder dunkel gewählt); dort tragen ALLE gefüllten Knöpfe und gedrückten Chips
-   der App (Verlauf --kn1/--kn2 aus app.css, Schrift #eef2ff) nur 4,08:1. Das kommt nicht aus dieser Gruppe; es wird hier gezählt und
-   gemeldet, aber nicht der Gruppe angelastet. */
-const GEFUELLT = ['.sr-stufe .knopf', '.sr-chips .chip', '.sr-los .knopf', '.sr-wahl .chip:not([disabled])'];
+/* Benannte Grenze (gemessen 30.11.2026): gefüllte Knöpfe und gedrückte Chips tragen den Verlauf der App (--kn1/--kn2 aus app.css). In
+   einigen Farben liegt der unter 4,5:1 (Dunkelbraun 4,08, Kräftig hell 3,42). Das kommt nicht aus dieser Gruppe; es wird gezählt und
+   gemeldet, aber nur dann der App zugeschrieben, wenn das Element genau aussieht wie ein gewöhnlicher Knopf der App. */
 let gemessen = 0;
 for (const farbe of FARBEN) for (const ton of ['hell', 'dunkel']) for (const kontrast of [false, true]) {
-  await p.evaluate(([f, t, kk]) => { const E = window.__mixarium.einstellungen; E.farbe = f; E.ton = t; E.kontrast = kk; window.__mixarium.zeichne(); }, [farbe, ton, kontrast]); await tick();
+  await p.evaluate(([f, t, kk]) => { const E = window.__mixarium.einstellungen; E.farbe = f; E.ton = t; E.kontrast = kk; window.__mixarium.zeichne(); }, [farbe, ton, kontrast]);
+  /* erst messen, wenn jeder Farbübergang fertig ist – mitten im Übergang wäre es eine Mischfarbe (gemessen: Grün hell 4,41 statt 4,88) */
+  await p.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {})))); await tick();
   const m = await messen(); gemessen += m.length;
-  for (const [s, w, soll] of m) if (!(w >= soll)) (farbe === 'dunkel' && GEFUELLT.includes(s) ? appweit : schlecht).push(`${farbe}/${ton}${kontrast ? '/Kontrast' : ''} ${s} ${w}<${soll}`);
+  for (const [s, w, soll, wieApp] of m) if (!(w >= soll)) (wieApp ? appweit : schlecht).push(`${farbe}/${ton}${kontrast ? '/Kontrast' : ''} ${s} ${w}<${soll}`);
   if (BILDER && !kontrast) { await mkdir(BILDER, { recursive: true }); await p.locator(gruppe).screenshot({ path: join(BILDER, `mixarium-${farbe}-${ton}.jpg`), type: 'jpeg', quality: 82 }); }
 }
 ok(gemessen > FARBEN.length * 4 * 15, 'Kontrast gemessen', `${FARBEN.length} Farben × hell/dunkel × Kontrast an/aus, ${gemessen} Texte`);
-ok(!schlecht.length, 'jeder Text der Gruppe erreicht 4,5:1 (große Schrift 3:1)', [...new Set(schlecht)].slice(0, 6).join(' | '));
-if (appweit.length) console.log(`  ⚠ Befund der App, nicht dieser Gruppe: ${appweit.length}× ${[...new Set(appweit.map((x) => x.replace(/\/Kontrast/, '')))].join(' | ')}`);
+ok(!schlecht.length, 'jeder Text der Gruppe erreicht 4,5:1 (große Schrift 3:1)', `${schlecht.length}× ` + [...new Set(schlecht)].slice(0, 8).join(' | '));
+if (appweit.length) console.log(`  ⚠ Befund der App, nicht dieser Gruppe: ${appweit.length}× in ${[...new Set(appweit.map((x) => x.split(' ')[0].replace(/\/Kontrast/, '') + ' ' + x.split(' ').pop().split('<')[0]))].join(', ')}`);
 ok(await p.evaluate(() => { window.__mixarium.einstellungen.ton = 'dunkel'; window.__mixarium.zeichne(); return document.querySelector('.mx').classList.contains('dunkel'); }), 'dunkel greift auf der Seite (sonst hätte „dunkel“ nichts gemessen)');
 await p.evaluate(() => { const E = window.__mixarium.einstellungen; E.farbe = 'blau'; E.ton = 'hell'; E.kontrast = false; window.__mixarium.zeichne(); });
 

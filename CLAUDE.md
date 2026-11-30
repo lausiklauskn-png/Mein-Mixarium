@@ -1534,5 +1534,5 @@ Klein/Mittel/Groß, Testfeld mit Bar-Sätzen (`art: 'bar'`), Sprachwahl, „Ande
 - Android: `paket/android/nachbessern.mjs` setzt RECORD_AUDIO und MODIFY_AUDIO_SETTINGS (Probe `tests/getraenke/paket-android-mikrofon.test.mjs`).
 - Proben: `tests/smoke_neu_spracherkennung.mjs` (Kontrast jeder Textzeile in allen Farben × hell/dunkel × hoher Kontrast; mit echtem
   Whisper, wenn `TRANSFORMERS_NPM`, `WHISPER_ABLAGE`, `AUFNAHME` gesetzt) · Gegenprobe `tests/gegenprobe_neu_spracherkennung.py`.
-- ⚠ Benannte Grenze: in **Dunkelbraun** (immer dunkel) haben alle gefüllten Knöpfe der App 4,08:1 (`--kn1/--kn2`), nicht aus dieser Gruppe.
+- ⚠ Benannte Grenze: haben alle gefüllten Knöpfe der App in **Dunkelbraun** 4,08:1 und in **Kräftig hell** 3,42:1 (`--kn1/--kn2`), nicht aus dieser Gruppe.
   ⚠ Am Tablet nicht gemessen. Die alte App (`index.html` / QC) ist nicht angefasst.
