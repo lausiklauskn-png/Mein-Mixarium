@@ -118,7 +118,14 @@ ok(/Whisper hört zu/.test(await p.$eval('.sr-los', (e) => e.textContent)), 'Whi
 await p.click('[data-a="sr-test-stopp"]');
 const denkTest = await p.waitForFunction(() => document.querySelector('#sr-test .denkt')?.textContent || '', null, { timeout: 15000 }).then((h) => h.jsonValue()).catch(() => '');
 ok(/Klein: Modell (lädt|erkennt) … \d+ s/.test(denkTest), 'Testfeld: drehende Punkte mit Stufe, Tätigkeit und Sekunden', denkTest);
+/* Klaus 30.11.: „der Zähler bleibt bei 9 Sekunden stehen“ – Whisper rechnet jetzt im Hintergrund, die Seite zählt weiter */
+await p.waitForFunction(() => /erkennt/.test(document.querySelector('#sr-test .denkt')?.textContent || ''), null, { timeout: 60000 }).catch(() => {});   /* gemessen wird beim RECHNEN, nicht beim Laden (das blockiert die Seite nicht) */
+const zaehlerA = await p.$eval('#sr-test .denkt', (e) => e.textContent).catch(() => ''); await p.waitForTimeout(1500);
+const zaehlerB = await p.$eval('#sr-test .denkt', (e) => e.textContent).catch(() => '');
+ok(/erkennt/.test(zaehlerA) && !!zaehlerB && zaehlerA !== zaehlerB, 'der Zähler läuft weiter, während Whisper RECHNET', `${zaehlerA} → ${zaehlerB || 'fertig'}`);
 await p.waitForFunction(() => { const z = document.querySelector('#sr-test tr[data-weg="klein"] .sr-text'); return z && !/noch nicht gesprochen/.test(z.textContent); }, null, { timeout: 120000 });
+ok(await p.evaluate(async () => (await import('/Mein-Mixarium/kern/oberflaeche/spracherkennung.mjs')).rechenStand().worker), 'Whisper hat im Hintergrund gerechnet (Arbeiter)');
+ok(/^\d+/.test(await p.$eval('#sr-test tr[data-weg="klein"] td[data-l="Kerne"]', (e) => e.textContent).catch(() => '')), 'die Karte nennt die gemessenen Kerne', await p.$eval('#sr-test tr[data-weg="klein"] td[data-l="Kerne"]', (e) => e.textContent).catch(() => 'fehlt'));
 ok(true, 'Whisper Klein hat aus dem Ordner gerechnet', await p.$eval('#sr-test tr[data-weg="klein"] .sr-text', (e) => e.textContent.slice(0, 60)));
 const breite = await p.$eval('#sr-test tr[data-weg="google"] .sr-text', (e) => e.getBoundingClientRect().width), karte = await p.$eval('#sr-test', (e) => e.getBoundingClientRect().width);
 ok(breite > karte * 0.8, 'der erkannte Text hat (fast) die ganze Breite des Testfelds', `${Math.round(breite)} von ${Math.round(karte)} px`);

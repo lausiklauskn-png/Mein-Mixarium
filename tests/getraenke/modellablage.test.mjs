@@ -117,3 +117,11 @@ test('zwei Apps, die zweite langsamer: sie verwirft ihren Download, statt die fe
   assert.equal(A.liesmichLesen(await o.liesText('Whisper-Sprachmodelle/LIESMICH.txt')).geladen['Mittel (whisper-small)'], 'Mein Mixarium');
   assert.ok(![...o.f.keys()].some((k) => k.includes('.laedt-')));
 });
+
+test('Trefferquote: Zahlwörter und Einheiten zählen wie Ziffern und volle Wörter (Klaus’ Tab S6, 30.11. 22:24)', () => {
+  const soll = 'Für 4 Gläser 200 Milliliter Ananassaft, 2 Zentiliter Limettensaft und 6 Minzblätter 30 Sekunden shaken.';
+  assert.equal(Math.round(trefferquote(soll, 'für vier Gläser 200 ml Ananassaft 2 cm Limettensaft und sechs Minzblätter 30 Sekunden schicken').quote * 100), 87);
+  assert.equal(Math.round(trefferquote(soll, 'Für 4 Gläser 200 ml Ananas-Saft, 2 Centiliter Limettensaft und 6 Minzblätter 30 Sekunden schäken.').quote * 100), 87);
+  assert.equal(trefferquote('Add 2 cl of lime', 'add two centilitres of lime', 'en').quote, 1);
+  assert.equal(trefferquote('cm', 'Zentiliter').quote, 0, '„cm“ ist keine Einheit für Getränke und wird nicht umgedeutet');
+});

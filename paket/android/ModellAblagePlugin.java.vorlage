@@ -7,6 +7,7 @@ package {appId};
 //                 Kopie, nichts über die Capacitor-Brücke). Mit „Vary: *“, damit der Browser sie NICHT noch einmal zwischenspeichert.
 //  · Schreiben    WebMessageListener „MxAblageSchreiben“: {"art":"auf","pfad"} · Binärstücke (oder "b64:…" bei alter WebView) · {"art":"zu"}.
 //  · info, pruefsumme (SHA-256, gemerkt nach Größe und Datum), schreibeText, loeschen, umbenennen.
+//  · Hauptseite mit COOP/COEP (credentialless), damit Whisper auf mehreren Kernen rechnen kann.
 //  · Erlaubnis „mikrofon“ (RECORD_AUDIO) über checkPermissions/requestPermissions, damit die Seite VOR dem Öffnen des Mikrofons fragt.
 
 import android.Manifest;
@@ -72,7 +73,15 @@ public class ModellAblagePlugin extends Plugin {
             public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
                 Uri u = r.getUrl(); String p = u.getPath();
                 if ("localhost".equals(u.getHost()) && p != null && p.startsWith(PFAD)) return liefere(p.substring(PFAD.length()));
-                return super.shouldInterceptRequest(v, r);
+                WebResourceResponse w = super.shouldInterceptRequest(v, r);
+                /* Mehrere Kerne für Whisper (Klaus 30.11.2026): die eigene Seite wird „cross-origin isolated“. credentialless statt
+                   require-corp: fremde Bilder und Skripte laden weiter, nur ohne Cookies. Kennt die WebView das nicht, bleibt alles wie bisher. */
+                if (w != null && "localhost".equals(u.getHost()) && r.isForMainFrame()) {
+                    Map<String, String> k = w.getResponseHeaders() == null ? new HashMap<>() : new HashMap<>(w.getResponseHeaders());
+                    k.put("Cross-Origin-Opener-Policy", "same-origin"); k.put("Cross-Origin-Embedder-Policy", "credentialless");
+                    w.setResponseHeaders(k);
+                }
+                return w;
             }
         });
         if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
