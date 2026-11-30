@@ -8,7 +8,7 @@ import { STUFEN_FOLGE, STUFEN, stufenName, ladeGroesse, mb, speicherUrteil, urte
   stufeDa, belegt, stufeLaden, stufeLoeschen, erkenne, aufnehmen, geraetErkennung, freigebenImHintergrund, geladeneStufe, freigeben, ABLAGE } from '../kern/oberflaeche/spracherkennung.mjs';
 import { nativAndroid, paket, holen, umziehen, vorhanden, entfernen, eintragen, andereApps, geladenVon, hfUrl, paketGroesse, mikroErlaubnis,
   WHISPER_ORDNER, BEDEUTUNG_ORDNER } from '../kern/oberflaeche/modellablage.mjs';
-import { SPRECH_SPRACHEN, sprechName, sprachCode, diktatMoeglich, fehlerText } from '../kern/oberflaeche/diktat.mjs';
+import { SPRECH_SPRACHEN, sprechName, sprachCode, diktatMoeglich, fehlerText, diktiere } from '../kern/oberflaeche/diktat.mjs';
 import { fuelle, text } from '../kern/oberflaeche/sprache.mjs';
 
 const MODELL = { klein: 'Whisper base', mittel: 'Whisper small', gross: 'Whisper large-v3-turbo' };
@@ -98,59 +98,62 @@ export function spracherkennung(app) {
         <span class="sr-chips"><button class="chip" aria-pressed="${T.eigen == null}" data-a="sr-satz" data-w="bsp">${L('Beispiel', 'Example')}</button><button class="chip" data-a="sr-satz" data-w="anders">${L('Anderer Satz', 'Other sentence')}</button><button class="chip" aria-pressed="${T.eigen != null}" data-a="sr-satz" data-w="eigen">${L('Eigener Satz', 'Own sentence')}</button></span></div>
       ${T.eigen != null ? `<textarea id="sr-eigen" class="feld" rows="2" dir="auto" aria-label="${L('Eigener Satz', 'Own sentence')}">${esc(T.eigen)}</textarea>` : `<p class="sr-satz" dir="auto">„${esc(tSatz())}“</p>`}
       ${STUFEN_FOLGE.some((x) => da[x]) && diktatMoeglich() ? `<p class="sr-hin">${Ez().weg === 'geraet' ? L('Zweimal sprechen: Erst hört Whisper zu, danach Google. Unter Android hat das Mikrofon immer nur einer.', 'Speak twice: first Whisper listens, then Google. On Android only one can use the microphone at a time.') : L('Zweimal sprechen: Erst hört Google zu, danach Whisper. Unter Android hat das Mikrofon immer nur einer.', 'Speak twice: first Google listens, then Whisper. On Android only one can use the microphone at a time.')}</p>` : ''}
-      <div class="sr-los"><button class="knopf gross" data-a="sr-test-los" ${T.laeuft ? 'disabled' : ''}>${ic('mikro')}${T.laeuft === 'google' ? L('Google hört zu …', 'Google is listening …') : T.laeuft === 'hoert' ? L('Whisper hört zu … zum Beenden still sein', 'Whisper is listening … stop by being quiet') : T.laeuft ? L('Erkennt …', 'Recognising …') : L('Satz sprechen', 'Speak the sentence')}</button>${T.laeuft === 'hoert' || T.laeuft === 'google' ? `<button class="knopf hell" data-a="sr-test-stopp">${L('Fertig', 'Done')}</button>` : ''}</div>
+      <div class="sr-los"><button class="knopf gross" data-a="sr-test-los" ${T.laeuft ? 'disabled' : ''}>${ic('mikro')}${T.laeuft === 'google' ? L('Google hört zu …', 'Google is listening …') : T.laeuft === 'hoert' ? L('Whisper hört zu … zum Beenden still sein', 'Whisper is listening … stop by being quiet') : T.laeuft ? L('Erkennt …', 'Recognising …') : T.rest && T.rest[0] === 'google' ? L('Jetzt für Google sprechen', 'Now speak for Google') : T.rest && T.rest[0] === 'geraet' ? L('Jetzt für Whisper sprechen', 'Now speak for Whisper') : L('Satz sprechen', 'Speak the sentence')}</button>${T.laeuft === 'hoert' || T.laeuft === 'google' ? `<button class="knopf hell" data-a="sr-test-stopp">${L('Fertig', 'Done')}</button>` : ''}</div>
       <div class="sr-tab"><table><thead><tr><th>${L('Erkennung', 'Recognition')}</th><th>${L('erkannter Text', 'recognised text')}</th><th>${L('Dauer', 'Time')}</th><th>${L('Trefferquote', 'Match rate')}</th><th>${L('Platz', 'Storage')}</th><th></th></tr></thead>
         <tbody>${Ez().weg === 'geraet' ? geladen.map((x) => z(x, stufenName(x, spr()))).join('') + z('google', 'Google') : z('google', 'Google') + geladen.map((x) => z(x, stufenName(x, spr()))).join('')}</tbody></table></div>
       <p class="sr-fuss">${geladen.length ? '' : L('Noch keine Stufe geladen: im Vergleich steht nur Google.', 'No level loaded yet: only Google is compared.') + ' '}${L('Nur gemessene Werte. Dauer: vom Ende des Sprechens bis zum Text. Trefferquote: Anteil der Wörter des Satzes, die richtig ankamen. Platz: was die Stufe im Speicher belegt.', 'Measured values only. Time: from the end of speaking to the text. Match rate: share of the sentence’s words that arrived correctly. Storage: what the level uses on the device.')}</p></div>`;
   }
   let aufn = null;
-  /** Google allein (das Mikrofon hat unter Android nur einer). Dauer: vom Ende des Sprechens (onspeechend) bis zum Text. */
+  /** Google allein, über DENSELBEN Weg wie das Diktat in der Suche (kern diktiere, in ein unsichtbares Feld): am Tab S6 ging Google
+   *  in der Suche, im Testfeld mit einer eigenen Erkennung nie (Klaus 30.11.2026, 10.0.53: „Google hört zu“, aber nichts kam an).
+   *  Dauer: vom letzten Zwischenergebnis bis zum fertigen Text (ohne Zwischenergebnis „—“). */
   let goo = null;
   function googleEinmal(sprache) {
-    const K = globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition; if (typeof K !== 'function') return null;
-    let ende = 0, ms = null, fertig; const z = new Promise((g) => { fertig = g; }), e = new K(); let text = '', fehler = '';
-    e.lang = sprache; e.continuous = false; e.interimResults = false;
-    e.onspeechend = () => { ende = Date.now(); };
-    e.onresult = (ev) => { text = [...ev.results].filter((r) => r.isFinal).map((r) => r[0].transcript).join(' ').trim(); if (ende) ms = Date.now() - ende; };
-    e.onerror = (ev) => { fehler = ev.error || 'unbekannt'; };
-    e.onend = () => fertig({ text, fehler, ms });
-    try { e.start(); } catch (f) { return { stopp() {}, z: Promise.resolve({ text: '', fehler: f.name || 'unbekannt', ms: null }) }; }
-    return { stopp: () => { if (!ende) ende = Date.now(); try { e.stop(); } catch { /* schon aus */ } }, z };
+    const feld = document.createElement('input'); feld.type = 'text'; feld.hidden = true; feld.setAttribute('aria-hidden', 'true'); document.body.append(feld);
+    let fertig, letzte = 0, davor = 0, fehler = '', zu = false; const z = new Promise((g) => { fertig = g; });
+    feld.addEventListener('input', () => { davor = letzte; letzte = Date.now(); });
+    const d = diktiere(feld, { sprache, dauer: false, befehle: false, gross: false, meldungen: spr(),
+      beiFehler: (satz, art) => { if (art !== 'schrift') fehler = satz; },
+      beiStand: (an) => { if (an || zu) return; zu = true;
+        /* „Fertig“ meldet den Stand sofort, das letzte Ergebnis kommt danach noch: kurz warten, solange noch Text ankommt */
+        const ende = () => { if (Date.now() - Math.max(letzte, aus) < 1200) { setTimeout(ende, 300); return; } const text = feld.value.trim(); feld.remove(); fertig({ text, fehler, ms: davor && letzte ? letzte - davor : null }); };
+        const aus = Date.now(); setTimeout(ende, 300); } });
+    return { stopp: () => d.stopp(), z };
   }
   const zeile = (weg, satz, k, r) => (!r.text ? { weg, hinweis: r.hinweis } : { weg, text: r.text, ms: r.ms, quote: trefferquote(satz, r.text, k).quote });   /* ohne Text keine Zahlen: 0 % wäre keine Messung */
   /** Nacheinander, nicht gleichzeitig (Tab S6, 30.11.: mit beiden zugleich bekam Google nie das Mikrofon). Die oben gewählte Erkennung
-   *  zuerst; ist „Google“ gewählt, misst das Testfeld Google auch dann, wenn keine Stufe geladen ist. */
+   *  zuerst. JEDER Schritt startet auf einen eigenen Tipp („Jetzt für Google sprechen“): Google startet so immer direkt aus dem Finger. */
   async function testLos() {
     if (T.laeuft) return;
     const f = document.getElementById('sr-eigen'); if (f) T.eigen = f.value;
     const satz = tSatz(), sp = tSprache(), k = sp.split('-')[0], stufen = STUFEN_FOLGE.filter((y) => da[y]);
     if (!satz.trim()) { melde(L('Bitte zuerst einen Satz eintragen.', 'Please enter a sentence first.')); return; }
-    if (!(await mikro('testfeld'))) { melde(L('Ohne Mikrofon-Erlaubnis geht es nicht.', 'It does not work without microphone permission.')); return; }
-    const reihe = (Ez().weg === 'geraet' ? ['geraet', 'google'] : ['google', 'geraet']).filter((w) => (w === 'google' ? diktatMoeglich() : stufen.length));
-    T.zeilen = [];
-    for (const w of reihe) {
-      if (w === 'google') {
-        T.laeuft = 'google'; zeichne(); goo = googleEinmal(sp);
-        const r = await goo.z; goo = null;
-        T.zeilen.push(zeile('google', satz, k, r.text ? r : { hinweis: r.fehler && r.fehler !== 'no-speech' ? fehlerText({ error: r.fehler }, spr()) : L('Google hat nichts erkannt', 'Google recognised nothing') }));
-        T.laeuft = ''; zeichne(); continue;
-      }
-      T.laeuft = 'hoert'; zeichne();
-      aufn = aufnehmen({ maxSek: 30, stilleEnde: 1.6 });
-      let ton;
-      try { ton = await aufn.fertig; } catch (e) { T.laeuft = ''; aufn = null; melde(fehlerText(e, spr())); zeichne(); return; }
-      aufn = null; T.laeuft = 'rechnet'; zeichne();
-      for (const x of stufen) {
-        const n = stufenName(x, spr());
-        try {
-          if (geladeneStufe() !== x) { denkt('#sr-test .sr-los', fuelle(L('{0}: Modell lädt …', '{0}: model is loading …'), n)); await stufeLaden(x); }
-          denkt('#sr-test .sr-los', fuelle(L('{0}: Modell erkennt …', '{0}: model is recognising …'), n));
-          const r = await erkenne(ton.audio, { stufe: x, sprache: sp });
-          T.zeilen.push(r.stille ? { weg: x, hinweis: L('Nur Ruhe gehört, nichts erkannt', 'Only silence heard, nothing recognised') } : zeile(x, satz, k, r));
-        } catch (e) { T.zeilen.push({ weg: x, hinweis: L('Fehler beim Rechnen', 'Error while computing') + ': ' + String((e && e.message) || e).slice(0, 80) }); }
-        denkt('#sr-test .sr-los', ''); zeichne();
-      }
-      T.laeuft = ''; zeichne();
+    if (!T.rest || !T.rest.length) {
+      if (!(await mikro('testfeld'))) { melde(L('Ohne Mikrofon-Erlaubnis geht es nicht.', 'It does not work without microphone permission.')); return; }
+      T.rest = (Ez().weg === 'geraet' ? ['geraet', 'google'] : ['google', 'geraet']).filter((w) => (w === 'google' ? diktatMoeglich() : stufen.length));
+      T.zeilen = [];
+    }
+    const w = T.rest.shift(); if (!w) return;
+    if (w === 'google') {
+      T.laeuft = 'google'; goo = googleEinmal(sp); zeichne();
+      const r = await goo.z; goo = null;
+      T.zeilen = T.zeilen.filter((x) => x.weg !== 'google').concat(zeile('google', satz, k, r.text ? r : { hinweis: r.fehler || L('Google hat nichts erkannt', 'Google recognised nothing') }));
+      T.laeuft = ''; zeichne(); return;
+    }
+    T.laeuft = 'hoert'; zeichne();
+    aufn = aufnehmen({ maxSek: 30, stilleEnde: 1.6 });
+    let ton;
+    try { ton = await aufn.fertig; } catch (e) { T.laeuft = ''; T.rest = []; aufn = null; melde(fehlerText(e, spr())); zeichne(); return; }
+    aufn = null; T.laeuft = 'rechnet'; zeichne();
+    for (const x of stufen) {
+      const n = stufenName(x, spr());
+      try {
+        if (geladeneStufe() !== x) { denkt('#sr-test .sr-los', fuelle(L('{0}: Modell lädt …', '{0}: model is loading …'), n)); await stufeLaden(x); }
+        denkt('#sr-test .sr-los', fuelle(L('{0}: Modell erkennt …', '{0}: model is recognising …'), n));
+        const r = await erkenne(ton.audio, { stufe: x, sprache: sp });
+        T.zeilen = T.zeilen.filter((y) => y.weg !== x).concat(r.stille ? { weg: x, hinweis: L('Nur Ruhe gehört, nichts erkannt', 'Only silence heard, nothing recognised') } : zeile(x, satz, k, r));
+      } catch (e) { T.zeilen.push({ weg: x, hinweis: L('Fehler beim Rechnen', 'Error while computing') + ': ' + String((e && e.message) || e).slice(0, 80) }); }
+      denkt('#sr-test .sr-los', ''); zeichne();
     }
     T.laeuft = ''; zeichne();
   }
@@ -226,13 +229,13 @@ export function spracherkennung(app) {
   A['sr-test'] = () => { T.offen = !T.offen; zeichne(); };
   A['sr-satz'] = (b) => { const f = document.getElementById('sr-eigen'); if (f) T.eigen = f.value; const w = b.dataset.w;
     if (w === 'bsp') { T.eigen = null; T.nr = 0; } else if (w === 'anders') { T.eigen = null; T.nr++; } else if (T.eigen == null) T.eigen = '';
-    T.zeilen = []; zeichne(); if (w === 'eigen') document.getElementById('sr-eigen')?.focus(); };
+    T.zeilen = []; T.rest = []; zeichne(); if (w === 'eigen') document.getElementById('sr-eigen')?.focus(); };
   A['sr-test-los'] = () => { testLos(); };
   A['sr-test-stopp'] = () => { if (aufn) aufn.stopp(); if (goo) goo.stopp(); };
   A['sr-ablage'] = () => { if (nativ && !laedt) ablageWaehlen(); };
   A['sr-test-nehmen'] = (b) => { const e = Ez(), w = b.dataset.weg; if (w === 'google') e.weg = 'google'; else { e.weg = 'geraet'; e.stufe = w; } sichern(); zeichne();
     melde(w === 'google' ? L('Spracherkennung: Google', 'Speech recognition: Google') : fuelle(L('Spracherkennung: {0} auf dem Gerät', 'Speech recognition: {0} on the device'), stufenName(w, spr()))); };
-  document.addEventListener('change', (ev) => { if (ev.target && ev.target.id === 'sr-test-sprache') { T.sprache = ev.target.value; T.nr = 0; T.zeilen = []; zeichne(); } });
+  document.addEventListener('change', (ev) => { if (ev.target && ev.target.id === 'sr-test-sprache') { T.sprache = ev.target.value; T.nr = 0; T.zeilen = []; T.rest = []; zeichne(); } });
 
   freigebenImHintergrund(document);
   /** Nach einem Neustart während der Mikrofon-Frage: Testfeld wieder öffnen. */

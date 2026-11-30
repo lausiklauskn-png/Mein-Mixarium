@@ -794,6 +794,8 @@ export default {
   'Google hört zu …': 'Google 正在听 …',
   'Whisper hört zu … zum Beenden still sein': 'Whisper 正在听 … 安静下来即可结束',
   'Erkennt …': '正在识别 …',
+  'Jetzt für Google sprechen': '现在为 Google 说话',
+  'Jetzt für Whisper sprechen': '现在为 Whisper 说话',
   'Satz sprechen': '说出这句话',
   'Erkennung': '识别方式',
   'erkannter Text': '识别出的文字',

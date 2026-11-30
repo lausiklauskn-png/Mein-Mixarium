@@ -794,6 +794,8 @@ export default {
   'Google hört zu …': 'Google слушает …',
   'Whisper hört zu … zum Beenden still sein': 'Whisper слушает … замолчите, чтобы закончить',
   'Erkennt …': 'Распознаю …',
+  'Jetzt für Google sprechen': 'Теперь говорите для Google',
+  'Jetzt für Whisper sprechen': 'Теперь говорите для Whisper',
   'Satz sprechen': 'Произнести фразу',
   'Erkennung': 'Распознавание',
   'erkannter Text': 'распознанный текст',
