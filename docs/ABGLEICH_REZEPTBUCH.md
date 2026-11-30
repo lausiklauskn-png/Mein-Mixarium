@@ -23,6 +23,12 @@ liest ihn einmal zum Einstieg. Alles Offene steht in `docs/UEBERGABE_GEMEINSAME_
   `--kn1/--kn2` in `app.css`). Auf Klaus' Wort behoben (vor52, eigener Verlauf je Farbe über `data-palette`, schwächster Knopf 5,5:1).
   Ob das Rezeptbuch dieselbe Lage hat, ist dort nicht gemessen – die Kontrast-Messung aus `tests/smoke_neu_spracherkennung.mjs` lässt sich übertragen.
 
+- **Geplant (Klaus 30.11.2026, beide Apps, erst nach dem APK-Test am Tab S6):** gemeinsame Ablage für Whisper in den APKs. Knopf „Ablage wählen“
+  (Ordner-Auswahl von Android, z. B. SD-Karte), jede App wählt einmal denselben Ordner; das Modell wird dorthin geladen und von dort gelesen
+  (kleiner Android-Baustein wie das Vollbild-Plugin, ohne Kopie in den App-Speicher). Ordner `Whisper-Sprachmodelle`, je Stufe ein Unterordner
+  (`Klein (whisper-base)` …) und eine `LIESMICH.txt` (wozu, welche Apps, Größen, gefahrlos löschbar). Bleibt beim Deinstallieren stehen – das
+  steht in der Gruppe; der Mülleimer löscht auch dort und fragt, wenn die andere App ihn nutzt. PWA im Chrome: keine Ordnerwahl auf Android.
+
 ## Runde 8 · 26.11.2026 · Antwort auf Rezeptbuch Runde K, Kern 0.33.3 nachgezogen, PWA 10.0.0-vor43
 
 - **Übernommen:** Kern 0.32–0.33.3 (Doppelte im ganzen Bestand, Mengen-Regel mit mindestens drei verschiedenen Mengen, Namen in anderer
