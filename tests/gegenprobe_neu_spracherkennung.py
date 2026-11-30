@@ -10,6 +10,7 @@ F=[('gruppe-fehlt', "    SR.thema((id, i, t, w, attr = '') =>", "    false && SR
    ('tabelle-laeuft-quer', ".mx .sr-tab{overflow-x:auto}", ".mx .sr-tab{}", 'neu/app.css', 'läuft nichts quer', False),
    ('blasser-hinweis', ".mx .sr-leer{color:var(--muted)}", ".mx .sr-leer{color:color-mix(in srgb,var(--muted) 45%,var(--fl2))}", 'neu/app.css', 'erreicht 4,5:1', False),
    ('google-gesperrt-trotz-stufe', "data-weg=\"geraet\" ${irgendeine() ? '' : 'disabled'}", "data-weg=\"geraet\" disabled", 'neu/spracherkennung.mjs', 'jetzt wählbar', True),
+   ('diktat-zeichnet-neu', "const SR = spracherkennung({ leise: meldeLeise,", "const SR = spracherkennung({ leise: (t) => melde(t),", 'neu/app.mjs', 'im Suchfeld steht Text von Whisper', True),
    ('diktat-ohne-stufe', ", ...SR.diktatWahl(code) });", " });", 'neu/app.mjs', 'im Suchfeld steht Text von Whisper', True)]
 nur=os.environ.get('NUR_FALL'); gefangen=0; durch=0; tot=0; ueber=0
 for name,a,b,f,erwartet,modell in F:

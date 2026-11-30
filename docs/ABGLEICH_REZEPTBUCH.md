@@ -19,7 +19,7 @@ liest ihn einmal zum Einstieg. Alles Offene steht in `docs/UEBERGABE_GEMEINSAME_
   in die sechs Tabellen (`tools/sprach-schluessel.mjs --pruefe`: 0 fehlen). Dafür bekommt `neu/spracherkennung.mjs` seinen Kurznamen `L`
   selbst (`text` aus dem Kern) – ein durchgereichtes `L` findet das Werkzeug nicht.
 - **Zurück an das Rezeptbuch:** die Probe misst den Kontrast jeder Textzeile der Gruppe in allen 9 Farben × hell/dunkel × hoher Kontrast.
-  Gefunden: in **Dunkelbraun mit der Wahl „hell“** tragen alle gefüllten Knöpfe und gedrückten Chips des Mixariums 4,08:1 (App-weit,
+  Gefunden: in **Dunkelbraun** (immer dunkel, gleich welche Wahl) tragen alle gefüllten Knöpfe und gedrückten Chips des Mixariums 4,08:1 (App-weit,
   `--kn1/--kn2` in `app.css`, nicht aus dieser Gruppe; offen bis Klaus' Wort). Ob das Rezeptbuch dieselbe Lage hat, ist dort nicht gemessen.
 
 ## Runde 8 · 26.11.2026 · Antwort auf Rezeptbuch Runde K, Kern 0.33.3 nachgezogen, PWA 10.0.0-vor43

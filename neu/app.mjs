@@ -1575,7 +1575,9 @@ const TUN = {
 };
 /* Zusätze (neu/zusatz.mjs): Prüfung des Bildauftrags, KI-Bilder für alle ohne Bild, KI-Richter der Suche, Tresor-Stände der bisherigen App. Sie hängen ihre Aktionen selbst in TUN.
    `sichtbare` ist, was zu sehen ist: nichts Ausgeblendetes („Ohne Alkohol“) geht an eine KI. */
-const SR = spracherkennung({ spr: sprache, esc, ic: I, A: TUN, E: () => E, sichern: einstSichern, zeichne, melde, frageP, frag, W, art: 'bar' });   /* Einstellungen › Spracherkennung (Klaus 30.11.2026) */
+/* leise: Hinweis ohne Neuzeichnen – melde() zeichnet die ganze Seite neu, und das Diktat hielte danach ein ersetztes Feld (gemessen 30.11.) */
+function meldeLeise(t) { let o = $('.mxtoast'); if (!o) { o = document.createElement('div'); o.className = 'mxtoast'; o.setAttribute('role', 'status'); $('.mx').append(o); } o.textContent = t; clearTimeout(meldeLeise.uhr); meldeLeise.uhr = setTimeout(() => o.remove(), 2600); }
+const SR = spracherkennung({ leise: meldeLeise, spr: sprache, esc, ic: I, A: TUN, E: () => E, sichern: einstSichern, zeichne, melde, frageP, frag, W, art: 'bar' });   /* Einstellungen › Spracherkennung (Klaus 30.11.2026) */
 const ZU = zusatz({ sprache, esc, I, Z, TUN, SK, W, bildArbeit, tr, E: () => E, einstSichern, melde, sichern, zeichne, schluesselFenster, bildAusDatei, tresorAuto, bildAn: (uid, img) => bildSetzen(img, uid),
   sichtbare: () => G.filterOhneAlkohol(A.getraenke, ohneAlk()).filter(G.istSichtbar), sinnTreffer: semTreffer, sicht, katName: katNameVon,
   buchKats: () => K.alleKategorien(A.getraenke, A.kategorien).map((c) => ({ id: c.id, name: katText(c) })), ordner: () => A.ordner, ordTitel, warte: (f, fertig) => { wartend = { f, fertig }; } });

@@ -14,6 +14,7 @@ const MODELL = { klein: 'Whisper base', mittel: 'Whisper small', gross: 'Whisper
 /** app: { spr, esc, ic, A (= TUN), E(), sichern (= einstSichern), zeichne, melde, frageP, frag, W, art ('kueche'|'bar') } */
 export function spracherkennung(app) {
   const { spr, esc, ic, A, sichern, zeichne, melde, frageP, frag, W, art = 'bar' } = app;
+  const leise = app.leise || melde;   /* Hinweis während des Diktats: darf die Seite NICHT neu zeichnen, sonst schreibt das Diktat in ein ersetztes Feld */
   const L = (de, en) => text(spr(), de, en);   /* eigener Kurzname, damit tools/sprach-schluessel.mjs die Texte findet */
   const Ez = () => { const E = app.E(); if (!E.erkennung || typeof E.erkennung !== 'object') E.erkennung = { weg: 'google', stufe: 'mittel', jeSprache: {} }; if (!E.erkennung.jeSprache) E.erkennung.jeSprache = {}; return E.erkennung; };
   const da = { klein: false, mittel: false, gross: false }, platz = {};
@@ -36,7 +37,7 @@ export function spracherkennung(app) {
   function diktatWahl(sprache) {
     const e = Ez();
     if (wegFuer(sprache, e, da[e.stufe]) !== 'geraet') return {};
-    return { Erkennung: geraetErkennung({ stufe: e.stufe, beiArbeit: (an) => { if (an) melde(L('Erkenne auf dem Gerät …', 'Recognising on the device …')); } }) };
+    return { Erkennung: geraetErkennung({ stufe: e.stufe, beiArbeit: (an) => { if (an) leise(L('Erkenne auf dem Gerät …', 'Recognising on the device …')); } }) };
   }
 
   /* ---------- Gruppe in den Einstellungen ---------- */
