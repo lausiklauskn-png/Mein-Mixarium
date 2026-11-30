@@ -28,6 +28,11 @@ liest ihn einmal zum Einstieg. Alles Offene steht in `docs/UEBERGABE_GEMEINSAME_
   (kleiner Android-Baustein wie das Vollbild-Plugin, ohne Kopie in den App-Speicher). Ordner `Whisper-Sprachmodelle`, je Stufe ein Unterordner
   (`Klein (whisper-base)` …) und eine `LIESMICH.txt` (wozu, welche Apps, Größen, gefahrlos löschbar). Bleibt beim Deinstallieren stehen – das
   steht in der Gruppe; der Mülleimer löscht auch dort und fragt, wenn die andere App ihn nutzt. PWA im Chrome: keine Ordnerwahl auf Android.
+- **Für alle Pro-Apps (Klaus 30.11.2026):** derselbe Ordner gilt für jede Pro-App mit Sprachmodul. Nächste Sitzung: Familienakte, Private Brain,
+  Privatakte und die übrigen Pro-Apps mit Whisper und dieser Ablage nachziehen. Klaus: nicht groß testen, andere Nutzer sollen den Vorteil
+  des großen Modells haben. Festzuhalten: (1) der Ordner gehört keiner App – Name, Unterordner, `LIESMICH.txt` überall gleich, beschrieben an
+  EINER Stelle für alle (Vorschlag: netzweite Regel in Sage-Protokol), jede App trägt sich in die `LIESMICH.txt` ein; (2) Prüfsumme beim Laden
+  und ein kurzer Start in einer APK bleiben Pflicht; (3) Groß ist nirgends gemessen und bleibt am Tab S6 als „knapp“ markiert.
 
 ## Runde 8 · 26.11.2026 · Antwort auf Rezeptbuch Runde K, Kern 0.33.3 nachgezogen, PWA 10.0.0-vor43
 
