@@ -784,6 +784,8 @@ export default {
   'gibt es hier nicht': '此处不可用',
   'Dauer': '用时',
   'Trefferquote': '准确率',
+  'Kerne': '核心',
+  'im Vordergrund': '在前台',
   'Platz': '占用空间',
   'Google nehmen': '使用 Google',
   'Diese Stufe nehmen': '使用此级别',

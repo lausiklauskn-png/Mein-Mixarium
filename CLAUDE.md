@@ -1566,3 +1566,12 @@ Nach Klaus' Messung am Tab S6 (Brief Familienakte `docs/BRIEF_SITZUNG_2026-12-01
   `tests/smoke_neu_modellablage.mjs` (35 grün, echtes Whisper Klein aus dem gestellten Ordner; `TRANSFORMERS_NPM`, `WHISPER_KLEIN`).
   Gegenproben von Hand: Wettlauf-Prüfung weg → rot (erst nach einem neuen Fall, der alte lief im Gleichschritt und war blind) ·
   App-Speicher vor der Prüfung geräumt → rot · `useBrowserCache` an → rot.
+- **Nachtrag 30.11. abends (vor54–57), nach Klaus' Tests am Tab S6:**
+  - Testfeld mit zwei Knöpfen „Google“ und „Whisper“; jeder hört bis „Fertig“. Google läuft über denselben Weg wie das Diktat in der Suche (`diktiere`, Dauer-Modus).
+  - Ergebnisse als Karten mit voller Textbreite.
+  - Trefferquote gleicht Zahlwörter und Einheiten an (de/en): Klaus' Sätze 67 % → 87 % bei Google, 73 % → 87 % bei Mittel.
+  - **Whisper rechnet im Hintergrund** (Web Worker im Kern, Rückfall auf den Ablauf der Seite).
+  - Die APK setzt auf der Hauptseite COOP same-origin und COEP credentialless (Plugin), damit onnxruntime mehrere Kerne nimmt.
+  - Gemessen im Testbrowser mit 4 Kernen und Klein: 4,0–4,5 s → 1,5–2,3 s. Die Karte im Testfeld nennt die Kerne, die wirklich gerechnet haben.
+  - ⚠ Am Tab S6 nicht gemessen: ob die WebView Isolation und Arbeiter-Abrufe nach `/_modellablage/` mitmacht. Geht der Arbeiter nicht, rechnet es wie vorher.
+  - Gegenprobe: Arbeiter aus → 2 ROT. Der Zähler-Wächter maß zuerst beim Laden und war dort blind; jetzt misst er beim Rechnen.

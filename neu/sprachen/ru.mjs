@@ -784,6 +784,8 @@ export default {
   'gibt es hier nicht': 'здесь недоступно',
   'Dauer': 'Время',
   'Trefferquote': 'Точность',
+  'Kerne': 'Ядра',
+  'im Vordergrund': 'на переднем плане',
   'Platz': 'Место',
   'Google nehmen': 'Выбрать Google',
   'Diese Stufe nehmen': 'Выбрать этот уровень',

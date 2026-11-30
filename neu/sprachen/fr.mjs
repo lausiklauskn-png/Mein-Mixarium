@@ -784,6 +784,8 @@ export default {
   'gibt es hier nicht': 'indisponible ici',
   'Dauer': 'Durée',
   'Trefferquote': 'Taux de réussite',
+  'Kerne': 'Cœurs',
+  'im Vordergrund': 'au premier plan',
   'Platz': 'Espace',
   'Google nehmen': 'Utiliser Google',
   'Diese Stufe nehmen': 'Utiliser ce niveau',

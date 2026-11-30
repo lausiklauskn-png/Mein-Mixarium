@@ -784,6 +784,8 @@ export default {
   'gibt es hier nicht': 'no disponible aquí',
   'Dauer': 'Duración',
   'Trefferquote': 'Acierto',
+  'Kerne': 'Núcleos',
+  'im Vordergrund': 'en primer plano',
   'Platz': 'Espacio',
   'Google nehmen': 'Usar Google',
   'Diese Stufe nehmen': 'Usar este nivel',

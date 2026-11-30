@@ -5,7 +5,7 @@
 // Anders als im Rezeptbuch: Zeilen nach Mixariums Bauart (`z(symbol, titel, wert, attr)`), Symbole über `I`, Aktionen in `TUN`,
 // Einstellungen über `einstSichern` (E liegt hier getrennt von der Sammlung).
 import { STUFEN_FOLGE, STUFEN, stufenName, ladeGroesse, mb, speicherUrteil, urteilText, wegFuer, GOOGLE_VORZUG, probesatz, trefferquote,
-  stufeDa, belegt, stufeLaden, stufeLoeschen, erkenne, aufnehmen, geraetErkennung, freigebenImHintergrund, geladeneStufe, freigeben, ABLAGE } from '../kern/oberflaeche/spracherkennung.mjs';
+  stufeDa, belegt, stufeLaden, stufeLoeschen, erkenne, rechenStand, aufnehmen, geraetErkennung, freigebenImHintergrund, geladeneStufe, freigeben, ABLAGE } from '../kern/oberflaeche/spracherkennung.mjs';
 import { nativAndroid, paket, holen, umziehen, vorhanden, entfernen, eintragen, andereApps, geladenVon, hfUrl, paketGroesse, mikroErlaubnis,
   WHISPER_ORDNER, BEDEUTUNG_ORDNER } from '../kern/oberflaeche/modellablage.mjs';
 import { SPRECH_SPRACHEN, sprechName, sprachCode, diktatMoeglich, fehlerText, diktiere } from '../kern/oberflaeche/diktat.mjs';
@@ -90,7 +90,7 @@ export function spracherkennung(app) {
     const sp = tSprache(), z = (weg, name) => { const r = T.zeilen.find((x) => x.weg === weg) || {};
       const q = r.text != null && r.quote != null ? Math.round(r.quote * 100) + ' %' : '—';
       return `<tr data-weg="${weg}"><th scope="row">${esc(name)}</th><td class="sr-text" dir="auto">${r.text != null ? esc(r.text || '—') : `<span class="sr-leer">${esc(r.hinweis || (weg === 'google' ? (diktatMoeglich() ? L('noch nicht gesprochen', 'not spoken yet') : L('gibt es hier nicht', 'not available here')) : L('noch nicht gesprochen', 'not spoken yet')))}</span>`}</td>
-        <td class="sr-zahl" data-l="${esc(L('Dauer', 'Time'))}">${r.ms != null ? (r.ms / 1000).toFixed(1).replace('.', spr() === 'en' ? '.' : ',') + ' s' : '—'}</td><td class="sr-zahl" data-l="${esc(L('Trefferquote', 'Match rate'))}">${q}</td><td class="sr-zahl" data-l="${esc(L('Platz', 'Storage'))}">${weg === 'google' ? '—' : platz[weg] ? mb(platz[weg]) + ' MB' : '—'}</td>
+        <td class="sr-zahl" data-l="${esc(L('Dauer', 'Time'))}">${r.ms != null ? (r.ms / 1000).toFixed(1).replace('.', spr() === 'en' ? '.' : ',') + ' s' : '—'}</td><td class="sr-zahl" data-l="${esc(L('Trefferquote', 'Match rate'))}">${q}</td>${r.kerne ? `<td class="sr-zahl" data-l="${esc(L('Kerne', 'Cores'))}">${r.kerne}${r.hinten ? '' : ' · ' + esc(L('im Vordergrund', 'in the foreground'))}</td>` : ''}<td class="sr-zahl" data-l="${esc(L('Platz', 'Storage'))}">${weg === 'google' ? '—' : platz[weg] ? mb(platz[weg]) + ' MB' : '—'}</td>
         <td class="sr-nehmen">${r.text ? `<button class="knopf hell klein" data-a="sr-test-nehmen" data-weg="${weg}">${weg === 'google' ? L('Google nehmen', 'Use Google') : L('Diese Stufe nehmen', 'Use this level')}</button>` : ''}</td></tr>`; };
     const geladen = STUFEN_FOLGE.filter((x) => da[x]);
     return `<div class="sr-test" id="sr-test">
@@ -147,8 +147,8 @@ export function spracherkennung(app) {
       try {
         if (geladeneStufe() !== x) { denkt('#sr-test .sr-los', fuelle(L('{0}: Modell lädt …', '{0}: model is loading …'), n)); await stufeLaden(x); }
         denkt('#sr-test .sr-los', fuelle(L('{0}: Modell erkennt …', '{0}: model is recognising …'), n));
-        const r = await erkenne(ton.audio, { stufe: x, sprache: sp });
-        T.zeilen = T.zeilen.filter((y) => y.weg !== x).concat(r.stille ? { weg: x, hinweis: L('Nur Ruhe gehört, nichts erkannt', 'Only silence heard, nothing recognised') } : zeile(x, satz, k, r));
+        const r = await erkenne(ton.audio, { stufe: x, sprache: sp }), rs = rechenStand();   /* gemessen: wo und mit wie vielen Kernen */
+        T.zeilen = T.zeilen.filter((y) => y.weg !== x).concat(r.stille ? { weg: x, hinweis: L('Nur Ruhe gehört, nichts erkannt', 'Only silence heard, nothing recognised') } : { ...zeile(x, satz, k, r), kerne: rs.kerne, hinten: rs.worker });
       } catch (e) { T.zeilen.push({ weg: x, hinweis: L('Fehler beim Rechnen', 'Error while computing') + ': ' + String((e && e.message) || e).slice(0, 80) }); }
       denkt('#sr-test .sr-los', ''); zeichne();
     }
