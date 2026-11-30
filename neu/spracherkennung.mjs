@@ -76,7 +76,7 @@ export function spracherkennung(app) {
     const geraet = `<div class="ezeile sr-info">${ic('schild')}<span>${L('Dieses Gerät', 'This device')}<small>${esc(urteilText(speicherUrteil(e.stufe, gb()), gb(), spr()))}</small></span></div>`;
     const ablage = !nativ ? '' : `<div class="ezeile sr-ablage">${ic('ordner')}<span>${L('Ablage', 'Storage place')}<small>${ab.gewaehlt ? esc(fuelle(L('„{0}“ auf {1}', '“{0}” on {1}'), WHISPER_ORDNER, ab.ort || '?')) : L('Speicher dieser App', 'This app’s storage')}</small></span><span class="sr-knoepfe"><button class="knopf hell klein" data-a="sr-ablage" ${laedt ? 'disabled' : ''}>${ab.gewaehlt ? L('Ändern', 'Change') : L('Ablage wählen', 'Choose place')}</button></span></div>`
       + (ab.gewaehlt ? `<p class="sr-hin">${esc(fuelle(L('Das Modell liegt in „{0}“ auf {1} und bleibt beim Deinstallieren erhalten. Löschen über den Mülleimer oder die Datei-App.', 'The model is in “{0}” on {1} and stays when the app is uninstalled. Delete it with the bin or the Files app.'), WHISPER_ORDNER, ab.ort || '?'))}</p>` : '');
-    const test = zeile('sr-test', 'mikro', L('Testfeld', 'Test field'), (Ez().weg === 'geraet' ? L('Denselben Satz zweimal sprechen: erst die Stufe auf dem Gerät, dann Google', 'Say the same sentence twice: first the level on the device, then Google') : L('Denselben Satz zweimal sprechen: erst Google, dann die geladenen Stufen', 'Say the same sentence twice: first Google, then the loaded levels')), `aria-expanded="${T.offen}"`);
+    const test = zeile('sr-test', 'mikro', L('Testfeld', 'Test field'), L('Denselben Satz zweimal sprechen: einmal für Google, einmal für Whisper', 'Say the same sentence twice: once for Google, once for Whisper'), `aria-expanded="${T.offen}"`);
     const hilfe = L('Welche Erkennung schreibt, was du ins Mikrofon sprichst. Google: Der Ton geht zur Erkennung an Google, das braucht Netz. Auf dem Gerät: Ein Whisper-Modell rechnet in diesem Gerät, ohne Netz. Es wird einmal geladen und bleibt im Speicher dieser App. In den Arbeitsspeicher kommt es nur, wenn du sprichst; ist die App im Hintergrund, wird es freigegeben. Whisper rechnet nach dem Sprechen, das dauert je nach Gerät einige Sekunden. Ruhe geht nicht an das Modell, weil Whisper sonst Sätze erfindet.',
       'Which recognition writes what you say into the microphone. Google: the audio goes to Google for recognition and needs a network. On the device: a Whisper model computes on this device, without a network. It is loaded once and stays in this app’s storage. It only goes into memory while you speak and is released when the app is in the background. Whisper computes after you speak; depending on the device this takes a few seconds. Silence is not sent to the model, because Whisper would otherwise invent sentences.');
     return ['spracherkennung', 'mikro', farbe, L('Spracherkennung', 'Speech recognition'), hilfe,
@@ -90,15 +90,16 @@ export function spracherkennung(app) {
     const sp = tSprache(), z = (weg, name) => { const r = T.zeilen.find((x) => x.weg === weg) || {};
       const q = r.text != null && r.quote != null ? Math.round(r.quote * 100) + ' %' : '—';
       return `<tr data-weg="${weg}"><th scope="row">${esc(name)}</th><td class="sr-text" dir="auto">${r.text != null ? esc(r.text || '—') : `<span class="sr-leer">${esc(r.hinweis || (weg === 'google' ? (diktatMoeglich() ? L('noch nicht gesprochen', 'not spoken yet') : L('gibt es hier nicht', 'not available here')) : L('noch nicht gesprochen', 'not spoken yet')))}</span>`}</td>
-        <td>${r.ms != null ? (r.ms / 1000).toFixed(1).replace('.', spr() === 'en' ? '.' : ',') + ' s' : '—'}</td><td>${q}</td><td>${weg === 'google' ? '—' : platz[weg] ? mb(platz[weg]) + ' MB' : '—'}</td>
-        <td>${r.text ? `<button class="knopf hell klein" data-a="sr-test-nehmen" data-weg="${weg}">${weg === 'google' ? L('Google nehmen', 'Use Google') : L('Diese Stufe nehmen', 'Use this level')}</button>` : ''}</td></tr>`; };
+        <td class="sr-zahl" data-l="${esc(L('Dauer', 'Time'))}">${r.ms != null ? (r.ms / 1000).toFixed(1).replace('.', spr() === 'en' ? '.' : ',') + ' s' : '—'}</td><td class="sr-zahl" data-l="${esc(L('Trefferquote', 'Match rate'))}">${q}</td><td class="sr-zahl" data-l="${esc(L('Platz', 'Storage'))}">${weg === 'google' ? '—' : platz[weg] ? mb(platz[weg]) + ' MB' : '—'}</td>
+        <td class="sr-nehmen">${r.text ? `<button class="knopf hell klein" data-a="sr-test-nehmen" data-weg="${weg}">${weg === 'google' ? L('Google nehmen', 'Use Google') : L('Diese Stufe nehmen', 'Use this level')}</button>` : ''}</td></tr>`; };
     const geladen = STUFEN_FOLGE.filter((x) => da[x]);
     return `<div class="sr-test" id="sr-test">
       <div class="sr-kopf"><label class="sr-spr">${ic('welt')}<select id="sr-test-sprache" aria-label="${L('Sprache des Satzes', 'Language of the sentence')}">${SPRECH_SPRACHEN.map(([c, n]) => `<option value="${c}" ${c === sp ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
         <span class="sr-chips"><button class="chip" aria-pressed="${T.eigen == null}" data-a="sr-satz" data-w="bsp">${L('Beispiel', 'Example')}</button><button class="chip" data-a="sr-satz" data-w="anders">${L('Anderer Satz', 'Other sentence')}</button><button class="chip" aria-pressed="${T.eigen != null}" data-a="sr-satz" data-w="eigen">${L('Eigener Satz', 'Own sentence')}</button></span></div>
       ${T.eigen != null ? `<textarea id="sr-eigen" class="feld" rows="2" dir="auto" aria-label="${L('Eigener Satz', 'Own sentence')}">${esc(T.eigen)}</textarea>` : `<p class="sr-satz" dir="auto">„${esc(tSatz())}“</p>`}
-      ${STUFEN_FOLGE.some((x) => da[x]) && diktatMoeglich() ? `<p class="sr-hin">${Ez().weg === 'geraet' ? L('Zweimal sprechen: Erst hört Whisper zu, danach Google. Unter Android hat das Mikrofon immer nur einer.', 'Speak twice: first Whisper listens, then Google. On Android only one can use the microphone at a time.') : L('Zweimal sprechen: Erst hört Google zu, danach Whisper. Unter Android hat das Mikrofon immer nur einer.', 'Speak twice: first Google listens, then Whisper. On Android only one can use the microphone at a time.')}</p>` : ''}
-      <div class="sr-los"><button class="knopf gross" data-a="sr-test-los" ${T.laeuft ? 'disabled' : ''}>${ic('mikro')}${T.laeuft === 'google' ? L('Google hört zu …', 'Google is listening …') : T.laeuft === 'hoert' ? L('Whisper hört zu … zum Beenden still sein', 'Whisper is listening … stop by being quiet') : T.laeuft ? L('Erkennt …', 'Recognising …') : T.rest && T.rest[0] === 'google' ? L('Jetzt für Google sprechen', 'Now speak for Google') : T.rest && T.rest[0] === 'geraet' ? L('Jetzt für Whisper sprechen', 'Now speak for Whisper') : L('Satz sprechen', 'Speak the sentence')}</button>${T.laeuft === 'hoert' || T.laeuft === 'google' ? `<button class="knopf hell" data-a="sr-test-stopp">${L('Fertig', 'Done')}</button>` : ''}</div>
+      <p class="sr-hin">${L('Tippe auf „Google“ und sprich den Satz, dann auf „Fertig“. Danach dasselbe mit „Whisper“. Es hört erst auf, wenn du „Fertig“ tippst.', 'Tap “Google” and speak the sentence, then “Done”. Then the same with “Whisper”. It only stops when you tap “Done”.')}</p>
+      <div class="sr-los">${T.laeuft ? `<button class="knopf gross" disabled>${ic('mikro')}${T.laeuft === 'google' ? L('Google hört zu …', 'Google is listening …') : T.laeuft === 'hoert' ? L('Whisper hört zu …', 'Whisper is listening …') : L('Erkennt …', 'Recognising …')}</button>${T.laeuft === 'hoert' || T.laeuft === 'google' ? `<button class="knopf hell" data-a="sr-test-stopp">${L('Fertig', 'Done')}</button>` : ''}`
+        : `<button class="knopf" data-a="sr-test-los" data-weg="google" ${diktatMoeglich() ? '' : 'disabled'}>${ic('mikro')}Google</button><button class="knopf" data-a="sr-test-los" data-weg="geraet" ${geladen.length ? '' : 'disabled'}>${ic('mikro')}Whisper</button>`}</div>
       <div class="sr-tab"><table><thead><tr><th>${L('Erkennung', 'Recognition')}</th><th>${L('erkannter Text', 'recognised text')}</th><th>${L('Dauer', 'Time')}</th><th>${L('Trefferquote', 'Match rate')}</th><th>${L('Platz', 'Storage')}</th><th></th></tr></thead>
         <tbody>${Ez().weg === 'geraet' ? geladen.map((x) => z(x, stufenName(x, spr()))).join('') + z('google', 'Google') : z('google', 'Google') + geladen.map((x) => z(x, stufenName(x, spr()))).join('')}</tbody></table></div>
       <p class="sr-fuss">${geladen.length ? '' : L('Noch keine Stufe geladen: im Vergleich steht nur Google.', 'No level loaded yet: only Google is compared.') + ' '}${L('Nur gemessene Werte. Dauer: vom Ende des Sprechens bis zum Text. Trefferquote: Anteil der Wörter des Satzes, die richtig ankamen. Platz: was die Stufe im Speicher belegt.', 'Measured values only. Time: from the end of speaking to the text. Match rate: share of the sentence’s words that arrived correctly. Storage: what the level uses on the device.')}</p></div>`;
@@ -112,7 +113,7 @@ export function spracherkennung(app) {
     const feld = document.createElement('input'); feld.type = 'text'; feld.hidden = true; feld.setAttribute('aria-hidden', 'true'); document.body.append(feld);
     let fertig, letzte = 0, davor = 0, fehler = '', zu = false; const z = new Promise((g) => { fertig = g; });
     feld.addEventListener('input', () => { davor = letzte; letzte = Date.now(); });
-    const d = diktiere(feld, { sprache, dauer: false, befehle: false, gross: false, meldungen: spr(),
+    const d = diktiere(feld, { sprache, dauer: true, befehle: false, gross: false, meldungen: spr(),
       beiFehler: (satz, art) => { if (art !== 'schrift') fehler = satz; },
       beiStand: (an) => { if (an || zu) return; zu = true;
         /* „Fertig“ meldet den Stand sofort, das letzte Ergebnis kommt danach noch: kurz warten, solange noch Text ankommt */
@@ -123,27 +124,23 @@ export function spracherkennung(app) {
   const zeile = (weg, satz, k, r) => (!r.text ? { weg, hinweis: r.hinweis } : { weg, text: r.text, ms: r.ms, quote: trefferquote(satz, r.text, k).quote });   /* ohne Text keine Zahlen: 0 % wäre keine Messung */
   /** Nacheinander, nicht gleichzeitig (Tab S6, 30.11.: mit beiden zugleich bekam Google nie das Mikrofon). Die oben gewählte Erkennung
    *  zuerst. JEDER Schritt startet auf einen eigenen Tipp („Jetzt für Google sprechen“): Google startet so immer direkt aus dem Finger. */
-  async function testLos() {
+  async function testLos(w) {
     if (T.laeuft) return;
     const f = document.getElementById('sr-eigen'); if (f) T.eigen = f.value;
     const satz = tSatz(), sp = tSprache(), k = sp.split('-')[0], stufen = STUFEN_FOLGE.filter((y) => da[y]);
     if (!satz.trim()) { melde(L('Bitte zuerst einen Satz eintragen.', 'Please enter a sentence first.')); return; }
-    if (!T.rest || !T.rest.length) {
-      if (!(await mikro('testfeld'))) { melde(L('Ohne Mikrofon-Erlaubnis geht es nicht.', 'It does not work without microphone permission.')); return; }
-      T.rest = (Ez().weg === 'geraet' ? ['geraet', 'google'] : ['google', 'geraet']).filter((w) => (w === 'google' ? diktatMoeglich() : stufen.length));
-      T.zeilen = [];
-    }
-    const w = T.rest.shift(); if (!w) return;
     if (w === 'google') {
-      T.laeuft = 'google'; goo = googleEinmal(sp); zeichne();
+      T.laeuft = 'google'; goo = googleEinmal(sp); zeichne();   /* direkt aus dem Tipp: Google startet ohne Warten */
       const r = await goo.z; goo = null;
       T.zeilen = T.zeilen.filter((x) => x.weg !== 'google').concat(zeile('google', satz, k, r.text ? r : { hinweis: r.fehler || L('Google hat nichts erkannt', 'Google recognised nothing') }));
       T.laeuft = ''; zeichne(); return;
     }
+    if (!stufen.length) return;
+    if (!(await mikro('testfeld'))) { melde(L('Ohne Mikrofon-Erlaubnis geht es nicht.', 'It does not work without microphone permission.')); return; }
     T.laeuft = 'hoert'; zeichne();
-    aufn = aufnehmen({ maxSek: 30, stilleEnde: 1.6 });
+    aufn = aufnehmen({ maxSek: 60, stilleEnde: Infinity });   /* hört bis „Fertig“ (Klaus 30.11.: Luft holen darf nichts beenden) */
     let ton;
-    try { ton = await aufn.fertig; } catch (e) { T.laeuft = ''; T.rest = []; aufn = null; melde(fehlerText(e, spr())); zeichne(); return; }
+    try { ton = await aufn.fertig; } catch (e) { T.laeuft = ''; aufn = null; melde(fehlerText(e, spr())); zeichne(); return; }
     aufn = null; T.laeuft = 'rechnet'; zeichne();
     for (const x of stufen) {
       const n = stufenName(x, spr());
@@ -229,13 +226,13 @@ export function spracherkennung(app) {
   A['sr-test'] = () => { T.offen = !T.offen; zeichne(); };
   A['sr-satz'] = (b) => { const f = document.getElementById('sr-eigen'); if (f) T.eigen = f.value; const w = b.dataset.w;
     if (w === 'bsp') { T.eigen = null; T.nr = 0; } else if (w === 'anders') { T.eigen = null; T.nr++; } else if (T.eigen == null) T.eigen = '';
-    T.zeilen = []; T.rest = []; zeichne(); if (w === 'eigen') document.getElementById('sr-eigen')?.focus(); };
-  A['sr-test-los'] = () => { testLos(); };
+    T.zeilen = []; zeichne(); if (w === 'eigen') document.getElementById('sr-eigen')?.focus(); };
+  A['sr-test-los'] = (b) => { testLos(b.dataset.weg); };
   A['sr-test-stopp'] = () => { if (aufn) aufn.stopp(); if (goo) goo.stopp(); };
   A['sr-ablage'] = () => { if (nativ && !laedt) ablageWaehlen(); };
   A['sr-test-nehmen'] = (b) => { const e = Ez(), w = b.dataset.weg; if (w === 'google') e.weg = 'google'; else { e.weg = 'geraet'; e.stufe = w; } sichern(); zeichne();
     melde(w === 'google' ? L('Spracherkennung: Google', 'Speech recognition: Google') : fuelle(L('Spracherkennung: {0} auf dem Gerät', 'Speech recognition: {0} on the device'), stufenName(w, spr()))); };
-  document.addEventListener('change', (ev) => { if (ev.target && ev.target.id === 'sr-test-sprache') { T.sprache = ev.target.value; T.nr = 0; T.zeilen = []; T.rest = []; zeichne(); } });
+  document.addEventListener('change', (ev) => { if (ev.target && ev.target.id === 'sr-test-sprache') { T.sprache = ev.target.value; T.nr = 0; T.zeilen = []; zeichne(); } });
 
   freigebenImHintergrund(document);
   /** Nach einem Neustart während der Mikrofon-Frage: Testfeld wieder öffnen. */
