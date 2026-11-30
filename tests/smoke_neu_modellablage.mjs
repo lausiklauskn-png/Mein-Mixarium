@@ -129,6 +129,19 @@ await p.waitForFunction(() => !document.querySelector('.denkt[data-anker="#suche
 ok(!(await p.$('.denkt[data-anker="#suche"]')), 'nach dem Erkennen verschwindet die Anzeige');
 
 console.log('\n6 · Mülleimer fragt, wenn eine andere App eingetragen ist');
+await einstellungen();
+console.log('\n5b · mit „Auf dem Gerät“ nennt das Testfeld Whisper zuerst (Klaus 30.11., Bild vom Tab S6)');
+if (!(await p.$('#sr-test'))) { await p.click(gruppe + ' [data-a="sr-test"]'); await tick(); }
+ok(/Erst hört Whisper zu, danach Google/.test(await p.$eval('#sr-test', (e) => e.textContent)), 'Hinweis: „Erst hört Whisper zu, danach Google“');
+ok(await p.$eval('#sr-test tbody tr', (e) => e.dataset.weg) === 'klein', 'in der Tabelle steht die Stufe vor Google');
+ok(/erst die Stufe auf dem Gerät, dann Google/.test(await p.$eval(gruppe + ' [data-a="sr-test"]', (e) => e.textContent)), 'Zeile „Testfeld“ sagt dasselbe');
+await p.click('[data-a="sr-test-los"]');
+await p.waitForFunction(() => /Whisper hört zu/.test(document.querySelector('[data-a="sr-test-los"]')?.textContent || ''), null, { timeout: 8000 }).catch(() => {});
+ok((await p.evaluate(() => window.__google.length)) === 1, 'Whisper hört zuerst zu, Google ist noch nicht gestartet', String(await p.evaluate(() => window.__google.length)));
+await p.waitForTimeout(1000); await p.click('[data-a="sr-test-stopp"]');
+await p.waitForFunction(() => window.__google.length === 2, null, { timeout: 120000 }).catch(() => {});
+ok((await p.evaluate(() => window.__google.length)) === 2, 'danach Google');
+await p.waitForFunction(() => !document.querySelector('[data-a="sr-test-los"]')?.disabled, null, { timeout: 20000 }).catch(() => {});
 await einstellungen(); await p.click('.sr-stufe[data-st="klein"] [data-a="sr-loeschen"]'); await p.waitForSelector('.fenster');
 ok(/Wird auch von Mein Rezeptbuch benutzt\. Trotzdem löschen\?/.test(await p.$eval('.fenster', (e) => e.textContent)), '„Wird auch von Mein Rezeptbuch benutzt. Trotzdem löschen?“');
 await p.click('.fenster [data-a="fenster-ja"]'); await p.waitForFunction(() => /Download 77 MB/.test(document.querySelector('.sr-stufe[data-st="klein"] small')?.textContent || ''), null, { timeout: 8000 }).catch(() => {});
