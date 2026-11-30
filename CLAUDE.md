@@ -1543,3 +1543,26 @@ Klein/Mittel/Groß, Testfeld mit Bar-Sätzen (`art: 'bar'`), Sprachwahl, „Ande
   „Erkenne auf dem Gerät …“ geht deshalb über `meldeLeise` (ohne Neuzeichnen).
 - Gemessen 30.11.2026 (Testbrowser, wasm): Probe **31 grün · 0 ROT** mit Whisper Klein (russischer Satz 70 %, 7,5 s), ohne Modell 21 grün;
   Gegenprobe **8 gefangen · 0 durchgerutscht · 0 tote Anker**; `npm test` 184 grün; Sprach-Schlüssel 0 fehlen.
+
+## 🗂 Gemeinsame Ablage der Sprachmodelle · Testfeld nacheinander · „Modell arbeitet“ (Klaus 01.12.2026, PWA 10.0.0-vor53, Kern 0.36.0-Vorlauf)
+
+Nach Klaus' Messung am Tab S6 (Brief Familienakte `docs/BRIEF_SITZUNG_2026-12-01_WHISPER-ALLE-PRO-APPS.md`):
+- **Testfeld misst nacheinander:** zuerst die oben gewählte Erkennung (ab Werk Google), dann die andere; denselben Satz zweimal sprechen.
+  Vorher liefen Google und die Aufnahme gleichzeitig; unter Android hat das Mikrofon nur einer, Google bekam es nie.
+- **Trefferquote nach Vorkommen** (Kern `trefferquote`): Klaus' Satz „Im Metten saft Sirup …“ ergibt jetzt 56 % statt 0 %.
+- **Drehende Punkte mit laufender Zeit** (`denkt(anker, text)` in `neu/app.mjs`) an jedem Mikrofon-Feld, im Testfeld und bei der
+  Sinn-Suche: „Modell lädt … 12 s“, „Modell erkennt …“, „Modell sucht …“. Ohne Neuzeichnen, der Takt hängt sich nach `zeichne()` wieder an.
+- **Mikrofon-Erlaubnis vorab** über das Plugin; geht die App dabei zu, macht sie nach dem Start dort weiter (`mxsrweiter9m`).
+- **Gemeinsame Ablage** (Kern `oberflaeche/modellablage.mjs`, Android `paket/android/ModellAblagePlugin.java.vorlage`): „Ablage wählen“
+  in der Gruppe Spracherkennung (nur APK), Ordner `Whisper-Sprachmodelle/` und `Bedeutungsmodelle/` mit `LIESMICH.txt`, Prüfung vor
+  jedem Download, Laden in `.laedt-<App>` und Umbenennen nach der Prüfsumme, Umzug aus dem App-Speicher, Mülleimer fragt nach anderen Apps.
+  Lesen über `https://localhost/_modellablage/…` (Datenstrom, `useBrowserCache` aus), Schreiben über den WebMessageListener `MxAblageSchreiben`.
+- ⚠ **Kern-Vorlauf:** `kern/oberflaeche/spracherkennung.mjs` und `modellablage.mjs` sind hier geändert (KERN-PIN.json `vorlauf`).
+  Zurück in den Küchen-Kern von Mein Rezeptbuch, dann neu pinnen.
+- ⚠ **Benannte Grenzen:** Windows-Ablage nicht gebaut · Modul 03 (transformers.js 2.17.2) legt das Bedeutungsmodell beim Lesen aus dem
+  Ordner vermutlich zusätzlich in den Browser-Speicher (Flag dort nicht setzbar), nicht gemessen · der Weg des Bedeutungsmodells in die
+  Ablage ist nicht im Browser gefahren · das Plugin ist nur von Gradle in der CI übersetzt, nicht am Tablet gemessen.
+- Proben: `tests/getraenke/modellablage.test.mjs` (9, u. a. zwei Apps gleichzeitig, Umzug, falsche Prüfsumme) ·
+  `tests/smoke_neu_modellablage.mjs` (35 grün, echtes Whisper Klein aus dem gestellten Ordner; `TRANSFORMERS_NPM`, `WHISPER_KLEIN`).
+  Gegenproben von Hand: Wettlauf-Prüfung weg → rot (erst nach einem neuen Fall, der alte lief im Gleichschritt und war blind) ·
+  App-Speicher vor der Prüfung geräumt → rot · `useBrowserCache` an → rot.

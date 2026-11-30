@@ -14,7 +14,8 @@ import { bildAusDatei, platzSparen, datenGroesse, ausschnittRechteck } from '../
 import { blattFenster } from '../kern/oberflaeche/blatt-fenster.mjs';
 import { kiBild, gratisBild, KOSTEN } from '../kern/ki/bild.mjs';
 import { sicht as kernSicht } from '../kern/modell/rezept.mjs';
-import { diktat, diktatAus } from '../kern/oberflaeche/diktat.mjs';
+import { diktat, diktatAus, diktatLaeuft } from '../kern/oberflaeche/diktat.mjs';
+import { weiterNachStart } from '../kern/oberflaeche/modellablage.mjs';
 import { kategorienMit, beschriftung as katBeschr, anzahl as katZahl, anlegen as katAnlegen, umbenennen as katUmbenennen, KATEGORIEN_FEST, katBild, bildWaehlen } from '../kern/modell/kategorien.mjs';
 import { katVonRezept, ordnerVonRezept, KAT_OHNE, istInhalt } from '../kern/modell/rezept.mjs';
 import { anlegen as ordAnlegen, umbenennen as ordUmbenennen, loeschen as ordLoeschen, legeIn, umsortieren as ordUmsortieren, uebersicht as ordUebersicht, findeOrdner, ordnerName } from '../kern/modell/ordner.mjs';
@@ -37,7 +38,7 @@ import { naehrwerte, naehrwerteAnRezept, naehrwertZeilen, rechtschreibung, recht
 import { druckRezept, drucke } from '../kern/ausgabe/druck.mjs';
 import { teilLink, ausTeilLink, qrSvg, passtInQr } from '../kern/teilen/qr.mjs';
 import { zusatz } from './zusatz.mjs';
-import { spracherkennung } from './spracherkennung.mjs';
+import { spracherkennung, WEITER_SCHLUESSEL } from './spracherkennung.mjs';
 import { findeDoppel, findeDoppelImBuch, wendeAn, dHash } from '../kern/modell/doppel.mjs';
 import { handbuch } from './handbuch.mjs';
 import { installation, istApple, aktualisieren } from '../kern/oberflaeche/app-pflege.mjs';
@@ -55,7 +56,7 @@ const lager = speicher('KuechenKern-mixarium'), tr = tresor(lager);
 const S = schluesselLager(lager, { altNamen: { anthropic: ['mxkey9m'], openai: ['mxoaiimg9m'], mistral: ['mxmistralkey9m'] } }), SK = { anthropic: '', openai: '', mistral: '', pollinations: '' };
 async function schlLaden() { for (const a of Object.keys(SK)) SK[a] = await S.hol(a).catch(() => ''); }
 
-export const FASSUNG = '10.0.0-vor52';
+export const FASSUNG = '10.0.0-vor53';
 const $ = (s, w = document) => w.querySelector(s);
 const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -252,6 +253,8 @@ const W = wartenEinrichten(document);
 function semBereit() {
   return W.mit(L('Sinn-Suche: Sprachmodell wird geladen …', 'Meaning search: loading the language model …'), async (w) => {
     const ab = modellFortschritt((a, g, t) => { w.anteil(a); if (t) w.text(fuelle(L('Sprachmodell wird geladen: {0} von {1} MB', 'Loading the language model: {0} of {1} MB'), g, t)); });
+    try { await SR.bedeutungBereit((a, g, t) => { w.anteil(a); w.text(fuelle(L('Sprachmodell wird geladen: {0} von {1} MB', 'Loading the language model: {0} of {1} MB'), Math.round(g / 1e6), Math.round(t / 1e6))); }); }
+    catch (e) { console.warn('Ablage der Sinn-Suche:', (e && e.message) || e); }   /* ohne Ablage lädt Modul 03 wie bisher */
     try { await ladeBausteine('../sbkim/'); await window.SbkimEmbedding.init(); } finally { ab(); }
     w.anteil(null); w.text(L('Sinn-Suche wird vorbereitet …', 'Preparing meaning search …'));
     const rs = A.getraenke.filter(G.istSichtbar), sig = rs.map((r) => r.uid + '\u0001' + semPassage(sicht(r), katNameVon(r))).join('\u0002');   /* der Index folgt dem Inhalt: ein bearbeitetes Getränk wird neu gerechnet */
@@ -264,7 +267,7 @@ function semPlanen() { clearTimeout(sem.uhr); if (!E.sinn) return; const f = Z.s
   sem.uhr = setTimeout(() => semLauf(f), 350); }
 async function semLauf(f) {
   if (!E.sinn) return; if (sem.laeuft) { sem.uhr = setTimeout(() => semLauf(f), 300); return; }
-  sem.laeuft = true; semStatus(sem.korpus ? L('sucht nach Bedeutung …', 'searching by meaning …') : L('Sinn-Suche wird vorbereitet (beim ersten Mal lädt das Sprachmodell) …', 'Preparing meaning search (the language model loads the first time) …'));
+  sem.laeuft = true; denkt('#suche', sem.korpus ? L('Modell sucht …', 'Model is searching …') : L('Modell lädt …', 'Model is loading …')); semStatus(sem.korpus ? L('sucht nach Bedeutung …', 'searching by meaning …') : L('Sinn-Suche wird vorbereitet (beim ersten Mal lädt das Sprachmodell) …', 'Preparing meaning search (the language model loads the first time) …'));
   try {
     const c = await semBereit(); if (Z.suche.trim().toLowerCase() !== f) return;
     sem.ids = await sucheBedeutung(window.SbkimMatch, f, c); sem.fuer = f; if (Z.suche.trim().toLowerCase() !== f) return;
@@ -272,7 +275,7 @@ async function semLauf(f) {
     const dazu = semTreffer().length;
     sem.status = dazu ? fuelle(L('Nach Wort nichts gefunden · {0} nach Bedeutung', 'Nothing found by word · {0} by meaning'), dazu) : L('Auch nach Bedeutung nichts gefunden', 'Nothing found by meaning either');
     const o = $('#kartenort'); if (o) o.innerHTML = kartenHtml();
-  } catch (e) { console.warn('Sinn-Suche:', (e && e.message) || e); semStatus(L('Die Sinn-Suche ist gerade nicht verfügbar. Die Wortsuche läuft weiter.', 'Meaning search is not available right now. Word search keeps working.')); } finally { sem.laeuft = false; }
+  } catch (e) { console.warn('Sinn-Suche:', (e && e.message) || e); semStatus(L('Die Sinn-Suche ist gerade nicht verfügbar. Die Wortsuche läuft weiter.', 'Meaning search is not available right now. Word search keeps working.')); } finally { sem.laeuft = false; denkt('#suche', ''); }
 }
 function willkommen() {
   return `<div class="willkommen einladung"><img class="leer-bild" src="../icons/mixarium-leerkarte.jpg" alt="" loading="lazy"><h3>${L('Noch keine Getränke', 'No drinks yet')}</h3><div class="reihe"><button class="knopf" data-a="neu">${I('plus')}${L('Getränk', 'Drink')}</button><button class="knopf hell" data-a="beispiele">${I('box')}${L('Beispiele', 'Examples')}</button></div></div>`;
@@ -1497,7 +1500,7 @@ const TUN = {
   vollbild() { Z.fokus = !(vollAn() || Z.fokus); },   /* zeichne() gleicht das Vollbild ab; ohne Vollbild steht das Getränk trotzdem allein da */
   bildwerk() { Z.bildWerk = !Z.bildWerk; },
   stern(b) { const r = getr(Z.uid), n = Number(b.dataset.n); if (!r) return; const alt = (r.rating && Number(r.rating.stars)) || 0; r.rating = { comment: '', imps: [], ...(r.rating || {}), stars: alt === n ? 0 : n }; r.modified = Date.now(); sichern(); },
-  diktat(b) { const feld = $(b.dataset.ziel), code = { de: 'de-DE', en: 'en-US', es: 'es-ES', fr: 'fr-FR', it: 'it-IT', pt: 'pt-PT', ru: 'ru-RU', zh: 'zh-CN' }[sprache()] || 'de-DE'; diktat(feld, code, (an) => { const k = document.querySelector(`.mikro[data-ziel="${b.dataset.ziel}"]`); if (k) { k.setAttribute('aria-pressed', String(an)); k.classList.toggle('an', an); } }, { beiFehler: (satz) => melde(satz), ...SR.diktatWahl(code) }); return false; },   /* SR: Google oder Whisper auf dem Gerät (Einstellungen › Spracherkennung) */
+  diktat(b) { (async () => { if (!diktatLaeuft() && !(await SR.mikro('diktat'))) { melde(L('Ohne Mikrofon-Erlaubnis geht es nicht.', 'It does not work without microphone permission.')); return; } const feld = $(b.dataset.ziel), code = { de: 'de-DE', en: 'en-US', es: 'es-ES', fr: 'fr-FR', it: 'it-IT', pt: 'pt-PT', ru: 'ru-RU', zh: 'zh-CN' }[sprache()] || 'de-DE'; diktat(feld, code, (an) => { const k = document.querySelector(`.mikro[data-ziel="${b.dataset.ziel}"]`); if (k) { k.setAttribute('aria-pressed', String(an)); k.classList.toggle('an', an); } }, { beiFehler: (satz) => melde(satz), ...SR.diktatWahl(code, b.dataset.ziel) }); })(); return false; },   /* SR: Google oder Whisper auf dem Gerät (Einstellungen › Spracherkennung) */
   bildblatt() { Z.bildWerk = false; bildBlatt(); return false; },
   ausschnitt() { if (!zsOeffnen(Z.uid)) return ausschnittFenster(), false; Z.fenster = null; history.pushState({ v: 'bild' }, ''); },
   'zs-lage'(b) { const [x, y] = b.dataset.l.split(','); Z.zs.x = +x; Z.zs.y = +y; zsZeigen(); return false; },
@@ -1577,7 +1580,25 @@ const TUN = {
    `sichtbare` ist, was zu sehen ist: nichts Ausgeblendetes („Ohne Alkohol“) geht an eine KI. */
 /* leise: Hinweis ohne Neuzeichnen – melde() zeichnet die ganze Seite neu, und das Diktat hielte danach ein ersetztes Feld (gemessen 30.11.) */
 function meldeLeise(t) { let o = $('.mxtoast'); if (!o) { o = document.createElement('div'); o.className = 'mxtoast'; o.setAttribute('role', 'status'); $('.mx').append(o); } o.textContent = t; clearTimeout(meldeLeise.uhr); meldeLeise.uhr = setTimeout(() => o.remove(), 2600); }
-const SR = spracherkennung({ leise: meldeLeise, spr: sprache, esc, ic: I, A: TUN, E: () => E, sichern: einstSichern, zeichne, melde, frageP, frag, W, art: 'bar' });   /* Einstellungen › Spracherkennung (Klaus 30.11.2026) */
+/* Drehende Punkte mit laufender Zeit an einem Feld, solange ein Modell lädt, erkennt oder sucht (Klaus 01.12.2026: „damit jeder sieht,
+   das Modell arbeitet“). anker: Ziel eines Mikrofons ('#suche') oder ein Selektor. Ohne Neuzeichnen: der Takt hängt die Anzeige nach
+   einem zeichne() von selbst wieder an (meldeLeise-Regel: das Diktat darf nicht in ein ersetztes Feld schreiben). */
+const DENK = new Map(); let denkUhr = null;
+function denkt(anker, text) {
+  if (!anker) return;
+  if (!text) DENK.delete(anker); else DENK.set(anker, { text, seit: (DENK.get(anker) || {}).seit || Date.now() });
+  denkTakt(); if (DENK.size && !denkUhr) denkUhr = setInterval(denkTakt, 500); if (!DENK.size && denkUhr) { clearInterval(denkUhr); denkUhr = null; }
+}
+function denkTakt() {
+  document.querySelectorAll('.denkt').forEach((el) => { if (!DENK.has(el.dataset.anker)) el.remove(); });
+  for (const [anker, d] of DENK) {
+    const m = document.querySelector(`.mikro[data-ziel="${anker}"]`), ort = m ? (m.closest('label') || m.parentElement) : document.querySelector(anker); if (!ort) continue;
+    let el = [...document.querySelectorAll('.denkt')].find((x) => x.dataset.anker === anker);
+    if (!el || el.previousElementSibling !== ort) { el?.remove(); el = document.createElement('div'); el.className = 'denkt'; el.dataset.anker = anker; el.setAttribute('role', 'status'); el.innerHTML = '<i class="punkte" aria-hidden="true"><b></b><b></b><b></b></i><span></span>'; ort.after(el); }
+    el.lastChild.textContent = d.text + ' ' + Math.floor((Date.now() - d.seit) / 1000) + ' s';
+  }
+}
+const SR = spracherkennung({ denkt, name: 'Mein Mixarium', leise: meldeLeise, spr: sprache, esc, ic: I, A: TUN, E: () => E, sichern: einstSichern, zeichne, melde, frageP, frag, W, art: 'bar' });   /* Einstellungen › Spracherkennung (Klaus 30.11.2026) */
 const ZU = zusatz({ sprache, esc, I, Z, TUN, SK, W, bildArbeit, tr, E: () => E, einstSichern, melde, sichern, zeichne, schluesselFenster, bildAusDatei, tresorAuto, bildAn: (uid, img) => bildSetzen(img, uid),
   sichtbare: () => G.filterOhneAlkohol(A.getraenke, ohneAlk()).filter(G.istSichtbar), sinnTreffer: semTreffer, sicht, katName: katNameVon,
   buchKats: () => K.alleKategorien(A.getraenke, A.kategorien).map((c) => ({ id: c.id, name: katText(c) })), ordner: () => A.ordner, ordTitel, warte: (f, fertig) => { wartend = { f, fertig }; } });
@@ -1714,7 +1735,9 @@ async function start() {
     E.schrift = schriftWert(E.schrift); E.scan = { anbieter: 'anthropic', stufe: 'schnell', ...(E.scan || {}) };
     await schlLaden();
   } catch (e) { A = null; }
-  SR.stand().then(() => { if (Z.view === 'mehr') zeichne(); }).catch(() => {});   /* welche Stufen liegen schon im Speicher */
+  SR.stand().then(() => { if (Z.view === 'mehr') zeichne(); }).catch(() => {});
+  const weiter = weiterNachStart({ schluessel: WEITER_SCHLUESSEL });   /* die App ging bei der Mikrofon-Erlaubnis zu: dort weitermachen */
+  if (weiter) { SR.weiter(weiter); if (weiter.wo === 'testfeld') { Z.view = 'mehr'; Z.einstAuf.add('spracherkennung'); } setTimeout(() => melde(L('Das Mikrofon ist erlaubt. Bitte noch einmal tippen.', 'The microphone is allowed. Please tap again.')), 600); }   /* welche Stufen liegen schon im Speicher */
   const erster = !A;
   if (!A) A = G.leereSammlung();
   A.einkauf = A.einkauf || []; A.anlaesse = A.anlaesse || []; A.einstellungen = A.einstellungen || { ohneAlkohol: false, sprache: null };
