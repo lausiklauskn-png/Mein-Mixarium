@@ -794,6 +794,8 @@ export default {
   'Google hört zu …': 'Google escucha …',
   'Whisper hört zu … zum Beenden still sein': 'Whisper escucha … calla para terminar',
   'Erkennt …': 'Reconociendo …',
+  'Jetzt für Google sprechen': 'Ahora habla para Google',
+  'Jetzt für Whisper sprechen': 'Ahora habla para Whisper',
   'Satz sprechen': 'Decir la frase',
   'Erkennung': 'Reconocimiento',
   'erkannter Text': 'texto reconocido',

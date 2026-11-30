@@ -794,6 +794,8 @@ export default {
   'Google hört zu …': 'Google écoute …',
   'Whisper hört zu … zum Beenden still sein': 'Whisper écoute … taisez-vous pour terminer',
   'Erkennt …': 'Reconnaissance …',
+  'Jetzt für Google sprechen': 'Parler maintenant pour Google',
+  'Jetzt für Whisper sprechen': 'Parler maintenant pour Whisper',
   'Satz sprechen': 'Dire la phrase',
   'Erkennung': 'Reconnaissance',
   'erkannter Text': 'texte reconnu',
