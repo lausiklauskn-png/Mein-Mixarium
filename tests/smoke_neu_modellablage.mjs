@@ -48,8 +48,8 @@ await k.addInitScript(() => {
   const gum = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices); window.__spuren = 0;
   navigator.mediaDevices.getUserMedia = async (c) => { const s = await gum(c); window.__spuren++; s.getTracks().forEach((t) => { const st = t.stop.bind(t); t.stop = () => { window.__spuren--; st(); }; }); return s; };
   /* Google gestellt: merkt sich, ob beim Start schon jemand das Mikrofon hatte */
-  window.__google = []; window.webkitSpeechRecognition = class { start() { window.__google.push({ spuren: window.__spuren }); setTimeout(() => { this.onspeechend?.(); setTimeout(() => {
-    const e = [{ transcript: 'Für 4 Gläser 200 Milliliter Ananassaft' }]; e.isFinal = true; this.onresult?.({ results: [e] }); this.onend?.(); }, 120); }, 300); } stop() {} abort() {} }; window.SpeechRecognition = window.webkitSpeechRecognition;
+  window.__google = []; window.webkitSpeechRecognition = class { start() { const erster = !window.__googleLauf; window.__googleLauf = true; window.__google.push({ spuren: window.__spuren }); setTimeout(() => { this.onspeechend?.(); setTimeout(() => {
+    if (erster) { const e = [{ transcript: 'Für 4 Gläser 200 Milliliter Ananassaft' }]; e.isFinal = true; this.onresult?.({ results: [e] }); } this.onend?.(); }, 120); }, 300); } stop() { window.__googleLauf = false; } abort() { window.__googleLauf = false; } }; window.SpeechRecognition = window.webkitSpeechRecognition;
 });
 const p = await k.newPage(), fehler = [];
 p.on('pageerror', (e) => fehler.push(e.message));
@@ -96,25 +96,32 @@ ok(/vorhanden \(von Mein Rezeptbuch geladen\)/.test(await p.$eval('.sr-stufe[dat
 ok(zaehl.hf === hfVorher, 'ohne Download');
 ok(!(await p.$eval('[data-weg="geraet"]', (e) => e.disabled)), '„Auf dem Gerät“ ist wählbar');
 
-console.log('\n4 · Testfeld mit „Google“: erst Google, dann Whisper (nacheinander)');
+console.log('\n4 · Testfeld: zwei Knöpfe, Google und Whisper, jeder hört bis „Fertig“ (Klaus 30.11., Tab S6)');
 await p.click(gruppe + ' [data-a="sr-test"]'); await tick();
-ok(/Zweimal sprechen/.test(await p.$eval('#sr-test', (e) => e.textContent)), 'Hinweis „Zweimal sprechen“');
-await p.click('[data-a="sr-test-los"]');
-await p.waitForFunction(() => document.querySelector('#sr-test tr[data-weg="google"] .sr-text')?.textContent.includes('Ananassaft'), null, { timeout: 8000 });
-ok((await p.evaluate(() => window.__google)).length === 1, 'Google lief (die Wahl oben gilt im Testfeld)');
+ok(/erst wenn du „Fertig“ tippst/i.test(await p.$eval('#sr-test', (e) => e.textContent)) || /Es hört erst auf, wenn du „Fertig“ tippst/.test(await p.$eval('#sr-test', (e) => e.textContent)), 'Hinweis: hört erst auf, wenn du „Fertig“ tippst');
+ok((await p.$$eval('.sr-los [data-a="sr-test-los"]', (l) => l.map((b) => b.dataset.weg + ':' + b.textContent.trim()))).join(' ') === 'google:Google geraet:Whisper', 'zwei Knöpfe nebeneinander: Google und Whisper');
+await p.click('.sr-los [data-weg="google"]');
+await p.waitForSelector('[data-a="sr-test-stopp"]', { timeout: 5000 });
+await p.waitForTimeout(2500);   /* Luft holen: länger als ein Lauf der Erkennung */
+ok(!!(await p.$('[data-a="sr-test-stopp"]')), 'Google hört nach einer Pause weiter zu (nichts bricht von selbst ab)');
+ok((await p.evaluate(() => window.__google.length)) >= 2, 'die Erkennung ist von selbst wieder angelaufen', String(await p.evaluate(() => window.__google.length)));
 ok((await p.evaluate(() => window.__google[0].spuren)) === 0, 'als Google begann, hatte niemand sonst das Mikrofon');
-ok(/\d+ %/.test(await p.$eval('#sr-test tr[data-weg="google"]', (e) => e.cells[3].textContent)), 'Google: Trefferquote gemessen', await p.$eval('#sr-test tr[data-weg="google"]', (e) => e.cells[3].textContent));
-await p.waitForFunction(() => /Jetzt für Whisper sprechen/.test(document.querySelector('[data-a="sr-test-los"]')?.textContent || ''), null, { timeout: 8000 }).catch(() => {});
-ok(/Jetzt für Whisper sprechen/.test(await p.$eval('[data-a="sr-test-los"]', (e) => e.textContent)), 'danach fordert der Knopf zum zweiten Sprechen auf: „Jetzt für Whisper sprechen“');
+await p.click('[data-a="sr-test-stopp"]');
+await p.waitForFunction(() => document.querySelector('#sr-test tr[data-weg="google"] .sr-text')?.textContent.includes('Ananassaft'), null, { timeout: 8000 });
+ok(/^\d+ %$/.test(await p.$eval('#sr-test tr[data-weg="google"] td[data-l="Trefferquote"]', (e) => e.textContent.trim())), 'Google: Trefferquote gemessen', await p.$eval('#sr-test tr[data-weg="google"] td[data-l="Trefferquote"]', (e) => e.textContent.trim()));
 ok(!(await p.$('input[hidden][aria-hidden="true"]')), 'das unsichtbare Feld für Google ist wieder weg');
-await p.click('[data-a="sr-test-los"]');
-await p.waitForFunction(() => /Whisper hört zu/.test(document.querySelector('[data-a="sr-test-los"]')?.textContent || ''), null, { timeout: 8000 });
-ok(true, 'auf den Tipp hört Whisper zu');
-await p.waitForTimeout(1500); await p.click('[data-a="sr-test-stopp"]');
+ok((await p.evaluate(() => window.__spuren)) === 0 && !!(await p.$('.sr-los [data-weg="geraet"]')), 'Whisper startet NICHT von selbst, der Knopf steht bereit');
+await p.click('.sr-los [data-weg="geraet"]');
+await p.waitForFunction(() => /Whisper hört zu/.test(document.querySelector('.sr-los')?.textContent || ''), null, { timeout: 8000 });
+await p.waitForTimeout(2500);
+ok(/Whisper hört zu/.test(await p.$eval('.sr-los', (e) => e.textContent)), 'Whisper hört nach einer Pause weiter zu (nur „Fertig“ beendet)');
+await p.click('[data-a="sr-test-stopp"]');
 const denkTest = await p.waitForFunction(() => document.querySelector('#sr-test .denkt')?.textContent || '', null, { timeout: 15000 }).then((h) => h.jsonValue()).catch(() => '');
 ok(/Klein: Modell (lädt|erkennt) … \d+ s/.test(denkTest), 'Testfeld: drehende Punkte mit Stufe, Tätigkeit und Sekunden', denkTest);
 await p.waitForFunction(() => { const z = document.querySelector('#sr-test tr[data-weg="klein"] .sr-text'); return z && !/noch nicht gesprochen/.test(z.textContent); }, null, { timeout: 120000 });
 ok(true, 'Whisper Klein hat aus dem Ordner gerechnet', await p.$eval('#sr-test tr[data-weg="klein"] .sr-text', (e) => e.textContent.slice(0, 60)));
+const breite = await p.$eval('#sr-test tr[data-weg="google"] .sr-text', (e) => e.getBoundingClientRect().width), karte = await p.$eval('#sr-test', (e) => e.getBoundingClientRect().width);
+ok(breite > karte * 0.8, 'der erkannte Text hat (fast) die ganze Breite des Testfelds', `${Math.round(breite)} von ${Math.round(karte)} px`);
 ok(zaehl.lokal > 0 && zaehl.hf === hfVorher, 'gelesen über https://localhost/_modellablage/, nichts von Hugging Face', `lokal ${zaehl.lokal}`);
 ok(!(await cacheEintraege()).some((u) => /whisper-base|_modellablage/.test(u)), 'auch nach dem Erkennen nichts im Speicher der App');
 
@@ -136,21 +143,14 @@ ok(!(await p.$('.denkt[data-anker="#suche"]')), 'nach dem Erkennen verschwindet 
 
 console.log('\n6 · Mülleimer fragt, wenn eine andere App eingetragen ist');
 await einstellungen();
-console.log('\n5b · mit „Auf dem Gerät“ nennt das Testfeld Whisper zuerst (Klaus 30.11., Bild vom Tab S6)');
+console.log('\n5b · Handy (360 px): Testfeld passt, Text in voller Breite');
+await p.setViewportSize({ width: 360, height: 800 }); await tick();
 if (!(await p.$('#sr-test'))) { await p.click(gruppe + ' [data-a="sr-test"]'); await tick(); }
-ok(/Erst hört Whisper zu, danach Google/.test(await p.$eval('#sr-test', (e) => e.textContent)), 'Hinweis: „Erst hört Whisper zu, danach Google“');
-ok(await p.$eval('#sr-test tbody tr', (e) => e.dataset.weg) === 'klein', 'in der Tabelle steht die Stufe vor Google');
-ok(/erst die Stufe auf dem Gerät, dann Google/.test(await p.$eval(gruppe + ' [data-a="sr-test"]', (e) => e.textContent)), 'Zeile „Testfeld“ sagt dasselbe');
-await p.click('[data-a="sr-test-los"]');
-await p.waitForFunction(() => /Whisper hört zu/.test(document.querySelector('[data-a="sr-test-los"]')?.textContent || ''), null, { timeout: 8000 }).catch(() => {});
-ok((await p.evaluate(() => window.__google.length)) === 1, 'Whisper hört zuerst zu, Google ist noch nicht gestartet', String(await p.evaluate(() => window.__google.length)));
-await p.waitForTimeout(1000); await p.click('[data-a="sr-test-stopp"]');
-await p.waitForFunction(() => /Jetzt für Google sprechen/.test(document.querySelector('[data-a="sr-test-los"]')?.textContent || ''), null, { timeout: 120000 }).catch(() => {});
-ok(/Jetzt für Google sprechen/.test(await p.$eval('[data-a="sr-test-los"]', (e) => e.textContent)), 'danach: „Jetzt für Google sprechen“');
-await p.click('[data-a="sr-test-los"]');
-await p.waitForFunction(() => window.__google.length === 2, null, { timeout: 120000 }).catch(() => {});
-ok((await p.evaluate(() => window.__google.length)) === 2, 'danach Google');
-await p.waitForFunction(() => !document.querySelector('[data-a="sr-test-los"]')?.disabled, null, { timeout: 20000 }).catch(() => {});
+ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'nichts läuft quer', String(await p.evaluate(() => document.documentElement.scrollWidth)));
+const hb = await p.$eval('#sr-test tr[data-weg="google"] .sr-text', (e) => e.getBoundingClientRect().width), hk = await p.$eval('#sr-test', (e) => e.getBoundingClientRect().width);
+ok(hb > hk * 0.8, 'erkannter Text über die ganze Breite', `${Math.round(hb)} von ${Math.round(hk)} px`);
+ok(await p.$$eval('.sr-los button', (l) => l.every((b) => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; })), 'beide Knöpfe ganz im Bild');
+await p.setViewportSize({ width: 1280, height: 900 }); await tick();
 await einstellungen(); await p.click('.sr-stufe[data-st="klein"] [data-a="sr-loeschen"]'); await p.waitForSelector('.fenster');
 ok(/Wird auch von Mein Rezeptbuch benutzt\. Trotzdem löschen\?/.test(await p.$eval('.fenster', (e) => e.textContent)), '„Wird auch von Mein Rezeptbuch benutzt. Trotzdem löschen?“');
 await p.click('.fenster [data-a="fenster-ja"]'); await p.waitForFunction(() => /Download 77 MB/.test(document.querySelector('.sr-stufe[data-st="klein"] small')?.textContent || ''), null, { timeout: 8000 }).catch(() => {});

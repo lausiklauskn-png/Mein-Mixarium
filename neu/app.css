@@ -1164,3 +1164,20 @@ h1,h2,h3,p{margin:0}
 @keyframes denkt-drehen{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.mx .denkt .punkte{animation-duration:3s}}
 .mx .sr-hin{margin:6px 0;font-size:.85em;color:var(--ink);min-width:0}
+
+/* Testfeld als Karten statt Tabellen-Spalten (Klaus 30.11.: „3 Worte oder 2 Worte und dann kommt schon die nächste Zeile“):
+   Name, Zahlen und „nehmen“ in einer Zeile, der erkannte Text darunter über die ganze Breite. Gilt am Tablet und am Handy. */
+.mx .themen:has(.sr-test){max-width:1100px}
+.mx .sr-tab{overflow:visible}
+.mx .sr-tab table,.mx .sr-tab tbody{display:block}
+.mx .sr-tab thead{display:none}
+.mx .sr-tab tr{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;padding:10px 4px;border-top:1px solid var(--linie)}
+.mx .sr-tab tr:first-child{border-top:0}
+.mx .sr-tab th,.mx .sr-tab td{padding:0;border:0}
+.mx .sr-tab th{font-size:1.05em;min-width:5em}
+.mx .sr-tab td.sr-zahl{white-space:nowrap;font-variant-numeric:tabular-nums}
+.mx .sr-tab td.sr-zahl::before{content:attr(data-l) ' ';color:var(--muted);font-size:.9em}
+.mx .sr-tab td.sr-nehmen{margin-left:auto}
+.mx .sr-tab td.sr-nehmen:empty{display:none}
+.mx .sr-tab td.sr-text{order:9;flex-basis:100%;min-width:0;font-size:1.05em;line-height:1.45}
+.mx .sr-los .knopf{padding:10px 22px}
