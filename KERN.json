@@ -46,7 +46,7 @@
   "kern/oberflaeche/modellablage.mjs": "632dedecb529b88467a2a4ef7173a1768f590a74110bd1a5978a1e6ab357c8e7",
   "kern/oberflaeche/schrift.mjs": "38b1e78dd15ecfc6c8f7249600b37419988513c84fca920800204531d4df97cc",
   "kern/oberflaeche/sprache.mjs": "561e95125c8261e0c90d46e4a49f4b8d9bd84f31e90f9afcb99a433ecd0dac4b",
-  "kern/oberflaeche/spracherkennung.mjs": "c365a56846b19f18e4418efaefffb71ddcc08c61d92fe78b363148bf273b0062",
+  "kern/oberflaeche/spracherkennung.mjs": "627eac3bc620e659aad8f8574149d724b75080f5f62e69cf77f922f9abe3b3a4",
   "kern/oberflaeche/symbole.mjs": "21171819e46a0cef5818e0f1625fa34e2d715ab7edb3836fd342f1fada49b219",
   "kern/oberflaeche/vollbild.mjs": "e0064fd1758a69065a578b0f0281caded75afd1c672d5e416f36f41cc4774c3e",
   "kern/oberflaeche/warten.mjs": "2987d4e43bd5e30a48b6c16bce82c267a27ce510435cf8cb005ded360f8283b5",

@@ -785,6 +785,7 @@ export default {
   'Dauer': 'Durata',
   'Trefferquote': 'Precisione',
   'Kerne': 'Core',
+  'mehr lässt das Gerät nicht zu': 'il dispositivo non ne consente di più',
   'im Vordergrund': 'in primo piano',
   'Platz': 'Spazio',
   'Google nehmen': 'Usa Google',

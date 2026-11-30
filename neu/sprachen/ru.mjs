@@ -785,6 +785,7 @@ export default {
   'Dauer': 'Время',
   'Trefferquote': 'Точность',
   'Kerne': 'Ядра',
+  'mehr lässt das Gerät nicht zu': 'устройство не позволяет больше',
   'im Vordergrund': 'на переднем плане',
   'Platz': 'Место',
   'Google nehmen': 'Выбрать Google',
