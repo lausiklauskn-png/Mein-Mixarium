@@ -90,15 +90,17 @@ export function woerter(t, sprache = 'de') {
   if (!s) return [];
   return OHNE_LEER.has(kuerzel(sprache)) ? [...s.replace(/\s+/g, '')] : s.split(/\s+/);
 }
-/** Wie viel vom Satz ist richtig angekommen? quote = 1 − (Fehler ÷ Wörter des Satzes), nicht unter 0. Fehler = vertauschte, fehlende
- *  und zusätzliche Wörter (Levenshtein über Wörter). Zurück: { quote, fehler, woerter }. */
+/** Wie viel vom Satz ist richtig angekommen? Gezählt nach VORKOMMEN (Klaus 30.11.2026, Tab S6): jedes Wort des Satzes zählt als
+ *  getroffen, wenn es im erkannten Text vorkommt, gleich an welcher Stelle; ein Wort, das zweimal im Satz steht, muss auch zweimal
+ *  ankommen. quote = getroffen ÷ Wörter des Satzes. Zusätzliche oder zerteilte Wörter ziehen nichts ab.
+ *  ⚠ Vorher Levenshtein über Wörter: zerteilte Wörter („Im Metten saft Sirup“ statt „Limettensaftsirup“) zählten als zusätzliche
+ *  Fehler, und ein Satz mit fünf richtigen Wörtern bekam 0 %. Zurück: { quote, fehler, woerter, getroffen }. */
 export function trefferquote(soll, ist, sprache = 'de') {
   const a = woerter(soll, sprache), b = woerter(ist, sprache);
-  if (!a.length) return { quote: b.length ? 0 : 1, fehler: b.length, woerter: 0 };
-  let vor = Array.from({ length: b.length + 1 }, (_, j) => j);
-  for (let i = 1; i <= a.length; i++) { const jetzt = [i]; for (let j = 1; j <= b.length; j++) jetzt[j] = Math.min(vor[j] + 1, jetzt[j - 1] + 1, vor[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); vor = jetzt; }
-  const fehler = vor[b.length];
-  return { quote: Math.max(0, 1 - fehler / a.length), fehler, woerter: a.length };
+  if (!a.length) return { quote: b.length ? 0 : 1, fehler: b.length, woerter: 0, getroffen: 0 };
+  const vorrat = new Map(); for (const w of b) vorrat.set(w, (vorrat.get(w) || 0) + 1);
+  let getroffen = 0; for (const w of a) { const n = vorrat.get(w) || 0; if (n > 0) { getroffen++; vorrat.set(w, n - 1); } }
+  return { quote: getroffen / a.length, fehler: a.length - getroffen, woerter: a.length, getroffen };
 }
 
 /* ---------- Probesätze fürs Testfeld ---------- */
@@ -158,6 +160,13 @@ let geladen = { stufe: null, asr: null, ladung: null };
 /** Woher die Modelle kommen. Ab Werk Hugging Face; eine Probe (oder später ein Spiegel) setzt einen anderen Ort mit gleichem Aufbau
  *  (<host><modell>/resolve/<revision>/<datei>). Der Pin gilt unabhängig vom Ort. */
 export const QUELLE = { host: 'https://huggingface.co/' };
+/** Gemeinsame Ablage (Bauregel Sage docs/BAUREGEL_WHISPER_ABLAGE.md, gebaut 01.12.2026 im Mixarium): liegt eine Stufe geprüft im
+ *  gewählten Ordner, setzt die App `ABLAGE.unter[stufe]` (Name des Unterordners) und `ABLAGE.groesse[stufe]`. `ABLAGE.basis` ist die
+ *  Adresse, unter der die App den Ordner der WebView zeigt (Android: https://localhost/_modellablage/Whisper-Sprachmodelle/).
+ *  Dann lädt die Stufe von dort, OHNE Zwischenspeicher des Browsers (sonst läge das Modell doppelt), und die Prüfsumme hat die
+ *  Ablage schon beim Übernehmen gerechnet (oberflaeche/modellablage.mjs). */
+export const ABLAGE = { basis: '', unter: {}, groesse: {} };
+const imOrdner = (stufe) => !!(ABLAGE.basis && ABLAGE.unter[stufe]);
 const dateiUrl = (stufe, datei) => `${QUELLE.host}${STUFEN[stufe].modell}/resolve/${STUFEN[stufe].revision}/${datei}`;
 
 /** transformers.js holen (einmal). `url` ist für Proben austauschbar. */
@@ -169,11 +178,13 @@ async function ablage(cs = globalThis.caches) { if (!cs || typeof cs.open !== 'f
 /** Liegen die beiden großen Dateien der Stufe im Speicher? (Prüft nicht die Prüfsumme; das tut pruefePin nach dem Laden.) */
 export async function stufeDa(stufe, cs) {
   if (!STUFEN[stufe]) return false;
+  if (imOrdner(stufe)) return true;
   try { const c = await ablage(cs); for (const d of Object.keys(STUFEN[stufe].dateien)) if (!(await c.match(dateiUrl(stufe, d)))) return false; return true; } catch { return false; }
 }
 /** Gemessen: so viele Byte belegen die Dateien der Stufe im Speicher (alle, auch die kleinen). 0, wenn nichts da ist. */
 export async function belegt(stufe, cs) {
   if (!STUFEN[stufe]) return 0;
+  if (imOrdner(stufe)) return ABLAGE.groesse[stufe] || 0;
   try { const c = await ablage(cs), teil = `/${STUFEN[stufe].modell}/resolve/${STUFEN[stufe].revision}/`; let s = 0;
     for (const r of await c.keys()) if (r.url.includes(teil)) { const a = await c.match(r); const l = Number(a && a.headers.get('content-length')); s += Number.isFinite(l) && l > 0 ? l : (await a.blob()).size; }
     return s; } catch { return 0; }
@@ -214,11 +225,14 @@ export async function stufeLaden(stufe, { fortschritt = () => {}, url, cs, gerae
     const m = await bibliothek(url);
     /* Die feste Fassung steht in der Adresse selbst: transformers.js 4.3.2 gibt `revision` nicht an jede Datei weiter (gemessen:
        config.json kam von „main“). So gilt sie für alle Dateien der Stufe, auch die kleinen. */
-    m.env.remoteHost = QUELLE.host; m.env.remotePathTemplate = '{model}/resolve/' + S.revision + '/';
+    const ordner = imOrdner(stufe);
+    m.env.useBrowserCache = !ordner;
+    if (ordner) { m.env.remoteHost = ABLAGE.basis; m.env.remotePathTemplate = encodeURIComponent(ABLAGE.unter[stufe]) + '/'; }
+    else { m.env.remoteHost = QUELLE.host; m.env.remotePathTemplate = '{model}/resolve/' + S.revision + '/'; }
     const asr = await m.pipeline('automatic-speech-recognition', S.modell, { revision: S.revision, device: geraet, dtype: { encoder_model: 'int8', decoder_model_merged: 'int8' },
       progress_callback: (p) => { if (!p || !p.file || !S.dateien[p.file] || !Number.isFinite(p.loaded)) return; stand[p.file] = p.loaded;
         const g = Object.values(stand).reduce((a, b) => a + b, 0); try { fortschritt(Math.min(1, g / gesamt), g, gesamt); } catch { /* Anzeige darf nicht stören */ } } });
-    await pruefePin(stufe, cs);
+    if (!ordner) await pruefePin(stufe, cs);
     return asr;
   })();
   geladen = { stufe, asr: null, ladung };
@@ -271,26 +285,30 @@ export function aufnehmen({ maxSek = 30, stilleEnde = 1.4, beiPegel = () => {}, 
 /** Eine Klasse mit der Schnittstelle der Browser-Erkennung (lang, onresult, onerror, onend, start, stop, abort), die mit Whisper
  *  auf dem Gerät erkennt. Jeder Lauf: aufnehmen bis Ruhe → Stille? → erkennen → ein fertiges Ergebnis → Ende. Das Dauer-Diktat
  *  startet danach den nächsten Lauf. Benannte Grenze: während gerechnet wird, hört niemand zu.
- *  wahl: { stufe, beiArbeit(an) – rechnet gerade, url, aufnahme } */
-export function geraetErkennung({ stufe = 'mittel', beiArbeit = () => {}, url, aufnahme = aufnehmen } = {}) {
+ *  wahl: { stufe, beiArbeit(an) – rechnet gerade, beiPhase(p) – 'hoert' | 'laedt' (Modell kommt in den Arbeitsspeicher) |
+ *  'erkennt' | '' (fertig), für die Anzeige mit laufender Zeit am Mikrofon (Klaus 01.12.2026), url, aufnahme } */
+export function geraetErkennung({ stufe = 'mittel', beiArbeit = () => {}, beiPhase = () => {}, url, aufnahme = aufnehmen } = {}) {
   return class GeraetErkennung {
     constructor() { this.lang = 'de-DE'; this.continuous = false; this.interimResults = false; this.maxAlternatives = 1; this.onresult = this.onerror = this.onend = this.onstart = null; this._aus = false; this._a = null; }
     start() {
       (async () => {
         const melde = (n, ev) => { try { if (typeof this[n] === 'function') this[n](ev); } catch { /* Rückruf */ } };
-        let arbeit = false;
+        let arbeit = false; const phase = (p) => { try { beiPhase(p); } catch { /* Anzeige */ } };
         try {
-          this._a = aufnahme({}); melde('onstart');
+          this._a = aufnahme({}); melde('onstart'); phase('hoert');
           const { audio } = await this._a.fertig;
           if (this._aus) return;
           if (istStille(audio)) { melde('onerror', { error: 'no-speech' }); return; }
           arbeit = true; try { beiArbeit(true); } catch { /* Anzeige */ }
+          if (geladen.stufe !== stufe || !geladen.asr) { phase('laedt'); await stufeLaden(stufe, { url }); }
+          if (this._aus) return;
+          phase('erkennt');
           const r = await erkenne(audio, { stufe, sprache: this.lang, url });
           if (!this._aus && r.text) { const e = [{ transcript: r.text, confidence: 1 }]; e.isFinal = true; melde('onresult', { results: [e] }); }
         } catch (f) {
           const n = f && f.name;
           melde('onerror', { error: n === 'NotAllowedError' || n === 'SecurityError' ? 'not-allowed' : n === 'NotFoundError' ? 'audio-capture' : 'geraet', message: String((f && f.message) || f) });
-        } finally { if (arbeit) try { beiArbeit(false); } catch { /* Anzeige */ } melde('onend'); }
+        } finally { if (arbeit) try { beiArbeit(false); } catch { /* Anzeige */ } phase(''); melde('onend'); }
       })();
     }
     stop() { if (this._a) this._a.stopp(); }
