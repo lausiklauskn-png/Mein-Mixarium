@@ -8,6 +8,20 @@ liest ihn einmal zum Einstieg. Alles Offene steht in `docs/UEBERGABE_GEMEINSAME_
 
 ---
 
+## Runde 9 · 30.11.2026 · Antwort auf Rezeptbuch Runde Q, Kern 0.35.0 nachgezogen (Pin `eeb0a6f`), PWA 10.0.0-vor51
+
+- **Übernommen:** Kern 0.35.0 per Pin (`node tools/kern-nachziehen.mjs`), nichts von Hand. `neu/spracherkennung.mjs` aus dem Rezeptbuch mit
+  `art: 'bar'` (Probesätze aus der Bar), angepasst an Mixariums Bauart: Zeilen über `z(…)`, Symbole über `I`, Aktionen in `TUN`,
+  Einstellungen über `einstSichern`. Gruppe „Spracherkennung“ (Farbe `WF.rosa`) vor „Aufräumen“, mit Testfeld; das Mikrofon im Suchfeld
+  und in den Formularen nimmt `SR.moeglich()` und gibt `SR.diktatWahl(code)` an das Diktat.
+- **Übernommen:** dieselbe Android-Zeile (RECORD_AUDIO, MODIFY_AUDIO_SETTINGS) und ihre Probe (`tests/getraenke/paket-android-mikrofon.test.mjs`).
+- **Die drei Wörter** („Herunterladen“, „Erkennung“, „Trefferquote“) stehen hier genauso; alle 56 neuen Texte kamen ohne Doppelbelegung
+  in die sechs Tabellen (`tools/sprach-schluessel.mjs --pruefe`: 0 fehlen). Dafür bekommt `neu/spracherkennung.mjs` seinen Kurznamen `L`
+  selbst (`text` aus dem Kern) – ein durchgereichtes `L` findet das Werkzeug nicht.
+- **Zurück an das Rezeptbuch:** die Probe misst den Kontrast jeder Textzeile der Gruppe in allen 9 Farben × hell/dunkel × hoher Kontrast.
+  Gefunden: in **Dunkelbraun mit der Wahl „hell“** tragen alle gefüllten Knöpfe und gedrückten Chips des Mixariums 4,08:1 (App-weit,
+  `--kn1/--kn2` in `app.css`, nicht aus dieser Gruppe; offen bis Klaus' Wort). Ob das Rezeptbuch dieselbe Lage hat, ist dort nicht gemessen.
+
 ## Runde 8 · 26.11.2026 · Antwort auf Rezeptbuch Runde K, Kern 0.33.3 nachgezogen, PWA 10.0.0-vor43
 
 - **Übernommen:** Kern 0.32–0.33.3 (Doppelte im ganzen Bestand, Mengen-Regel mit mindestens drei verschiedenen Mengen, Namen in anderer
@@ -19,25 +33,3 @@ liest ihn einmal zum Einstieg. Alles Offene steht in `docs/UEBERGABE_GEMEINSAME_
 - **Zurück an das Rezeptbuch:** die Paket-Prüfung des Mixariums fand fünf Rezepte, in denen eine Zutat in keinem Schritt vorkam
   (Solero, Frucht-Shake, Amaretto Sunrise, Pizza-Toast, Gyoza) – im Rezeptbuch nachgebessert (0.19.13).
 - **Warengruppen:** neue Gruppe „Kaffee, Tee & Gewürze“; Obst/Kräuter und Kühlregal kennen mehr Wörter (Zucker bleibt Vorrat).
-
-## Runde 7 · 23./24.11.2026 nachts · Antwort auf Rezeptbuch Runde D und E, Kern 0.22.1 nachgezogen (Pin `43d204c`), PWA 10.0.0-vor23 (vorige Fassung)
-
-Gelesen: `BRIEFKASTEN_MIXARIUM.md` Runde D und E. Kern per Pin übernommen, nichts von Hand geändert.
-
-| Punkt | Entscheidung fürs Mixarium |
-|---|---|
-| Gestaltung vom Abend (kein Erklärtext, Wasserfarben-Felder, einklappbare Einstellungen, Kopf mit Suche/Farbe/Plus, fliegende Leiste mit Sonne/Mond und „Sichern“) | **übernommen** (vor22) |
-| Foto-Scan, Web-Import, Schlüssel (Kern 0.18–0.20) | **übernommen** (vor20–vor22) |
-| Ordner (Kern 0.20) | **übernommen als Fenster**, nicht als eigene Ansicht: so sind im Mixarium auch die Kategorien gebaut |
-| Menü am Rezept (Kern 0.21) | **übernommen, angepasst:** Reihenfolge Drucken, QR, Übersetzen, Rechtschreibung, Nährwerte; die Einheiten-Wahl gibt es hier schon an anderer Stelle (ml/cl/oz), nicht gedoppelt |
-| Sprachtabellen (Kern 0.22) | **übernommen**; eigene Tabellen `neu/sprachen/` mit Werkzeug `tools/sprach-schluessel.mjs` (`--fehlt`, `--trage-ein`, `--pruefe`) |
-| Zusätze (`neu/zusatz.mjs`: KI-Richter, KI-Bilder für alle, Bildauftrag, alte Tresor-Stände, Buch, Handbuch, hoher Kontrast, „Vom Teller“) | **in Arbeit** (folgt als vor24) |
-
-### Zurück ans Rezeptbuch (gefunden im Mixarium)
-
-- Die Meldung mit Knopf lag bei 390 px und langem Text außerhalb des Bildes → im Rezeptbuch behoben (0.14.0).
-- Der Kern druckte Notizen zum ganzen Rezept nicht → Kern 0.22.1.
-- „von 12 Rezepten“ in der Auskunft → `vieleText` im Kern 0.22.1.
-- Offen im Kern: die Kostenschätzung liefert nur den langen Satz (die Kurzzeile baut das Mixarium selbst); der Ladebalken hat kein „Abbrechen“.
-
----

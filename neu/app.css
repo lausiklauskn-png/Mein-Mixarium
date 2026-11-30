@@ -1110,3 +1110,41 @@ h1,h2,h3,p{margin:0}
 /* Klaus 28.11.: die Meldung („Bild gespeichert.“ mit „Gerade ziehen“) lag unter „Bild anpassen“ (Ebene 70 gegen 85) und war dort nie zu
    sehen – gefunden von der Probe smoke_neu_blatt, nicht vom Hinsehen. Sie steht jetzt darüber. */
 .mx .mxtoast{z-index:90}
+/* Spracherkennung (Klaus 30.11.2026, wie Mein Rezeptbuch 0.21.0): Wahl, Stufen, Testfeld – nur Farben der App (Variablen), folgt Farbe, Ton und Kontrast */
+.mx .thema[data-g="spracherkennung"]{min-width:0}
+.mx .sr-wahl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px}
+.mx .sr-wahl small{flex-basis:100%;color:var(--muted);font-size:12.5px}
+.mx .sr-wahl .chip[aria-checked=true]{background:var(--akz);color:var(--bg);border-color:var(--akz);font-weight:600}
+.mx .sr-wahl .chip[disabled]{opacity:.5}
+.mx .sr-stufe,.mx .sr-info{cursor:default}
+.mx .sr-stufe>span:not(.sr-knoepfe) small,.mx .sr-info small{display:block;margin-left:0}
+.mx .thema .sr-stufe small,.mx .thema .sr-info small{margin-left:0}
+.mx .sr-knoepfe{display:flex;align-items:center;gap:6px;flex:none !important;margin-left:auto}
+.mx .knopf.klein{min-height:32px;padding:4px 12px;font-size:13px}
+.mx .sr-marke{font-style:normal;color:var(--akz);font-size:12.5px}
+.mx .sr-marke.warn{color:var(--rot)}
+.mx.dunkel .sr-marke.warn{color:#ff9d9d}
+.mx .sr-an{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--muted)}
+.mx .sr-an .ico{width:16px;height:16px;color:var(--ok)}
+.mx .rund.sr-weg{color:var(--rot)}
+.mx.dunkel .rund.sr-weg{color:#ff9d9d}
+.mx .frag-i summary{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:700}
+.mx .sr-test{margin:4px 12px 12px;padding:12px;border:1px solid var(--linie);border-radius:14px;background:var(--fl2);color:var(--ink);min-width:0;display:grid;gap:10px}
+.mx .sr-kopf{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.mx .sr-chips{display:flex;flex-wrap:wrap;gap:6px}
+.mx .sr-spr{display:inline-flex;align-items:center;gap:6px;flex:1;min-width:160px}
+.mx .sr-spr .ico{color:var(--akz)}
+.mx .sr-spr select{min-height:34px;border-radius:10px;border:1px solid var(--linie);background:var(--fl);color:var(--ink);padding:0 8px;max-width:100%;font:inherit}
+.mx .sr-satz{margin:0;padding:10px 12px;border-radius:10px;background:var(--fl);border:1px solid var(--linie);font-size:1.05em;line-height:1.45;color:var(--ink)}
+.mx .sr-test textarea{width:100%;box-sizing:border-box}
+.mx .sr-los{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.mx .sr-los .knopf.gross{flex:0 1 auto;padding:10px 20px}
+.mx .sr-tab{overflow-x:auto}
+.mx .sr-tab table{width:100%;border-collapse:collapse;font-size:.88em;color:var(--ink)}
+.mx .sr-tab th,.mx .sr-tab td{padding:7px 8px;border-top:1px solid var(--linie);text-align:left;vertical-align:top}
+.mx .sr-tab thead th{border-top:0;color:var(--muted);font-weight:600}
+.mx .sr-tab td:nth-child(3),.mx .sr-tab td:nth-child(4),.mx .sr-tab td:nth-child(5){white-space:nowrap;font-variant-numeric:tabular-nums}
+.mx .sr-text{min-width:12em}
+.mx .sr-leer{color:var(--muted)}
+.mx .sr-fuss{margin:0;font-size:12px;color:var(--muted)}
+.mx .sr-tab td:last-child .knopf{white-space:nowrap}

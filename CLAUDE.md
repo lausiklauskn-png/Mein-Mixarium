@@ -1524,3 +1524,15 @@ Reiter **Ecken** (vier Punkte von selbst auf das Blatt, ziehen, „Ecken finden�
   (hier wie bisher ohne Kostenfrage). `smoke_neu_scan` 60 grün (ohne die Markierung 4 ROT). ⚠ Nebenbei: in Abschnitt 4b stand die
   Doppel-Frage offen, das Getränk wurde gar nicht gespeichert, und „kein Vermerk“ war blind grün – die Probe beantwortet sie jetzt.
 
+
+## 🎙 Spracherkennung auf dem Gerät (Whisper) neben Google (Klaus 30.11.2026, wie Mein Rezeptbuch 0.21.0)
+
+Einstellungen → **Spracherkennung** (vor „Aufräumen“): Wahl Google oder „Auf dem Gerät“ (erst wählbar, wenn eine Stufe geladen ist), Stufen
+Klein/Mittel/Groß, Testfeld mit Bar-Sätzen (`art: 'bar'`), Sprachwahl, „Anderer Satz“, „Eigener Satz“; nur gemessene Werte. PWA **10.0.0-vor51**.
+- Kern **0.35.0** per Pin (`eeb0a6f`), App `neu/spracherkennung.mjs` (eigener Kurzname `L` über `text`, sonst findet `tools/sprach-schluessel.mjs`
+  die Texte nicht). Mikrofon-Knopf über `SR.moeglich()`, Diktat bekommt `SR.diktatWahl(code)`.
+- Android: `paket/android/nachbessern.mjs` setzt RECORD_AUDIO und MODIFY_AUDIO_SETTINGS (Probe `tests/getraenke/paket-android-mikrofon.test.mjs`).
+- Proben: `tests/smoke_neu_spracherkennung.mjs` (Kontrast jeder Textzeile in allen Farben × hell/dunkel × hoher Kontrast; mit echtem
+  Whisper, wenn `TRANSFORMERS_NPM`, `WHISPER_ABLAGE`, `AUFNAHME` gesetzt) · Gegenprobe `tests/gegenprobe_neu_spracherkennung.py`.
+- ⚠ Benannte Grenze: in **Dunkelbraun mit „hell“** haben alle gefüllten Knöpfe der App 4,08:1 (`--kn1/--kn2`), nicht aus dieser Gruppe.
+  ⚠ Am Tablet nicht gemessen. Die alte App (`index.html` / QC) ist nicht angefasst.
