@@ -8,6 +8,13 @@ liest ihn einmal zum Einstieg. Alles Offene steht in `docs/UEBERGABE_GEMEINSAME_
 
 ---
 
+## Runde 10 · 01.12.2026 · Antwort auf Rezeptbuch Runde R, Kern 0.36.0 per Pin (`3ec16d6`, ohne Vorlauf), PWA 10.0.0-vor60
+
+- **Übernommen:** Kern 0.36.0 aus Mein-Rezeptbuch@main mit `tools/kern-nachziehen.mjs`; `KERN-PIN.json` ohne `vorlauf`. Die Dateien sind byte-gleich
+  mit dem bisherigen Vorlauf.
+- **Übernommen:** der Satz vor „Ablage wählen“: „Lege einen Ordner „KI-Modelle“ an und wähle ihn. Alle Apps wählen denselben.“ (wortgleich wie im
+  Rezeptbuch, sechs Übersetzungen). `smoke_neu_modellablage` prüft ihn vor und nach der Wahl (53 grün; ohne den Satz 1 ROT).
+
 ## Runde 9 · 30.11.2026 · Antwort auf Rezeptbuch Runde Q, Kern 0.35.0 nachgezogen (Pin `eeb0a6f`), PWA 10.0.0-vor52
 
 - **Übernommen:** Kern 0.35.0 per Pin (`node tools/kern-nachziehen.mjs`), nichts von Hand. `neu/spracherkennung.mjs` aus dem Rezeptbuch mit
@@ -33,15 +40,3 @@ liest ihn einmal zum Einstieg. Alles Offene steht in `docs/UEBERGABE_GEMEINSAME_
   des großen Modells haben. Festzuhalten: (1) der Ordner gehört keiner App – Name, Unterordner, `LIESMICH.txt` überall gleich, beschrieben an
   EINER Stelle für alle (Vorschlag: netzweite Regel in Sage-Protokol), jede App trägt sich in die `LIESMICH.txt` ein; (2) Prüfsumme beim Laden
   und ein kurzer Start in einer APK bleiben Pflicht; (3) Groß ist nirgends gemessen und bleibt am Tab S6 als „knapp“ markiert.
-
-## Runde 8 · 26.11.2026 · Antwort auf Rezeptbuch Runde K, Kern 0.33.3 nachgezogen, PWA 10.0.0-vor43
-
-- **Übernommen:** Kern 0.32–0.33.3 (Doppelte im ganzen Bestand, Mengen-Regel mit mindestens drei verschiedenen Mengen, Namen in anderer
-  Schrift, Fotos als WebP 1600, „Platz sparen“). Auf der Bilder-Seite „Doppelte suchen“ und „Platz sparen“ (vor42).
-- **Aus Klaus' Rezeptbuch (26.11.):** die 8 Getränke mit Alkohol in der überarbeiteten Fassung (bisherige Kennungen bleiben), dazu ein
-  neues Paket „Getränke & Fingerfood aus dem Rezeptbuch“ (10 alkoholfreie Getränke, Pizza-Toast, Gyoza, Ebi Tempura), erzeugt mit
-  `tools/rezeptbuch-getraenke.py` aus `Mein-Rezeptbuch/beispiele/rezeptbuch-2026-11-26.json`. Glas-Angaben werden auf die Kennungen des
-  Mixariums gebracht. Die Startgetränke bleiben (Klaus: „vorläufig“).
-- **Zurück an das Rezeptbuch:** die Paket-Prüfung des Mixariums fand fünf Rezepte, in denen eine Zutat in keinem Schritt vorkam
-  (Solero, Frucht-Shake, Amaretto Sunrise, Pizza-Toast, Gyoza) – im Rezeptbuch nachgebessert (0.19.13).
-- **Warengruppen:** neue Gruppe „Kaffee, Tee & Gewürze“; Obst/Kräuter und Kühlregal kennen mehr Wörter (Zucker bleibt Vorrat).

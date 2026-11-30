@@ -1575,3 +1575,11 @@ Nach Klaus' Messung am Tab S6 (Brief Familienakte `docs/BRIEF_SITZUNG_2026-12-01
   - Gemessen im Testbrowser mit 4 Kernen und Klein: 4,0–4,5 s → 1,5–2,3 s. Die Karte im Testfeld nennt die Kerne, die wirklich gerechnet haben.
   - ⚠ Am Tab S6 nicht gemessen: ob die WebView Isolation und Arbeiter-Abrufe nach `/_modellablage/` mitmacht. Geht der Arbeiter nicht, rechnet es wie vorher.
   - Gegenprobe: Arbeiter aus → 2 ROT. Der Zähler-Wächter maß zuerst beim Laden und war dort blind; jetzt misst er beim Rechnen.
+
+## 🗂 Whisper und gemeinsame Ablage (Nachtsitzung 01.12.2026, PWA 10.0.0-vor60)
+
+- Kern 0.36.0 jetzt per Pin aus Mein-Rezeptbuch@main (`3ec16d6`, `tools/kern-nachziehen.mjs`), `KERN-PIN.json` ohne `vorlauf`.
+- Vor „Ablage wählen“ steht (nur solange keine Ablage gewählt ist): „Lege einen Ordner „KI-Modelle“ an und wähle ihn. Alle Apps wählen denselben.“
+  Wortgleich in Mein Rezeptbuch 0.22.0, das seit derselben Nacht dieselbe Gruppe, Ablage und dasselbe Testfeld hat.
+- Proben: `smoke_neu_modellablage` 53 grün (Gegenprobe ohne den Satz 1 ROT) · `npm test` 196 grün · `smoke_neu_spracherkennung` 22 grün.
+  `md5sum` von `index.html` und QC-Datei gleich (alte App nicht angefasst). ⚠ Am Tablet nicht gemessen.

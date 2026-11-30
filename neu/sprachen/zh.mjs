@@ -910,4 +910,5 @@ export default {
   'fruchtig': '果香',
   'cremig': '绵密',
   'intensiv': '浓郁',
+  "Lege einen Ordner „KI-Modelle“ an und wähle ihn. Alle Apps wählen denselben.": "新建一个名为“KI-Modelle”的文件夹并选择它。所有应用都选择同一个。",
 };
