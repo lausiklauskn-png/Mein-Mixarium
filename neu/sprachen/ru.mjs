@@ -910,4 +910,5 @@ export default {
   'fruchtig': 'фруктовый',
   'cremig': 'сливочный',
   'intensiv': 'насыщенный',
+  "Lege einen Ordner „KI-Modelle“ an und wähle ihn. Alle Apps wählen denselben.": "Создайте папку «KI-Modelle» и выберите её. Все приложения выбирают одну и ту же.",
 };

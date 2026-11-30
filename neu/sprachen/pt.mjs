@@ -910,4 +910,5 @@ export default {
   'fruchtig': 'frutado',
   'cremig': 'cremoso',
   'intensiv': 'intenso',
+  "Lege einen Ordner „KI-Modelle“ an und wähle ihn. Alle Apps wählen denselben.": "Crie uma pasta «KI-Modelle» e escolha-a. Todas as apps escolhem a mesma.",
 };

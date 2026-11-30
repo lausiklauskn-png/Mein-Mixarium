@@ -1,8 +1,7 @@
 {
  "quelle": "lausiklauskn-png/Mein-Rezeptbuch",
  "zweig": "main",
- "commit": "eeb0a6fe4b575b0ac33eacd2e7823458c1a211fb",
- "datum": "2026-11-30T18:02:29+01:00",
- "fassung": "0.35.0",
- "vorlauf": "0.36.0 ist im Mixarium vorgebaut (Klaus 01.12.2026: erst Mixarium, dann die übrigen Apps). Zurück in den Küchen-Kern von Mein Rezeptbuch: kern/oberflaeche/spracherkennung.mjs und kern/oberflaeche/modellablage.mjs byte-gleich übernehmen, dort KERN.json 0.36.0, danach hier mit tools/kern-nachziehen.mjs neu pinnen."
+ "commit": "3ec16d66fe6b30e670c532f5974c40a33a0e940a",
+ "datum": "2026-11-30T23:02:52+00:00",
+ "fassung": "0.36.0"
 }

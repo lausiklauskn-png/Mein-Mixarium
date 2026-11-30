@@ -74,8 +74,10 @@ const vorUmzug = (await cacheEintraege()).filter((u) => /whisper-base/.test(u)).
 ok(vorUmzug >= 7 && vorUmzug < 12, 'im Speicher der App liegen nur die Dateien, die transformers.js holt (nicht alle 12)', String(vorUmzug));
 await einstellungen();
 ok(await p.$eval(gruppe + ' [data-a="sr-ablage"]', (e) => e.textContent.trim()) === 'Ablage wählen', 'Knopf „Ablage wählen“ (nur mit dem Android-Plugin)');
+ok(/Lege einen Ordner „KI-Modelle“ an und wähle ihn\. Alle Apps wählen denselben\./.test(await p.$eval(gruppe, (e) => e.textContent)), 'vor der Wahl steht: „Lege einen Ordner „KI-Modelle“ an und wähle ihn. Alle Apps wählen denselben.“');
 await p.click(gruppe + ' [data-a="sr-ablage"]'); await p.waitForFunction(() => /SD-Karte/.test(document.querySelector('.sr-ablage')?.textContent || ''), null, { timeout: 8000 });
 ok(/Whisper-Sprachmodelle/.test(await p.$eval('.sr-ablage', (e) => e.textContent)), 'zeigt Ordner und Ort', await p.$eval('.sr-ablage small', (e) => e.textContent));
+ok(!/Lege einen Ordner „KI-Modelle“/.test(await p.$eval(gruppe, (e) => e.textContent)), 'nach der Wahl steht der Satz nicht mehr da');
 ok(/bleibt beim Deinstallieren erhalten/.test(await p.$eval(gruppe, (e) => e.textContent)), 'Hinweis zum Deinstallieren steht dauerhaft da');
 const lm = await liesmich();
 ok(/^Whisper-Sprachmodelle\n/.test(lm) && /Benutzt von:\n  - Mein Mixarium\n/.test(lm), 'LIESMICH.txt angelegt, Mein Mixarium eingetragen');
