@@ -125,3 +125,15 @@ test('Trefferquote: Zahlwörter und Einheiten zählen wie Ziffern und volle Wör
   assert.equal(trefferquote('Add 2 cl of lime', 'add two centilitres of lime', 'en').quote, 1);
   assert.equal(trefferquote('cm', 'Zentiliter').quote, 0, '„cm“ ist keine Einheit für Getränke und wird nicht umgedeutet');
 });
+
+test('Umzug wie am Tab S6: im App-Speicher liegen nur die großen Dateien, die kleinen kommen über das Netz (Klaus 30.11., 23:04)', async () => {
+  const o = ordner(), c = new Map(), netzAbrufe = [];
+  const Pm = { ...P, modell: 'onnx-community/whisper-small', revision: 'r' };
+  for (const d of Object.keys(P.gross)) c.set(A.hfUrl(Pm, d), DATEN[d]);
+  const cache = { match: async (u) => (c.has(u) ? new Response(c.get(u)) : undefined), delete: async (u) => c.delete(u) };
+  assert.equal(await A.umziehen(o, Pm, { app: 'X', cache, netz: async (d) => { netzAbrufe.push(d); return new Response(DATEN[d]); } }), 'umgezogen');
+  assert.deepEqual(netzAbrufe, ['config.json'], 'nur die fehlende kleine Datei kommt aus dem Netz');
+  assert.equal(await A.vorhanden(o, Pm), 'ja'); assert.equal(c.size, 0);
+  assert.deepEqual(A.WHISPER_KLEIN, ['config.json', 'generation_config.json', 'preprocessor_config.json', 'tokenizer.json', 'tokenizer_config.json'],
+    'genau die Dateien, die transformers.js 4.3.2 wirklich ablegt (gemessen)');
+});
