@@ -35,7 +35,8 @@ await p.evaluate(async (hf) => { (await import('/Mein-Mixarium/kern/oberflaeche/
 const tick = () => p.waitForTimeout(80);
 const SOLL = 'Бег на среднюю дистанцию — это относительно недорогой вид спорта, однако существует множество заблуждений насчёт небольшого количества оборудования, необходимого для участия.';
 const gruppe = '.thema[data-g="spracherkennung"]';
-const einstellungen = async () => { await p.evaluate(() => document.querySelector('[data-go="mehr"]').click()); await p.waitForSelector('.themen');
+const einstellungen = async () => { await p.evaluate(() => document.querySelector('[data-go="mehr"]').click()); await p.waitForSelector('.themen', { timeout: 8000 }).catch(() => {});
+  if (!(await p.$('.gkopf[data-g="spracherkennung"]'))) { ok(false, 'die Gruppe „Spracherkennung“ steht in den Einstellungen und klappt auf'); await ende(); process.exitCode = 1; await new Promise(() => {}); }   /* ohne Gruppe nichts weiter: rot mit Namen statt Absturz */
   if (!(await p.$(gruppe + '.auf'))) { await p.click(`.gkopf[data-g="spracherkennung"]`); await tick(); } };
 const testAuf = async () => { if (!(await p.$('#sr-test'))) { await p.click(gruppe + ' [data-a="sr-test"]'); await tick(); } };
 

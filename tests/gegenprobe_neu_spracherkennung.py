@@ -4,10 +4,10 @@
 # ohne sie werden sie übersprungen und als übersprungen gezählt. Die Fälle zum Kern selbst stehen in Mein Rezeptbuch.
 import subprocess, shutil, os, tempfile, sys
 MIT = all(os.environ.get(k) for k in ('TRANSFORMERS_NPM', 'WHISPER_ABLAGE', 'AUFNAHME'))
-F=[('gruppe-fehlt', "    SR.thema((id, i, t, w, attr = '') =>", "    false && SR.thema((id, i, t, w, attr = '') =>", 'neu/app.mjs', 'klappt auf', False),
+F=[('gruppe-fehlt', "return ['spracherkennung', 'mikro', farbe,", "return ['anderes', 'mikro', farbe,", 'neu/spracherkennung.mjs', 'klappt auf', False),
    ('kueche-statt-bar', "W, art: 'bar' });", "W, art: 'kueche' });", 'neu/app.mjs', 'Beispielsatz aus der Bar', False),
    ('i-statt-fragezeichen', "${auf && hilfe ? (eigeneFrag || frag)(hilfe) : ''}", "${auf && hilfe ? frag(hilfe) : ''}", 'neu/app.mjs', 'Erklärung hinter dem „i“', False),
-   ('tabelle-laeuft-quer', ".mx .sr-tab{overflow-x:auto}", ".mx .sr-tab{}", 'neu/app.css', 'läuft nichts quer', False),
+   ('tabelle-laeuft-quer', ".mx .sr-tab{overflow-x:auto}", ".mx .sr-tab{}", 'neu/app.css', 'bleiben im Bild', False),   # die Seite schneidet ab (scrollWidth sieht es nicht); gemessen wird die Lage der Knöpfe
    ('blasser-hinweis', ".mx .sr-leer{color:var(--muted)}", ".mx .sr-leer{color:color-mix(in srgb,var(--muted) 45%,var(--fl2))}", 'neu/app.css', 'erreicht 4,5:1', False),
    ('google-gesperrt-trotz-stufe', "data-weg=\"geraet\" ${irgendeine() ? '' : 'disabled'}", "data-weg=\"geraet\" disabled", 'neu/spracherkennung.mjs', 'jetzt wählbar', True),
    ('diktat-zeichnet-neu', "const SR = spracherkennung({ leise: meldeLeise,", "const SR = spracherkennung({ leise: (t) => melde(t),", 'neu/app.mjs', 'im Suchfeld steht Text von Whisper', True),
