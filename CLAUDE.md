@@ -1536,3 +1536,7 @@ Klein/Mittel/Groß, Testfeld mit Bar-Sätzen (`art: 'bar'`), Sprachwahl, „Ande
   Whisper, wenn `TRANSFORMERS_NPM`, `WHISPER_ABLAGE`, `AUFNAHME` gesetzt) · Gegenprobe `tests/gegenprobe_neu_spracherkennung.py`.
 - ⚠ Benannte Grenze: haben alle gefüllten Knöpfe der App in **Dunkelbraun** 4,08:1 und in **Kräftig hell** 3,42:1 (`--kn1/--kn2`), nicht aus dieser Gruppe.
   ⚠ Am Tablet nicht gemessen. Die alte App (`index.html` / QC) ist nicht angefasst.
+- ⚠ Gefunden von der Probe: `melde()` zeichnet die ganze Seite neu – das Diktat schrieb danach in ein ersetztes Suchfeld. Der Hinweis
+  „Erkenne auf dem Gerät …“ geht deshalb über `meldeLeise` (ohne Neuzeichnen).
+- Gemessen 30.11.2026 (Testbrowser, wasm): Probe **31 grün · 0 ROT** mit Whisper Klein (russischer Satz 70 %, 7,5 s), ohne Modell 21 grün;
+  Gegenprobe **8 gefangen · 0 durchgerutscht · 0 tote Anker**; `npm test` 184 grün; Sprach-Schlüssel 0 fehlen.
