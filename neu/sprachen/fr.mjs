@@ -785,6 +785,7 @@ export default {
   'Dauer': 'Durée',
   'Trefferquote': 'Taux de réussite',
   'Kerne': 'Cœurs',
+  'mehr lässt das Gerät nicht zu': 'l’appareil n’en permet pas plus',
   'im Vordergrund': 'au premier plan',
   'Platz': 'Espace',
   'Google nehmen': 'Utiliser Google',

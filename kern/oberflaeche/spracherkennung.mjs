@@ -225,18 +225,20 @@ export async function stufeLoeschen(stufe, cs) {
 /* ---------- Rechnen im Hintergrund (Klaus 30.11.2026, Tab S6: „der Zähler bleibt bei 9 Sekunden stehen“) ----------
    Whisper rechnete im Ablauf der Seite: solange es rechnete (60–77 s mit Mittel), konnte die Seite nichts zeichnen. Jetzt rechnet es in
    einem eigenen Arbeiter (Web Worker); die Seite bleibt bedienbar, die Anzeige läuft. Ist die Seite „cross-origin isolated“ (in der APK
-   über die Kopfzeilen des Plugins ModellAblage), rechnet onnxruntime auf mehreren Kernen (bis 4). Geht der Arbeiter nicht (alte WebView,
+   über die Kopfzeilen des Plugins ModellAblage), rechnet onnxruntime auf mehreren Kernen (bis 4). Angefragt werden immer 4: ob es geht,
+   entscheidet onnxruntime selbst (geteilter Speicher + Wasm-Threads) und fällt sonst auf 1 zurück (Tab S6, 30.11.: mit der eigenen
+   Sperre „nur wenn isoliert“ stand dort 1, ohne dass onnxruntime je gefragt wurde). Geht der Arbeiter nicht (alte WebView,
    Node), rechnet es wie bisher im Ablauf der Seite. Was wirklich gilt, sagt `rechenStand()` – gemessen, nicht angenommen. */
 const ARBEITER = `let m=null,asr=null,stufe='';
 self.onmessage=async(e)=>{const d=e.data;try{
 if(d.art==='laden'){if(!m){m=await import(d.url);m.env.allowLocalModels=false;}
 m.env.useBrowserCache=d.cache;m.env.remoteHost=d.host;m.env.remotePathTemplate=d.vorlage;
 const w=m.env.backends&&m.env.backends.onnx&&m.env.backends.onnx.wasm;const iso=!!self.crossOriginIsolated;
-if(w)w.numThreads=iso?Math.max(1,Math.min(4,(self.navigator&&navigator.hardwareConcurrency)||1)):1;
+if(w)w.numThreads=Math.max(1,Math.min(4,(self.navigator&&navigator.hardwareConcurrency)||1));
 if(asr&&stufe!==d.stufe){try{await asr.dispose();}catch(_){}asr=null;}
 if(!asr)asr=await m.pipeline('automatic-speech-recognition',d.modell,{revision:d.revision,device:'wasm',dtype:{encoder_model:'int8',decoder_model_merged:'int8'},
 progress_callback:(p)=>{if(p&&p.file&&Number.isFinite(p.loaded))self.postMessage({art:'stand',file:p.file,loaded:p.loaded});}});
-stufe=d.stufe;self.postMessage({art:'ok',id:d.id,kerne:(w&&w.numThreads)||1,isoliert:iso});}
+stufe=d.stufe;self.postMessage({art:'ok',id:d.id,kerne:(w&&w.numThreads)||1,isoliert:iso,geteilt:typeof SharedArrayBuffer!=='undefined'});}
 else if(d.art==='erkennen'){const r=await asr(d.audio,{language:d.sprache,task:'transcribe',chunk_length_s:30,stride_length_s:5});self.postMessage({art:'ok',id:d.id,text:String((r&&r.text)||'').trim()});}
 }catch(f){self.postMessage({art:'fehler',id:d.id,text:String((f&&f.message)||f)});}};`;
 let arbeiterAus = false, stand = { worker: false, kerne: 1, isoliert: false };
@@ -255,7 +257,7 @@ function arbeiterAsr(stufe, url, ordner, fortschrittDatei) {
   asr.dispose = async () => { try { w.terminate(); } catch { /* schon weg */ } try { U.revokeObjectURL(adr); } catch { /* egal */ } };
   asr.laden = () => frag({ art: 'laden', url: new U(url || TRANSFORMERS_URL, globalThis.location && globalThis.location.href).href, stufe, modell: S.modell, revision: S.revision,
     cache: !ordner, host: ordner ? ABLAGE.basis : QUELLE.host, vorlage: ordner ? encodeURIComponent(ABLAGE.unter[stufe]) + '/' : '{model}/resolve/' + S.revision + '/' })
-    .then((d) => { stand = { worker: true, kerne: d.kerne || 1, isoliert: !!d.isoliert }; return asr; });
+    .then((d) => { stand = { worker: true, kerne: d.kerne || 1, isoliert: !!d.isoliert, geteilt: !!d.geteilt }; return asr; });
   return asr;
 }
 /** Gibt das Modell im Arbeitsspeicher frei (die Dateien bleiben). Im Arbeiter: der Arbeiter wird beendet, der Speicher ist sofort frei. */

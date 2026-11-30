@@ -785,6 +785,7 @@ export default {
   'Dauer': '用时',
   'Trefferquote': '准确率',
   'Kerne': '核心',
+  'mehr lässt das Gerät nicht zu': '设备不允许更多',
   'im Vordergrund': '在前台',
   'Platz': '占用空间',
   'Google nehmen': '使用 Google',
