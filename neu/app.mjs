@@ -14,7 +14,7 @@ import { bildAusDatei, platzSparen, datenGroesse, ausschnittRechteck } from '../
 import { blattFenster } from '../kern/oberflaeche/blatt-fenster.mjs';
 import { kiBild, gratisBild, KOSTEN } from '../kern/ki/bild.mjs';
 import { sicht as kernSicht } from '../kern/modell/rezept.mjs';
-import { diktat, diktatAus, diktatMoeglich } from '../kern/oberflaeche/diktat.mjs';
+import { diktat, diktatAus } from '../kern/oberflaeche/diktat.mjs';
 import { kategorienMit, beschriftung as katBeschr, anzahl as katZahl, anlegen as katAnlegen, umbenennen as katUmbenennen, KATEGORIEN_FEST, katBild, bildWaehlen } from '../kern/modell/kategorien.mjs';
 import { katVonRezept, ordnerVonRezept, KAT_OHNE, istInhalt } from '../kern/modell/rezept.mjs';
 import { anlegen as ordAnlegen, umbenennen as ordUmbenennen, loeschen as ordLoeschen, legeIn, umsortieren as ordUmsortieren, uebersicht as ordUebersicht, findeOrdner, ordnerName } from '../kern/modell/ordner.mjs';
@@ -37,6 +37,7 @@ import { naehrwerte, naehrwerteAnRezept, naehrwertZeilen, rechtschreibung, recht
 import { druckRezept, drucke } from '../kern/ausgabe/druck.mjs';
 import { teilLink, ausTeilLink, qrSvg, passtInQr } from '../kern/teilen/qr.mjs';
 import { zusatz } from './zusatz.mjs';
+import { spracherkennung } from './spracherkennung.mjs';
 import { findeDoppel, findeDoppelImBuch, wendeAn, dHash } from '../kern/modell/doppel.mjs';
 import { handbuch } from './handbuch.mjs';
 import { installation, istApple, aktualisieren } from '../kern/oberflaeche/app-pflege.mjs';
@@ -54,7 +55,7 @@ const lager = speicher('KuechenKern-mixarium'), tr = tresor(lager);
 const S = schluesselLager(lager, { altNamen: { anthropic: ['mxkey9m'], openai: ['mxoaiimg9m'], mistral: ['mxmistralkey9m'] } }), SK = { anthropic: '', openai: '', mistral: '', pollinations: '' };
 async function schlLaden() { for (const a of Object.keys(SK)) SK[a] = await S.hol(a).catch(() => ''); }
 
-export const FASSUNG = '10.0.0-vor50';
+export const FASSUNG = '10.0.0-vor52';
 const $ = (s, w = document) => w.querySelector(s);
 const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -167,7 +168,7 @@ function bild(r, klasse = '') {
 }
 function logo() { return `<img class="logo" src="../icons/mixarium-neu-192.png?v=2" alt="" width="34" height="34">`; }   /* das App-Zeichen (Klaus 24.11.), wie auf dem Startbildschirm */
 /* Spracheingabe (Küchen-Kern, `diktat`): nur wo der Browser sie kann. Der Ton geht zur Erkennung an den Dienst des Browsers. */
-const mikro = (ziel) => (diktatMoeglich() ? `<button type="button" class="mikro" data-a="diktat" data-ziel="${ziel}" aria-pressed="false" aria-label="${L('Diktieren', 'Dictate')}" title="${L('Diktieren', 'Dictate')}">${I('mic')}</button>` : '');
+const mikro = (ziel) => (SR.moeglich() ? `<button type="button" class="mikro" data-a="diktat" data-ziel="${ziel}" aria-pressed="false" aria-label="${L('Diktieren', 'Dictate')}" title="${L('Diktieren', 'Dictate')}">${I('mic')}</button>` : '');
 function suchfeld(voll) { return `<label class="suchfeld" ${voll ? 'style="width:100%;margin-top:12px"' : ''}>${I('search')}<input id="suche" type="search" value="${esc(Z.suche)}" placeholder="${L('Getränk oder Zutat suchen', 'Search drink or ingredient')}" aria-label="${L('Suchen', 'Search')}" autocomplete="off">${mikro('#suche')}<button type="button" class="sinn" data-a="sinn" aria-pressed="${!!E.sinn}" aria-label="${L('Sinn-Suche: auch nach Bedeutung suchen', 'Meaning search: also search by meaning')}" title="${L('Sinn-Suche', 'Meaning search')}">${I('sparkle')}</button></label>`; }
 const INST = installation(() => zeichne());   /* Knopf „Installieren“ oben; weg, sobald die Seite als App läuft oder installiert wurde (Klaus 24.11.) */
 /* P2 (Klaus 26.11., Brief Pro im Rezeptbuch, „Mein Mixarium Pro“): in der Hülle (Android-APK oder Windows) steht unter dem Namen „Pro“ und direkt
@@ -536,12 +537,13 @@ function vMehr() {
       `<div id="schl-liste">${Object.keys(ANBIETER).map((a) => z(I('schluessel'), ANBIETER[a].name, SK[a] ? L('gespeichert', 'saved') : L('noch keiner', 'none yet'), `data-a="schluessel" data-anbieter="${a}"`)).join('')}</div>` + z(I('uebersetzen'), L('Alle übersetzen', 'Translate all'), '', 'data-a="alle-ueb"')],
     ['beispiele', 'box', WF.petrol, L('Beispiele', 'Examples'), '',
       z(I('box'), L('Beispiele laden', 'Load examples'), '', 'data-a="beispiele"') + (bsp ? z(I('trash'), L('Beispiele löschen', 'Delete examples'), String(bsp), 'data-a="beispiele-weg"') : '')],
+    SR.thema((id, i, t, w, attr = '') => z(I(i), t, w ? esc(w) : '', `data-a="${id}" ${attr}`), WF.rosa),   /* Spracherkennung (Klaus 30.11.2026, wie Mein Rezeptbuch 0.21.0) */
     ['aufraeumen', 'trash', WF.koralle, L('Aufräumen', 'Clean up'), '', z(I('warn'), L('Sammlung leeren', 'Empty the collection'), L('mit Rückfrage', 'asks first'), 'data-a="leeren"')],
     ['ueber', 'info', WF.grau, L('Über', 'About'), '',
       z(I('book'), L('Handbuch', 'Manual'), '', 'data-a="handbuch"') + z(I('info'), 'Mein Mixarium', FASSUNG, 'data-a="ueber"') + `<a class="ezeile" href="../impressum.html">${I('book')}<span><b>${L('Impressum', 'Legal notice')}</b></span>${I('right')}</a>`],
   ];
-  return `<div class="innen-p"><h2 class="titel">${L('Einstellungen', 'Settings')}</h2><div class="themen">${themen.map(([id, i, kc, titel, hilfe, zeilen]) => { const auf = Z.einstAuf.has(id);
-    return `<div class="thema ${auf ? 'auf' : ''}" data-g="${id}" style="--kc:${kc}"><div class="gkopf-zeile"><button class="gkopf" data-a="einst-auf" data-g="${id}" aria-expanded="${auf}">${kfeld(i)}<span>${titel}</span>${I(auf ? 'up' : 'right')}</button>${auf && hilfe ? frag(hilfe) : ''}</div>${auf ? `<div class="eliste">${zeilen}</div>` : ''}</div>`; }).join('')}</div></div>`;
+  return `<div class="innen-p"><h2 class="titel">${L('Einstellungen', 'Settings')}</h2><div class="themen">${themen.map(([id, i, kc, titel, hilfe, zeilen, eigeneFrag]) => { const auf = Z.einstAuf.has(id);
+    return `<div class="thema ${auf ? 'auf' : ''}" data-g="${id}" style="--kc:${kc}"><div class="gkopf-zeile"><button class="gkopf" data-a="einst-auf" data-g="${id}" aria-expanded="${auf}">${kfeld(i)}<span>${titel}</span>${I(auf ? 'up' : 'right')}</button>${auf && hilfe ? (eigeneFrag || frag)(hilfe) : ''}</div>${auf ? `<div class="eliste">${zeilen}</div>` : ''}</div>`; }).join('')}</div></div>`;
 }
 
 /* Bild im Vollbild: füllt den ganzen Schirm, das Bild ganz sichtbar (nicht beschnitten); Tipp, × oder Esc schließt. */
@@ -1090,7 +1092,7 @@ async function ausAlterApp(still) {
 /* ── Zeichnen ── */
 /* Farbe, Ton und Schriftgröße setzt der Kern als CSS-Variablen auf das App-Element. `--pa` ist die reine Palettenfarbe
    (für eigene Mischungen dieser Ausgabe). */
-function kernStil() { const el = $('.mx'); farbeSetzen(el, E.farbe, E.ton, { kontrast: !!E.kontrast }); el.style.setProperty('--pa', (FARBEN[E.farbe] || FARBEN.blau).akz); E.schrift = schriftSetzen(el, E.schrift); }
+function kernStil() { const el = $('.mx'); farbeSetzen(el, E.farbe, E.ton, { kontrast: !!E.kontrast }); el.style.setProperty('--pa', (FARBEN[E.farbe] || FARBEN.blau).akz); el.dataset.palette = FARBEN[E.farbe] ? E.farbe : 'blau';   /* für Knopf-Farben je Thema (Kontrast, Klaus 30.11.2026) */ E.schrift = schriftSetzen(el, E.schrift); }
 /* Kacheln dicht packen (Klaus 23.11.: „die kleineren sollen so aufrücken, dass keine Zwischenräume leer bleiben“):
    natürliche Breite messen, dann der Reihe nach immer die breiteste Kachel nehmen, die in die aktuelle Reihe noch passt
    (erste Passung, absteigend). Die Reihenfolge wird nur über `order` gesetzt; danach füllen die Kacheln ihre Reihe. */
@@ -1495,7 +1497,7 @@ const TUN = {
   vollbild() { Z.fokus = !(vollAn() || Z.fokus); },   /* zeichne() gleicht das Vollbild ab; ohne Vollbild steht das Getränk trotzdem allein da */
   bildwerk() { Z.bildWerk = !Z.bildWerk; },
   stern(b) { const r = getr(Z.uid), n = Number(b.dataset.n); if (!r) return; const alt = (r.rating && Number(r.rating.stars)) || 0; r.rating = { comment: '', imps: [], ...(r.rating || {}), stars: alt === n ? 0 : n }; r.modified = Date.now(); sichern(); },
-  diktat(b) { const feld = $(b.dataset.ziel); diktat(feld, { de: 'de-DE', en: 'en-US', es: 'es-ES', fr: 'fr-FR', it: 'it-IT', pt: 'pt-PT', ru: 'ru-RU', zh: 'zh-CN' }[sprache()] || 'de-DE', (an) => { const k = document.querySelector(`.mikro[data-ziel="${b.dataset.ziel}"]`); if (k) { k.setAttribute('aria-pressed', String(an)); k.classList.toggle('an', an); } }); return false; },
+  diktat(b) { const feld = $(b.dataset.ziel), code = { de: 'de-DE', en: 'en-US', es: 'es-ES', fr: 'fr-FR', it: 'it-IT', pt: 'pt-PT', ru: 'ru-RU', zh: 'zh-CN' }[sprache()] || 'de-DE'; diktat(feld, code, (an) => { const k = document.querySelector(`.mikro[data-ziel="${b.dataset.ziel}"]`); if (k) { k.setAttribute('aria-pressed', String(an)); k.classList.toggle('an', an); } }, { beiFehler: (satz) => melde(satz), ...SR.diktatWahl(code) }); return false; },   /* SR: Google oder Whisper auf dem Gerät (Einstellungen › Spracherkennung) */
   bildblatt() { Z.bildWerk = false; bildBlatt(); return false; },
   ausschnitt() { if (!zsOeffnen(Z.uid)) return ausschnittFenster(), false; Z.fenster = null; history.pushState({ v: 'bild' }, ''); },
   'zs-lage'(b) { const [x, y] = b.dataset.l.split(','); Z.zs.x = +x; Z.zs.y = +y; zsZeigen(); return false; },
@@ -1573,6 +1575,9 @@ const TUN = {
 };
 /* Zusätze (neu/zusatz.mjs): Prüfung des Bildauftrags, KI-Bilder für alle ohne Bild, KI-Richter der Suche, Tresor-Stände der bisherigen App. Sie hängen ihre Aktionen selbst in TUN.
    `sichtbare` ist, was zu sehen ist: nichts Ausgeblendetes („Ohne Alkohol“) geht an eine KI. */
+/* leise: Hinweis ohne Neuzeichnen – melde() zeichnet die ganze Seite neu, und das Diktat hielte danach ein ersetztes Feld (gemessen 30.11.) */
+function meldeLeise(t) { let o = $('.mxtoast'); if (!o) { o = document.createElement('div'); o.className = 'mxtoast'; o.setAttribute('role', 'status'); $('.mx').append(o); } o.textContent = t; clearTimeout(meldeLeise.uhr); meldeLeise.uhr = setTimeout(() => o.remove(), 2600); }
+const SR = spracherkennung({ leise: meldeLeise, spr: sprache, esc, ic: I, A: TUN, E: () => E, sichern: einstSichern, zeichne, melde, frageP, frag, W, art: 'bar' });   /* Einstellungen › Spracherkennung (Klaus 30.11.2026) */
 const ZU = zusatz({ sprache, esc, I, Z, TUN, SK, W, bildArbeit, tr, E: () => E, einstSichern, melde, sichern, zeichne, schluesselFenster, bildAusDatei, tresorAuto, bildAn: (uid, img) => bildSetzen(img, uid),
   sichtbare: () => G.filterOhneAlkohol(A.getraenke, ohneAlk()).filter(G.istSichtbar), sinnTreffer: semTreffer, sicht, katName: katNameVon,
   buchKats: () => K.alleKategorien(A.getraenke, A.kategorien).map((c) => ({ id: c.id, name: katText(c) })), ordner: () => A.ordner, ordTitel, warte: (f, fertig) => { wartend = { f, fertig }; } });
@@ -1709,6 +1714,7 @@ async function start() {
     E.schrift = schriftWert(E.schrift); E.scan = { anbieter: 'anthropic', stufe: 'schnell', ...(E.scan || {}) };
     await schlLaden();
   } catch (e) { A = null; }
+  SR.stand().then(() => { if (Z.view === 'mehr') zeichne(); }).catch(() => {});   /* welche Stufen liegen schon im Speicher */
   const erster = !A;
   if (!A) A = G.leereSammlung();
   A.einkauf = A.einkauf || []; A.anlaesse = A.anlaesse || []; A.einstellungen = A.einstellungen || { ohneAlkohol: false, sprache: null };
