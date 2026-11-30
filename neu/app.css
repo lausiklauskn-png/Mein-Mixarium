@@ -1149,3 +1149,8 @@ h1,h2,h3,p{margin:0}
 .mx .sr-leer{color:var(--muted)}
 .mx .sr-fuss{margin:0;font-size:12px;color:var(--muted)}
 .mx .sr-tab td:last-child .knopf{white-space:nowrap}
+/* Kontrast der Knöpfe (Klaus 30.11.2026: „der Kontrast muss lesbar sein“): gemessen lagen Dunkelbraun bei 4,08:1 und Kräftig hell bei 3,42:1,
+   alle anderen Farben über 4,5:1. Nur diese beiden bekommen einen dunkleren Verlauf (am Ende der Datei, damit „Dunkel folgt der Farbe“
+   sie nicht wieder überschreibt); danach ist der schwächste Knopf in allen Farben 5,5:1. */
+.mx[data-palette=dunkel]{--kn1:color-mix(in srgb,var(--pa) 50%,#0a0e17)}
+.mx[data-palette=kraeftig]:not(.dunkel){--kn1:color-mix(in srgb,var(--k1) 92%,#fff);--kn2:var(--k2)}

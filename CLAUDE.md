@@ -1528,13 +1528,16 @@ Reiter **Ecken** (vier Punkte von selbst auf das Blatt, ziehen, „Ecken finden�
 ## 🎙 Spracherkennung auf dem Gerät (Whisper) neben Google (Klaus 30.11.2026, wie Mein Rezeptbuch 0.21.0)
 
 Einstellungen → **Spracherkennung** (vor „Aufräumen“): Wahl Google oder „Auf dem Gerät“ (erst wählbar, wenn eine Stufe geladen ist), Stufen
-Klein/Mittel/Groß, Testfeld mit Bar-Sätzen (`art: 'bar'`), Sprachwahl, „Anderer Satz“, „Eigener Satz“; nur gemessene Werte. PWA **10.0.0-vor51**.
+Klein/Mittel/Groß, Testfeld mit Bar-Sätzen (`art: 'bar'`), Sprachwahl, „Anderer Satz“, „Eigener Satz“; nur gemessene Werte. PWA **10.0.0-vor52**.
 - Kern **0.35.0** per Pin (`eeb0a6f`), App `neu/spracherkennung.mjs` (eigener Kurzname `L` über `text`, sonst findet `tools/sprach-schluessel.mjs`
   die Texte nicht). Mikrofon-Knopf über `SR.moeglich()`, Diktat bekommt `SR.diktatWahl(code)`.
 - Android: `paket/android/nachbessern.mjs` setzt RECORD_AUDIO und MODIFY_AUDIO_SETTINGS (Probe `tests/getraenke/paket-android-mikrofon.test.mjs`).
 - Proben: `tests/smoke_neu_spracherkennung.mjs` (Kontrast jeder Textzeile in allen Farben × hell/dunkel × hoher Kontrast; mit echtem
   Whisper, wenn `TRANSFORMERS_NPM`, `WHISPER_ABLAGE`, `AUFNAHME` gesetzt) · Gegenprobe `tests/gegenprobe_neu_spracherkennung.py`.
-- ⚠ Benannte Grenze: haben alle gefüllten Knöpfe der App in **Dunkelbraun** 4,08:1 und in **Kräftig hell** 3,42:1 (`--kn1/--kn2`), nicht aus dieser Gruppe.
+- **Kontrast der Knöpfe (Klaus 30.11.: „der Kontrast muss lesbar sein“):** gefüllte Knöpfe und gedrückte Chips lagen in **Dunkelbraun** bei 4,08:1
+  und in **Kräftig hell** bei 3,42:1. Beide haben seitdem einen eigenen Verlauf (`.mx[data-palette=…]` am Ende von `app.css`; `kernStil` setzt
+  `data-palette`). ⚠ Nicht `data-farbe`: so heißen schon die Knöpfe der Farbwahl, und `smoke_neu_pwa` klickte dann auf den Rahmen.
+  Schwächster Knopf jetzt 5,5:1; `smoke_neu_spracherkennung` ist rot, sobald ein gewöhnlicher Knopf der App unter 4,5:1 fällt.
   ⚠ Am Tablet nicht gemessen. Die alte App (`index.html` / QC) ist nicht angefasst.
 - ⚠ Gefunden von der Probe: `melde()` zeichnet die ganze Seite neu – das Diktat schrieb danach in ein ersetztes Suchfeld. Der Hinweis
   „Erkenne auf dem Gerät …“ geht deshalb über `meldeLeise` (ohne Neuzeichnen).

@@ -9,6 +9,9 @@ F=[('gruppe-fehlt', "return ['spracherkennung', 'mikro', farbe,", "return ['ande
    ('i-statt-fragezeichen', "${auf && hilfe ? (eigeneFrag || frag)(hilfe) : ''}", "${auf && hilfe ? frag(hilfe) : ''}", 'neu/app.mjs', 'Erklärung hinter dem „i“', False),
    ('tabelle-laeuft-quer', ".mx .sr-tab{overflow-x:auto}", ".mx .sr-tab{}", 'neu/app.css', 'bleiben im Bild', False),   # die Seite schneidet ab (scrollWidth sieht es nicht); gemessen wird die Lage der Knöpfe
    ('blasser-hinweis', ".mx .sr-leer{color:var(--muted)}", ".mx .sr-leer{color:color-mix(in srgb,var(--muted) 45%,var(--fl2))}", 'neu/app.css', 'erreicht 4,5:1', False),
+   ('knopf-dunkelbraun', ".mx[data-palette=dunkel]{--kn1:color-mix(in srgb,var(--pa) 50%,#0a0e17)}", "", 'neu/app.css', 'Knöpfe und gedrückten Chips der App', False),
+   ('knopf-kraeftig', ".mx[data-palette=kraeftig]:not(.dunkel){--kn1:color-mix(in srgb,var(--k1) 92%,#fff);--kn2:var(--k2)}", "", 'neu/app.css', 'Knöpfe und gedrückten Chips der App', False),
+   ('farbe-nicht-am-rahmen', "el.dataset.palette = FARBEN[E.farbe] ? E.farbe : 'blau';", "", 'neu/app.mjs', 'Knöpfe und gedrückten Chips der App', False),
    ('google-gesperrt-trotz-stufe', "data-weg=\"geraet\" ${irgendeine() ? '' : 'disabled'}", "data-weg=\"geraet\" disabled", 'neu/spracherkennung.mjs', 'jetzt wählbar', True),
    ('diktat-zeichnet-neu', "const SR = spracherkennung({ leise: meldeLeise,", "const SR = spracherkennung({ leise: (t) => melde(t),", 'neu/app.mjs', 'im Suchfeld steht Text von Whisper', True),
    ('diktat-ohne-stufe', ", ...SR.diktatWahl(code) });", " });", 'neu/app.mjs', 'im Suchfeld steht Text von Whisper', True)]

@@ -8,7 +8,7 @@ liest ihn einmal zum Einstieg. Alles Offene steht in `docs/UEBERGABE_GEMEINSAME_
 
 ---
 
-## Runde 9 · 30.11.2026 · Antwort auf Rezeptbuch Runde Q, Kern 0.35.0 nachgezogen (Pin `eeb0a6f`), PWA 10.0.0-vor51
+## Runde 9 · 30.11.2026 · Antwort auf Rezeptbuch Runde Q, Kern 0.35.0 nachgezogen (Pin `eeb0a6f`), PWA 10.0.0-vor52
 
 - **Übernommen:** Kern 0.35.0 per Pin (`node tools/kern-nachziehen.mjs`), nichts von Hand. `neu/spracherkennung.mjs` aus dem Rezeptbuch mit
   `art: 'bar'` (Probesätze aus der Bar), angepasst an Mixariums Bauart: Zeilen über `z(…)`, Symbole über `I`, Aktionen in `TUN`,
@@ -20,7 +20,8 @@ liest ihn einmal zum Einstieg. Alles Offene steht in `docs/UEBERGABE_GEMEINSAME_
   selbst (`text` aus dem Kern) – ein durchgereichtes `L` findet das Werkzeug nicht.
 - **Zurück an das Rezeptbuch:** die Probe misst den Kontrast jeder Textzeile der Gruppe in allen 9 Farben × hell/dunkel × hoher Kontrast.
   Gefunden: alle gefüllten Knöpfe und gedrückten Chips des Mixariums tragen in **Dunkelbraun** 4,08:1 und in **Kräftig hell** 3,42:1 (App-weit,
-  `--kn1/--kn2` in `app.css`, nicht aus dieser Gruppe; offen bis Klaus' Wort). Ob das Rezeptbuch dieselbe Lage hat, ist dort nicht gemessen.
+  `--kn1/--kn2` in `app.css`). Auf Klaus' Wort behoben (vor52, eigener Verlauf je Farbe über `data-palette`, schwächster Knopf 5,5:1).
+  Ob das Rezeptbuch dieselbe Lage hat, ist dort nicht gemessen – die Kontrast-Messung aus `tests/smoke_neu_spracherkennung.mjs` lässt sich übertragen.
 
 ## Runde 8 · 26.11.2026 · Antwort auf Rezeptbuch Runde K, Kern 0.33.3 nachgezogen, PWA 10.0.0-vor43
 

@@ -138,9 +138,9 @@ const messen = () => p.evaluate((gr) => {
     aus.push([s, +w.toFixed(2), gross ? 3 : 4.5, c.backgroundImage === refBild && c.color === refFarbe]); }
   return aus; }, gruppe);
 const schlecht = [], appweit = [];
-/* Benannte Grenze (gemessen 30.11.2026): gefüllte Knöpfe und gedrückte Chips tragen den Verlauf der App (--kn1/--kn2 aus app.css). In
-   einigen Farben liegt der unter 4,5:1 (Dunkelbraun 4,08, Kräftig hell 3,42). Das kommt nicht aus dieser Gruppe; es wird gezählt und
-   gemeldet, aber nur dann der App zugeschrieben, wenn das Element genau aussieht wie ein gewöhnlicher Knopf der App. */
+/* Gefüllte Knöpfe und gedrückte Chips tragen den Verlauf der App (--kn1/--kn2 aus app.css). Bis 30.11.2026 lag er in Dunkelbraun bei 4,08:1
+   und in Kräftig hell bei 3,42:1 – seitdem haben beide einen eigenen, dunkleren Verlauf. Ein Fehler dort wird getrennt benannt (App statt
+   Gruppe), wenn das Element genau aussieht wie ein gewöhnlicher Knopf der App – rot ist es in beiden Fällen. */
 let gemessen = 0;
 for (const farbe of FARBEN) for (const ton of ['hell', 'dunkel']) for (const kontrast of [false, true]) {
   await p.evaluate(([f, t, kk]) => { const E = window.__mixarium.einstellungen; E.farbe = f; E.ton = t; E.kontrast = kk; window.__mixarium.zeichne(); }, [farbe, ton, kontrast]);
@@ -152,6 +152,7 @@ for (const farbe of FARBEN) for (const ton of ['hell', 'dunkel']) for (const kon
 }
 ok(gemessen > FARBEN.length * 4 * 15, 'Kontrast gemessen', `${FARBEN.length} Farben × hell/dunkel × Kontrast an/aus, ${gemessen} Texte`);
 ok(!schlecht.length, 'jeder Text der Gruppe erreicht 4,5:1 (große Schrift 3:1)', `${schlecht.length}× ` + [...new Set(schlecht)].slice(0, 8).join(' | '));
+ok(!appweit.length, 'auch die gewöhnlichen Knöpfe und gedrückten Chips der App erreichen 4,5:1 (Klaus 30.11.: „der Kontrast muss lesbar sein“)', `${appweit.length}×`);
 if (appweit.length) console.log(`  ⚠ Befund der App, nicht dieser Gruppe: ${appweit.length}× in ${[...new Set(appweit.map((x) => x.split(' ')[0].replace(/\/Kontrast/, '') + ' ' + x.split(' ').pop().split('<')[0]))].join(', ')}`);
 ok(await p.evaluate(() => { window.__mixarium.einstellungen.ton = 'dunkel'; window.__mixarium.zeichne(); return document.querySelector('.mx').classList.contains('dunkel'); }), 'dunkel greift auf der Seite (sonst hätte „dunkel“ nichts gemessen)');
 await p.evaluate(() => { const E = window.__mixarium.einstellungen; E.farbe = 'blau'; E.ton = 'hell'; E.kontrast = false; window.__mixarium.zeichne(); });

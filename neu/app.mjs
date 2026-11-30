@@ -55,7 +55,7 @@ const lager = speicher('KuechenKern-mixarium'), tr = tresor(lager);
 const S = schluesselLager(lager, { altNamen: { anthropic: ['mxkey9m'], openai: ['mxoaiimg9m'], mistral: ['mxmistralkey9m'] } }), SK = { anthropic: '', openai: '', mistral: '', pollinations: '' };
 async function schlLaden() { for (const a of Object.keys(SK)) SK[a] = await S.hol(a).catch(() => ''); }
 
-export const FASSUNG = '10.0.0-vor51';
+export const FASSUNG = '10.0.0-vor52';
 const $ = (s, w = document) => w.querySelector(s);
 const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -1092,7 +1092,7 @@ async function ausAlterApp(still) {
 /* ── Zeichnen ── */
 /* Farbe, Ton und Schriftgröße setzt der Kern als CSS-Variablen auf das App-Element. `--pa` ist die reine Palettenfarbe
    (für eigene Mischungen dieser Ausgabe). */
-function kernStil() { const el = $('.mx'); farbeSetzen(el, E.farbe, E.ton, { kontrast: !!E.kontrast }); el.style.setProperty('--pa', (FARBEN[E.farbe] || FARBEN.blau).akz); E.schrift = schriftSetzen(el, E.schrift); }
+function kernStil() { const el = $('.mx'); farbeSetzen(el, E.farbe, E.ton, { kontrast: !!E.kontrast }); el.style.setProperty('--pa', (FARBEN[E.farbe] || FARBEN.blau).akz); el.dataset.palette = FARBEN[E.farbe] ? E.farbe : 'blau';   /* für Knopf-Farben je Thema (Kontrast, Klaus 30.11.2026) */ E.schrift = schriftSetzen(el, E.schrift); }
 /* Kacheln dicht packen (Klaus 23.11.: „die kleineren sollen so aufrücken, dass keine Zwischenräume leer bleiben“):
    natürliche Breite messen, dann der Reihe nach immer die breiteste Kachel nehmen, die in die aktuelle Reihe noch passt
    (erste Passung, absteigend). Die Reihenfolge wird nur über `order` gesetzt; danach füllen die Kacheln ihre Reihe. */
