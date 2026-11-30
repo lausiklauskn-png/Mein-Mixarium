@@ -20,14 +20,15 @@ import { STUFEN, STUFEN_FOLGE } from './spracherkennung.mjs';
 export const WHISPER_ORDNER = 'Whisper-Sprachmodelle';
 export const BEDEUTUNG_ORDNER = 'Bedeutungsmodelle';
 export const STUFEN_ORDNER = { klein: 'Klein (whisper-base)', mittel: 'Mittel (whisper-small)', gross: 'Groß (whisper-large-v3-turbo)' };
-/** Die kleinen Dateien einer Whisper-Stufe (alle drei gleich, Dateiliste von Hugging Face am festen Stand, 01.12.2026). */
-export const WHISPER_KLEIN = ['config.json', 'generation_config.json', 'preprocessor_config.json', 'tokenizer.json', 'tokenizer_config.json',
-  'special_tokens_map.json', 'added_tokens.json', 'vocab.json', 'merges.txt', 'normalizer.json'];
+/** Die kleinen Dateien, die transformers.js 4.3.2 für eine Whisper-Stufe WIRKLICH holt (gemessen 30.11.2026 im Zwischenspeicher nach dem
+ *  Laden). ⚠ Vorher standen hier alle 10 kleinen Dateien der Stufe; im Speicher der App liegen aber nur diese 5 – der Umzug fand die Stufe
+ *  „unvollständig“ und zog am Tab S6 still nichts um (Klaus 30.11., 23:04). */
+export const WHISPER_KLEIN = ['config.json', 'generation_config.json', 'preprocessor_config.json', 'tokenizer.json', 'tokenizer_config.json'];
 /** Das Bedeutungsmodell der Sinn-Suche (Modul 03 lädt `Xenova/multilingual-e5-small`, quantisiert). Fester Stand und SHA-256 aus der
  *  Dateiliste von Hugging Face (01.12.2026). Modul 03 lädt ohne Ablage von „main“; aus der Ablage nur diesen Stand. */
 export const BEDEUTUNG = { modell: 'Xenova/multilingual-e5-small', revision: '761b726dd34fb83930e26aab4e9ac3899aa1fa78',
   dateien: { 'onnx/model_quantized.onnx': ['f80102d3f2a1229f387d3c81909990d8945513e347b0eab049f7de3c6f98c193', 118308185] },
-  klein: ['config.json', 'tokenizer.json', 'tokenizer_config.json', 'special_tokens_map.json'] };
+  klein: ['config.json', 'tokenizer.json', 'tokenizer_config.json'] };
 
 /** Ein Paket = was zusammen in einem Unterordner liegt. */
 export function paket(art) {
@@ -145,11 +146,13 @@ export async function entfernen(nativ, p, app) { await nativ.loeschen(ziel(p)); 
 /** Umzug aus dem Speicher der App (Cache Storage „transformers-cache“): liegt das Paket dort vollständig, wird es kopiert, geprüft und
  *  ERST DANN im App-Speicher gelöscht. urls(datei) → die Adressen, unter denen der Lader es abgelegt hat (Whisper: fester Stand;
  *  Modul 03: „main“). Zurück: 'umgezogen' | 'vorhanden' (lag schon in der Ablage, App-Speicher geräumt) | 'nichts'. */
-export async function umziehen(nativ, p, { app, cache, urls = (d) => [hfUrl(p, d)], fortschritt } = {}) {
+export async function umziehen(nativ, p, { app, cache, urls = (d) => [hfUrl(p, d)], fortschritt, netz = (d) => globalThis.fetch(hfUrl(p, d)) } = {}) {
   if (!cache) return 'nichts';
   const finde = async (d) => { for (const u of urls(d)) { const a = await cache.match(u); if (a) return a; } return null; };
-  for (const d of alleDateien(p)) if (!(await finde(d))) return 'nichts';
-  const r = await holen(nativ, p, { app, fortschritt, quelle: async (d) => (await finde(d)) });
+  /* Entscheidend sind die großen Dateien (über 99 % der Größe). Fehlt eine kleine im App-Speicher, kommt sie über das Netz (am festen
+     Stand, wenige KB). Geprüft wird ohnehin: die großen per SHA-256. */
+  for (const d of Object.keys(p.gross)) if (!(await finde(d))) return 'nichts';
+  const r = await holen(nativ, p, { app, fortschritt, quelle: async (d) => (await finde(d)) || netz(d) });
   for (const d of alleDateien(p)) for (const u of urls(d)) await cache.delete(u);
   return r === 'geladen' ? 'umgezogen' : 'vorhanden';
 }

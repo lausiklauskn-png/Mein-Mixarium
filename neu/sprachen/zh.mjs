@@ -814,7 +814,7 @@ export default {
   'Die Datei im App-Speicher stimmt nicht mit der Prüfsumme überein; sie bleibt dort.': '应用存储中的文件与校验和不符；它保留在原处。',
   'Umzug hat nicht geklappt.': '移动失败。',
   'Ablage gewählt. {0} Modell(e) liegen jetzt dort.': '已选择位置。现在那里有 {0} 个模型。',
-  'Ablage gewählt.': '已选择位置。',
+  'Ablage gewählt. Im Speicher dieser App lag kein Modell zum Umziehen; was du ab jetzt herunterlädst, kommt in den Ordner.': '已选择位置。本应用的存储中没有可移动的模型；今后下载的内容会放入该文件夹。',
   'Spracherkennung: {0} auf dem Gerät': '语音识别：{0}（在设备上）',
   '{0} laden?': '下载 {0}？',
   'Lädt {0} MB von Hugging Face ({1}) in den gewählten Ordner, falls die Stufe dort noch fehlt. Das geschieht einmal; danach geht es ohne Netz.': '如果所选文件夹中还没有该级别，则从 Hugging Face（{1}）下载 {0} MB 到该文件夹。只需一次；之后无需网络即可使用。',

@@ -814,7 +814,7 @@ export default {
   'Die Datei im App-Speicher stimmt nicht mit der Prüfsumme überein; sie bleibt dort.': 'Файл в памяти приложения не совпадает с контрольной суммой; он остаётся там.',
   'Umzug hat nicht geklappt.': 'Перенос не удался.',
   'Ablage gewählt. {0} Modell(e) liegen jetzt dort.': 'Место выбрано. Теперь там {0} модель(и).',
-  'Ablage gewählt.': 'Место выбрано.',
+  'Ablage gewählt. Im Speicher dieser App lag kein Modell zum Umziehen; was du ab jetzt herunterlädst, kommt in den Ordner.': 'Место выбрано. В памяти этого приложения не было модели для переноса; всё, что вы загрузите дальше, попадёт в папку.',
   'Spracherkennung: {0} auf dem Gerät': 'Распознавание речи: {0} на устройстве',
   '{0} laden?': 'Скачать {0}?',
   'Lädt {0} MB von Hugging Face ({1}) in den gewählten Ordner, falls die Stufe dort noch fehlt. Das geschieht einmal; danach geht es ohne Netz.': 'Загружает {0} МБ с Hugging Face ({1}) в выбранную папку, если уровня там ещё нет. Это происходит один раз; потом работает без сети.',

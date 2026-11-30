@@ -172,7 +172,7 @@ export function spracherkennung(app) {
     }
     try { if ((await bedeutungUmziehen(c)) !== 'nichts') um++; } catch { /* bleibt im App-Speicher */ }
     freigeben(); await stand(); sichern(); zeichne();
-    melde(um ? fuelle(L('Ablage gewählt. {0} Modell(e) liegen jetzt dort.', 'Place chosen. {0} model(s) are there now.'), um) : L('Ablage gewählt.', 'Place chosen.'));
+    melde(um ? fuelle(L('Ablage gewählt. {0} Modell(e) liegen jetzt dort.', 'Place chosen. {0} model(s) are there now.'), um) : L('Ablage gewählt. Im Speicher dieser App lag kein Modell zum Umziehen; was du ab jetzt herunterlädst, kommt in den Ordner.', 'Place chosen. There was no model in this app’s storage to move; what you download from now on goes into the folder.'));
   }
   /* Bedeutungsmodell (Sinn-Suche, Modul 03): Modul 03 legt es ohne Ablage unter „main“ im App-Speicher ab. */
   const bedeutungUrls = (p) => (d) => [hfUrl(p, d), `https://huggingface.co/${p.modell}/resolve/main/${d}`];

@@ -67,8 +67,12 @@ const laden = async (q = '?leer') => { await p.goto(ORT + q); await p.waitForSel
 const cacheEintraege = () => p.evaluate(async () => { try { const c = await caches.open('transformers-cache'); return (await c.keys()).map((r) => r.url); } catch { return []; } });
 const liesmich = () => readFile(join(ORDNER, 'Whisper-Sprachmodelle', 'LIESMICH.txt'), 'utf8').catch(() => '');
 
-console.log('\n1 · Ablage wählen');
-await laden(); await einstellungen();
+console.log('\n1 · Ablage wählen, und eine schon geladene Stufe zieht um (wie am Tab S6: Mittel lag im Speicher der App)');
+await laden();
+await p.evaluate(async () => { const m = await import('/Mein-Mixarium/kern/oberflaeche/spracherkennung.mjs'); await m.stufeLaden('klein'); m.freigeben(); });   /* lädt wie ohne Ablage: in den Speicher der App */
+const vorUmzug = (await cacheEintraege()).filter((u) => /whisper-base/.test(u)).length, hfVorUmzug = zaehl.hf;
+ok(vorUmzug >= 7 && vorUmzug < 12, 'im Speicher der App liegen nur die Dateien, die transformers.js holt (nicht alle 12)', String(vorUmzug));
+await einstellungen();
 ok(await p.$eval(gruppe + ' [data-a="sr-ablage"]', (e) => e.textContent.trim()) === 'Ablage wählen', 'Knopf „Ablage wählen“ (nur mit dem Android-Plugin)');
 await p.click(gruppe + ' [data-a="sr-ablage"]'); await p.waitForFunction(() => /SD-Karte/.test(document.querySelector('.sr-ablage')?.textContent || ''), null, { timeout: 8000 });
 ok(/Whisper-Sprachmodelle/.test(await p.$eval('.sr-ablage', (e) => e.textContent)), 'zeigt Ordner und Ort', await p.$eval('.sr-ablage small', (e) => e.textContent));
@@ -76,6 +80,13 @@ ok(/bleibt beim Deinstallieren erhalten/.test(await p.$eval(gruppe, (e) => e.tex
 const lm = await liesmich();
 ok(/^Whisper-Sprachmodelle\n/.test(lm) && /Benutzt von:\n  - Mein Mixarium\n/.test(lm), 'LIESMICH.txt angelegt, Mein Mixarium eingetragen');
 ok(existsSync(join(ORDNER, 'Bedeutungsmodelle', 'LIESMICH.txt')), 'auch „Bedeutungsmodelle/LIESMICH.txt“');
+await p.waitForFunction(() => /vorhanden/.test(document.querySelector('.sr-stufe[data-st="klein"] small')?.textContent || ''), null, { timeout: 60000 }).catch(() => {});
+ok(/vorhanden \(von Mein Mixarium geladen\)/.test(await p.$eval('.sr-stufe[data-st="klein"] small', (e) => e.textContent)), 'die schon geladene Stufe ist umgezogen');
+ok(existsSync(join(ORDNER, 'Whisper-Sprachmodelle', 'Klein (whisper-base)', 'onnx', 'decoder_model_merged_int8.onnx')), 'Dateien liegen im Ordner');
+ok(!(await cacheEintraege()).some((u) => /whisper-base/.test(u)), 'und nicht mehr im Speicher der App');
+ok(zaehl.hf === hfVorUmzug, 'ohne Download (die kleinen Dateien lagen alle im Speicher)', `${zaehl.hf - hfVorUmzug} Abrufe`);
+/* für Abschnitt 2 wieder leer: */
+await rm(join(ORDNER, 'Whisper-Sprachmodelle', 'Klein (whisper-base)'), { recursive: true, force: true }); await laden(); await einstellungen(); zaehl.hf = 0;
 
 console.log('\n2 · Klein in den Ordner laden (echt, mit Prüfsumme)');
 await p.evaluate(() => document.querySelector('[data-a="sr-laden"][data-st="klein"]').click()); await p.waitForSelector('.fenster [data-a="fenster-ja"]');
@@ -85,7 +96,7 @@ await p.waitForFunction(() => /vorhanden/.test(document.querySelector('.sr-stufe
 ok(/vorhanden \(von Mein Mixarium geladen\)/.test(await p.$eval('.sr-stufe[data-st="klein"] small', (e) => e.textContent)), 'Stufe zeigt „vorhanden (von Mein Mixarium geladen)“');
 ok(existsSync(join(ORDNER, 'Whisper-Sprachmodelle', 'Klein (whisper-base)', 'onnx', 'encoder_model_int8.onnx')), 'Dateien liegen unter „Klein (whisper-base)“ wie bei Hugging Face');
 ok(!(await readdir(join(ORDNER, 'Whisper-Sprachmodelle'))).some((n) => n.startsWith('.laedt-')), 'kein Ladeordner bleibt liegen');
-ok(zaehl.hf === 12, 'zwölf Dateien von Hugging Face geladen', String(zaehl.hf));
+ok(zaehl.hf === 7, 'sieben Dateien von Hugging Face geladen (2 große, 5 kleine)', String(zaehl.hf));
 ok(/Klein \(whisper-base\) · 77 MB · geladen von Mein Mixarium/.test(await liesmich()), 'LIESMICH: „geladen von Mein Mixarium“');
 ok(!(await cacheEintraege()).some((u) => /whisper-base/.test(u)), 'nichts davon im Speicher der App (kein Doppel)');
 

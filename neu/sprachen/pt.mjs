@@ -814,7 +814,7 @@ export default {
   'Die Datei im App-Speicher stimmt nicht mit der Prüfsumme überein; sie bleibt dort.': 'O ficheiro no armazenamento da app não corresponde à soma de verificação; fica lá.',
   'Umzug hat nicht geklappt.': 'A mudança falhou.',
   'Ablage gewählt. {0} Modell(e) liegen jetzt dort.': 'Local escolhido. Estão lá agora {0} modelo(s).',
-  'Ablage gewählt.': 'Local escolhido.',
+  'Ablage gewählt. Im Speicher dieser App lag kein Modell zum Umziehen; was du ab jetzt herunterlädst, kommt in den Ordner.': 'Local escolhido. Não havia nenhum modelo para mover no armazenamento desta app; o que descarregar a partir de agora vai para a pasta.',
   'Spracherkennung: {0} auf dem Gerät': 'Reconhecimento de voz: {0} no dispositivo',
   '{0} laden?': 'Transferir {0}?',
   'Lädt {0} MB von Hugging Face ({1}) in den gewählten Ordner, falls die Stufe dort noch fehlt. Das geschieht einmal; danach geht es ohne Netz.': 'Descarrega {0} MB do Hugging Face ({1}) para a pasta escolhida, se o nível ainda lá não estiver. Acontece uma vez; depois funciona sem rede.',
