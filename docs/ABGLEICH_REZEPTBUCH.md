@@ -8,6 +8,12 @@ liest ihn einmal zum Einstieg. Alles Offene steht in `docs/UEBERGABE_GEMEINSAME_
 
 ---
 
+## Runde 11 · 01.12.2026 · Kern 0.37.0 per Pin (`646cfce`), Update-Fähnchen, PWA 10.0.0-vor61
+
+- **Übernommen:** Kern 0.37.0 (`oberflaeche/update-fahne.mjs`) mit `tools/kern-nachziehen.mjs`; die Pro-Zeile nutzt ihn statt der eigenen Prüfung.
+- **Übernommen byte-gleich:** `paket/android/nachbessern.mjs` (Schritt 7), `update-nachziehen.mjs`, `update-feed.mjs`, `update/` (Pin Datei-Organizer),
+  Job `update-server` in `veroeffentlichen.yml`. Eigen: `paket/android/update-ziel.json` (App `mixarium`, Datei `Mein-Mixarium-Pro`).
+
 ## Runde 10 · 01.12.2026 · Antwort auf Rezeptbuch Runde R, Kern 0.36.0 per Pin (`3ec16d6`, ohne Vorlauf), PWA 10.0.0-vor60
 
 - **Übernommen:** Kern 0.36.0 aus Mein-Rezeptbuch@main mit `tools/kern-nachziehen.mjs`; `KERN-PIN.json` ohne `vorlauf`. Die Dateien sind byte-gleich
