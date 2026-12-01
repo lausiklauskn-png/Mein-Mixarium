@@ -42,6 +42,7 @@ import { spracherkennung, WEITER_SCHLUESSEL } from './spracherkennung.mjs';
 import { findeDoppel, findeDoppelImBuch, wendeAn, dHash } from '../kern/modell/doppel.mjs';
 import { handbuch } from './handbuch.mjs';
 import { installation, istApple, aktualisieren } from '../kern/oberflaeche/app-pflege.mjs';
+import { updateFahne } from '../kern/oberflaeche/update-fahne.mjs';
 import { vollbildSetzen } from '../kern/oberflaeche/vollbild.mjs';
 
 /* Kategorien und Einkauf aus dem Küchen-Kern (ab 10.0.0-vor8), mit den Getränke-Kategorien und -Warengruppen dieser Ausgabe.
@@ -56,7 +57,7 @@ const lager = speicher('KuechenKern-mixarium'), tr = tresor(lager);
 const S = schluesselLager(lager, { altNamen: { anthropic: ['mxkey9m'], openai: ['mxoaiimg9m'], mistral: ['mxmistralkey9m'] } }), SK = { anthropic: '', openai: '', mistral: '', pollinations: '' };
 async function schlLaden() { for (const a of Object.keys(SK)) SK[a] = await S.hol(a).catch(() => ''); }
 
-export const FASSUNG = '10.0.0-vor60';
+export const FASSUNG = '10.0.0-vor61';
 const $ = (s, w = document) => w.querySelector(s);
 const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -177,20 +178,11 @@ const INST = installation(() => zeichne());   /* Knopf „Installieren“ oben; 
    Akte). Gemeldet wird es über den Update-Baustein der Hülle (DoUpdates wie in Private Akte); solange der fehlt, erscheint das Schild nie.
    In der PWA bleibt alles wie bisher (Versionsnummer tippen = aktualisieren). */
 const PRO = (() => { try { const c = window.Capacitor; return location.protocol === 'app:' || !!(c && c.isNativePlatform && c.isNativePlatform()); } catch (e) { return false; } })();
-const huelleUpdates = () => { const c = window.Capacitor; return (c && c.Plugins && c.Plugins.DoUpdates) || null; };
-const proUpd = { neu: '', ruhe: 0, laeuft: false };
-async function proUpdatePruefen(laut) {
-  const u = huelleUpdates();
-  /* Ohne Update-Baustein (Stand 26.11.2026): eine neue Fassung ist eine neue App-Datei; die Seite mit der neuesten öffnet sich. */
-  if (!u) { if (laut) { melde(L('Neue Fassungen kommen als neue App-Datei – die Seite dazu öffnet sich.', 'New versions come as a new app file – opening the page.')); setTimeout(() => { location.href = 'https://github.com/lausiklauskn-png/Mein-Mixarium/releases/latest'; }, 1200); } return; }
-  if (proUpd.laeuft || (!laut && Date.now() < proUpd.ruhe)) return; proUpd.laeuft = true;
-  try { const e = await u.pruefen(); proUpd.ruhe = Date.now() + 15 * 60000; proUpd.neu = (e && e.neu) || ''; zeichne(); if (laut && !proUpd.neu) melde(fuelle(L('{0} ist aktuell.', '{0} is up to date.'), FASSUNG)); }
-  catch (f) { proUpd.ruhe = Date.now() + 2 * 60000; if (laut) melde(L('Update-Server gerade nicht erreichbar.', 'Update server not reachable right now.')); }
-  finally { proUpd.laeuft = false; }
-}
-if (PRO && huelleUpdates()) { setTimeout(() => proUpdatePruefen(false), 4000); document.addEventListener('visibilitychange', () => { if (!document.hidden) proUpdatePruefen(false); }); }
+/* Update-Fähnchen (Klaus 01.12.2026): Kern oberflaeche/update-fahne mit dem Plugin DoUpdates aus dem Datei-Organizer (paket/android/update/).
+   Ohne Plugin (Windows, ältere APK) öffnet ein Tipp auf die Fassung wie bisher die Seite mit der neuesten Fassung. */
+const UPD = updateFahne({ beiAenderung: () => zeichne(), melde: (t) => melde(t), L: L, fassung: FASSUNG });
 const kopfInstall = () => (!PRO && INST.zeigen() ? `<button class="rund" data-a="installieren" aria-label="${L('Als App installieren', 'Install as an app')}" title="${L('Als App installieren', 'Install as an app')}">${I('download')}</button>` : '');
-const proZeile = () => `<span class="pro-zeile"><b>Pro</b><button class="ver" data-a="pro-update" title="${L('Tippen: nach einem Update sehen', 'Tap: check for an update')}" aria-label="${fuelle(L('Fassung {0} – tippen: nach einem Update sehen', 'Version {0} – tap to check for an update'), FASSUNG)}">${FASSUNG}</button>${proUpd.neu ? `<button class="upd-schild" data-a="pro-update-laden" title="${esc(fuelle(L('Update {0} laden', 'Load update {0}'), proUpd.neu))}">Update</button>` : ''}</span>`;
+const proZeile = () => `<span class="pro-zeile"><b>Pro</b><button class="ver" data-a="pro-update" title="${L('Tippen: nach einem Update sehen', 'Tap: check for an update')}" aria-label="${fuelle(L('Fassung {0} – tippen: nach einem Update sehen', 'Version {0} – tap to check for an update'), FASSUNG)}">${FASSUNG}</button>${UPD.text() ? `<button class="upd-schild" data-a="pro-update-laden" aria-label="${esc(L('Update laden und installieren', 'Download and install the update'))}">${esc(UPD.text())}</button>` : ''}</span>`;
 const kopfFassung = () => PRO ? proZeile() : `<button class="ver" data-a="aktualisieren" title="${L('Tippen: App aktualisieren', 'Tap: update the app')}" aria-label="${fuelle(L('Fassung {0} – tippen zum Aktualisieren', 'Version {0} – tap to update'), FASSUNG)}">${FASSUNG}</button>`;
 function kopf(br) {
   const auf = Z.kopfAuf;
@@ -1478,11 +1470,9 @@ const TUN = {
   alk() { A.einstellungen.ohneAlkohol = !ohneAlk(); const r = getr(Z.uid); if (ohneAlk() && r && G.hatAlkohol(r)) { Z.view = 'start'; Z.uid = null; } if (!ordWahl() && !kats().some((x) => x.c.id === Z.kat)) Z.kat = 'all'; sichern(); },
   kopf() { Z.kopfAuf = !Z.kopfAuf; Z.menue = null; },
   async installieren() { if (INST.kannFragen()) await INST.fragen(); else melde(istApple() ? L('Teilen → „Zum Home-Bildschirm“', 'Share → “Add to Home Screen”') : L('Browser-Menü ⋮ → „App installieren“', 'Browser menu ⋮ → “Install app”')); },
-  'pro-update'() { proUpdatePruefen(true); return false; },
-  async 'pro-update-laden'() { const u = huelleUpdates(); if (!u || !proUpd.neu) return false; melde(L('Update wird geladen …', 'Loading the update …'));
-    try { const e = await u.installieren(); if (e && e.erlaubnis) melde(L('Bitte „Apps installieren“ erlauben, dann noch einmal auf „Update“ tippen.', 'Please allow “Install apps”, then tap “Update” again.')); }
-    catch (f) { proUpd.neu = ''; proUpd.ruhe = 0; melde(L('Update nicht geladen – die Datei bestand die Prüfung nicht oder der Server war nicht erreichbar.', 'Update not loaded – the file failed the check or the server was not reachable.')); }
-    return false; },
+  'pro-update'() { if (UPD.da()) { UPD.pruefen(true).then(() => { if (UPD.text()) UPD.laden(); }); return false; }
+    melde(L('Neue Fassungen kommen als neue App-Datei – die Seite dazu öffnet sich.', 'New versions come as a new app file – opening the page.')); setTimeout(() => { location.href = 'https://github.com/lausiklauskn-png/Mein-Mixarium/releases/latest'; }, 1200); return false; },
+  'pro-update-laden'() { UPD.laden(); return false; },
   async aktualisieren() { melde(L('Neueste Fassung wird geholt …', 'Fetching the latest version …')); const e = await aktualisieren({ cachePrefix: 'mixarium-neu-', probe: './sw.js' }); if (e === 'offline') melde(L('Ohne Netz – die App bleibt, wie sie ist', 'Offline – the app stays as it is')); else location.reload(); },
   navzu() { E.navZu = !E.navZu; einstSichern(); },
   menue(b) { Z.menue = Z.menue === b.dataset.m ? null : b.dataset.m; Z.flAuf = false; },

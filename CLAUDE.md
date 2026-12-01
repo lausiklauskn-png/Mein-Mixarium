@@ -1583,3 +1583,11 @@ Nach Klaus' Messung am Tab S6 (Brief Familienakte `docs/BRIEF_SITZUNG_2026-12-01
   Wortgleich in Mein Rezeptbuch 0.22.0, das seit derselben Nacht dieselbe Gruppe, Ablage und dasselbe Testfeld hat.
 - Proben: `smoke_neu_modellablage` 53 grün (Gegenprobe ohne den Satz 1 ROT) · `npm test` 196 grün · `smoke_neu_spracherkennung` 22 grün.
   `md5sum` von `index.html` und QC-Datei gleich (alte App nicht angefasst). ⚠ Am Tablet nicht gemessen.
+
+## 🚩 Update-Fähnchen in der Android-App (Klaus 01.12.2026, PWA 10.0.0-vor61, Kern 0.37.0)
+
+Wie Mein Rezeptbuch 0.22.1: Kern `oberflaeche/update-fahne.mjs` in der Pro-Zeile (Schild „Update X.Y.Z“, Tipp lädt; Tipp auf die Fassung prüft laut, ohne
+Plugin wie bisher die Release-Seite). Android-Teil byte-gleich mit dem Rezeptbuch: `paket/android/update/` (Pin Datei-Organizer, nur `update-nachziehen.mjs`),
+`nachbessern.mjs` Schritt 7, Ziel `paket/android/update-ziel.json` (Server-Ordner `mixarium`), Job `update-server` in `veroeffentlichen.yml` (nur mit „ja“,
+ohne Schlüssel übersprungen). **Wartet auf Klaus:** öffentlicher Schlüssel in `update-ziel.json`, Server-Ordner, `UPDATE_SIGNING_KEY`/`UPDATE_UPLOAD_KEY`
+(Umgebung `android-production`). Proben `npm test` 198/0, Browser mit gestellter Brücke. ⚠ Gradle nicht gelaufen, am Gerät ungeprüft. Alte App (`index.html`/QC) nicht angefasst.
