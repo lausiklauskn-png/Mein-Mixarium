@@ -1194,3 +1194,15 @@ h1,h2,h3,p{margin:0}
 .mx .erste-k strong{font-weight:600}
 .mx .erste-k small{font-size:12px;color:var(--muted)}
 .mx .erste-k svg{width:20px;height:20px;flex:none}
+
+/* Vorschaubild der Startgetränke (48 px), bis das scharfe im Leerlauf nachgeladen ist (Klaus 07.12.2026, wie im Rezeptbuch) */
+.mx img.foto.vorschau{filter:blur(6px)}
+/* Mehrere Getränke per QR-Code (Klaus 07.12.2026, wie Mein Rezeptbuch 0.26.0) */
+.mx .pq-liste{max-height:min(46vh,380px);overflow-y:auto;margin:8px 0;border:1px solid var(--linie);border-radius:12px}
+.mx .pq-zeile{cursor:pointer}
+.mx .pq-zeile input{width:22px;height:22px;flex:none;accent-color:var(--akz)}
+.mx .pq-zeile small{display:block;color:var(--muted)}
+.mx .ftext.pq-stand{color:var(--ink);font-weight:600}
+.mx .ftext.pq-stand[data-passt="nein"]{color:#a43030}
+.mx.dunkel .ftext.pq-stand[data-passt="nein"]{color:#ff9d9d}
+.mx .empf-liste{max-height:40vh;overflow-y:auto;margin:6px 0 10px;padding-left:20px;color:var(--ink)}

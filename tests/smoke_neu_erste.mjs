@@ -1,6 +1,7 @@
 // Probe im echten Browser: „Erste Schritte“ und „🎁 Getränke holen“ (Klaus 07.12.2026, Schritt 3.3, wie Mein Rezeptbuch 0.25.0).
-// Geprüft: (1) erster Start → Leiste mit Geschenk (13 mit Bildern), Beispiele behalten, Pakete, Sicherung, Leer anfangen; (2) × blendet aus,
-// auch nach dem Neuladen; (3) Einstellungen → „Erste Schritte zeigen“ holt sie zurück; (4) das Geschenk lädt 13 Getränke mit Bildern;
+// Geprüft: (1) erster Start (seit vor66 mit dem Geschenk, siehe smoke_neu_start_bilder) → Leiste mit Beispiele behalten, Pakete, Sicherung,
+// Leer anfangen, ohne das Geschenk noch einmal; (2) × blendet aus, auch nach dem Neuladen; (3) Einstellungen → „Erste Schritte zeigen“ holt
+// sie zurück; (4) leer begonnen (…/neu/?leer): die Leiste bietet das Geschenk an (13, Größe) und lädt 13 Getränke mit Bildern;
 // (5) „Beispiele behalten“ → eigene, Leiste weg; (6) „Leer anfangen“ → leer, Leiste weg; (7) APK nachgestellt: Katalog von der öffentlichen
 // Adresse (neues Paket ohne neue App, Prüfsumme), ohne Netz aus dem Paket.
 //   node tests/smoke_neu_erste.mjs   Schlusszeile „N grün · M ROT“. WURZEL=<Pfad> misst eine Kopie. Am Gerät NICHT gemessen.
@@ -32,9 +33,7 @@ try {
   let p = await seite();
   await p.waitForSelector('#erste', { timeout: 8000 }).catch(() => {});
   ok(await p.locator('#erste').isVisible(), 'oben steht die Leiste „Erste Schritte“');
-  await p.waitForFunction(() => /MB/.test(document.querySelector('[data-a=erste-paket]')?.innerText || ''), null, { timeout: 8000 }).catch(() => {});
-  ok(JSON.stringify(await knoepfe(p)) === JSON.stringify(['erste-paket', 'erste-behalten', 'beispiele', 'einspielen', 'erste-leer']), 'fünf Wege: Geschenk, behalten, Pakete, Sicherung, leer anfangen', String(await knoepfe(p)));
-  ok(/13 Getränke & Fingerfood, 2 MB/.test(await p.locator('[data-a=erste-paket]').innerText()), 'das Geschenk nennt 13 Getränke & Fingerfood und die Größe', await p.locator('[data-a=erste-paket]').innerText());
+  ok(JSON.stringify(await knoepfe(p)) === JSON.stringify(['erste-behalten', 'beispiele', 'einspielen', 'erste-leer']), 'vier Wege: behalten, Pakete, Sicherung, leer anfangen (das Geschenk ist schon da)', String(await knoepfe(p)));
   const kasten = await p.locator('#erste').boundingBox();
   ok(kasten && kasten.x >= 0 && kasten.x + kasten.width <= 390, 'die Leiste läuft nicht über den Rand', JSON.stringify(kasten));
 
@@ -50,12 +49,17 @@ try {
   await p.click('[data-a=erste-zeigen]'); await p.waitForSelector('#erste', { timeout: 5000 }).catch(() => {});
   ok(await p.locator('#erste').isVisible(), '„Erste Schritte zeigen“ holt die Leiste auf den Start zurück');
 
-  console.log('4 · Das Geschenk mit Bildern');
+  console.log('4 · Das Geschenk mit Bildern (leer begonnen)');
+  await p.context().close(); p = await seite(ORT + '?leer');
+  await p.waitForSelector('#erste', { timeout: 8000 }).catch(() => {});
+  await p.waitForFunction(() => /MB/.test(document.querySelector('[data-a=erste-paket]')?.innerText || ''), null, { timeout: 8000 }).catch(() => {});
+  ok(JSON.stringify(await knoepfe(p)) === JSON.stringify(['erste-paket', 'beispiele', 'einspielen', 'neu']), 'leer: Geschenk, Pakete, Sicherung, selbst anfangen', String(await knoepfe(p)));
+  ok(/13 Getränke & Fingerfood, 2 MB/.test(await p.locator('[data-a=erste-paket]').innerText()), 'das Geschenk nennt 13 Getränke & Fingerfood und die Größe', await p.locator('[data-a=erste-paket]').innerText());
   const vor = (await namen(p)).length;
   await p.click('[data-a=erste-paket]');
   await p.waitForFunction((n) => (window.__mixarium?.sammlung.getraenke || []).filter((r) => r && r.name).length > n, vor, { timeout: 30000 }).catch(() => {});
   const nach = await namen(p), dazu = nach.filter((r) => r.beispiel === 'getraenke-und-fingerfood-aus-dem-rezeptbuch');
-  ok(dazu.length === 13 && dazu.every((r) => r.img), '13 Getränke & Fingerfood, alle mit Bild', `${dazu.length}, mit Bild ${dazu.filter((r) => r.img).length}`);
+  ok(dazu.length === 13 && dazu.every((r) => String(r.img).length > 20000 && !r.bildNach), '13 Getränke & Fingerfood, alle mit scharfem Bild', `${dazu.length}, mit Bild ${dazu.filter((r) => r.img).length}`);
   await warte(300);
   ok(!(await p.locator('[data-a=erste-paket]').count()) && await p.locator('#erste').count() === 1, 'das Geschenk steht danach nicht mehr in der Leiste');
 
