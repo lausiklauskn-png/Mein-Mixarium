@@ -1641,3 +1641,11 @@ Ergebnis des Speicherns über das Ereignis `appdateigespeichert`, „Öffnen mit
 - Proben: `tests/getraenke/paket-windows-dateien.test.mjs` · `tests/smoke_windows_datei.mjs` (echte Hülle, `ELECTRON=<pfad> xvfb-run -a node …`,
   12 grün; Gegenprobe „Kern wartet nicht“ rot mit der alten Meldung).
 - ⚠ Unter Windows nicht gemessen · erst ein neu gebauter Installer kennt die Dateizuordnung · kein Teilen unter Windows. Alte App nicht angefasst, md5 gleich.
+
+## 🪧 Erste Schritte und „🎁 Getränke holen“ (Klaus 07.12.2026, PWA 10.0.0-vor65, wie Mein Rezeptbuch 0.25.0)
+
+Leiste `#erste` oben auf dem Start, mit diesen Knöpfen: 🎁 Geschenk mit Bildern (13 Getränke & Fingerfood) · Beispiele behalten · Mehr Getränke holen ·
+Sicherung einspielen · Leer anfangen bzw. Selbst anfangen. × blendet aus (`E.erste = 'weg'`). Zurück über Einstellungen → **Getränke holen** → „Erste
+Schritte zeigen“. „Beispiele behalten“ setzt die Marke auf `beispielWar`. In APK und Windows kommt der Katalog zuerst von der öffentlichen Adresse,
+ohne Netz aus dem Paket. Jedes Paket wird an seiner Prüfsumme geprüft. Probe `tests/smoke_neu_erste.mjs` (18 grün, Gegenprobe 6 Sabotagen, alle rot).
+⚠ Am Gerät nicht gemessen. Die alte App ist nicht angefasst, md5 von `index.html` und QC-Datei ist gleich.
