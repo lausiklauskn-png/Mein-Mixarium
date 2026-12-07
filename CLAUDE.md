@@ -1649,3 +1649,40 @@ Sicherung einspielen · Leer anfangen bzw. Selbst anfangen. × blendet aus (`E.e
 Schritte zeigen“. „Beispiele behalten“ setzt die Marke auf `beispielWar`. In APK und Windows kommt der Katalog zuerst von der öffentlichen Adresse,
 ohne Netz aus dem Paket. Jedes Paket wird an seiner Prüfsumme geprüft. Probe `tests/smoke_neu_erste.mjs` (18 grün, Gegenprobe 6 Sabotagen, alle rot).
 ⚠ Am Gerät nicht gemessen. Die alte App ist nicht angefasst, md5 von `index.html` und QC-Datei ist gleich.
+
+## 🎁 Erster Start mit dem Geschenk, Bilder im Leerlauf · 📦 mehrere Getränke per QR-Code (Klaus 07.12.2026, PWA 10.0.0-vor66, Kern 0.41.0)
+
+Klaus: *„Das Starten der App darf durch die großen Bilder nicht behindert werden. Die Bilder sollen dann Stück für Stück nach hinten geladen
+werden. Das Starten der App soll mit kleinen Vorschaubildern beginnen … Ganz besonders wichtig, weil wir gerade sehr gute Werte in Lighthouse hatten.“*
+- **Erster Start = das Geschenk mit Bildern** (13 Getränke & Fingerfood), nicht mehr das Startpaket ohne Bilder. Geladen wird
+  `neu/start-getraenke.json` (28 KB, gepackt 11 KB: Texte + 32-px-Vorschau + `bildNach`), **nie** das 2,2-MB-Paket. Die Getränke tragen die
+  Marke `getraenke-und-fingerfood-aus-dem-rezeptbuch`; „🎁 Geschenk mit Bildern“ steht dann nicht mehr in „Erste Schritte“.
+- **Scharfe Bilder** (`neu/start-bilder/<uid>.webp`, 1,6 MB, byte-gleich aus dem Geschenk) holt `bilderNachladen` nach dem ersten Tipp oder
+  frühestens 5 s nach dem Start, je Bild erst im Leerlauf (`requestIdleCallback`), eins nach dem anderen, `priority: 'low'`. Getauscht wird
+  an Ort und Stelle; die Kachel hat feste Maße (CLS 0). Bis dahin ist die Vorschau weich gezeichnet (`img.foto.vorschau`). Ohne Netz bleibt
+  die Vorschau; der nächste Start macht weiter. Der Prüfwert eines unveränderten Beispiels wandert mit (sonst gälte es als „verändert“).
+- **Ändert sich das Geschenk: `python3 tools/start-getraenke.py`.** `tests/getraenke/start-getraenke.test.mjs` wird sonst rot.
+- ⚠ **Der frühe Abruf aus `index.html` (wie im Rezeptbuch) ist mit Absicht NICHT drin.** Gemessen: Handy-LCP +180 ms (Median 5,43 s gegen
+  5,25 s), weil die Datei den Modulen im Weg stand. Das LCP-Element ist hier die Überschrift „Was mixen wir heute?“, keine Karte.
+- **Mehrere Getränke per QR-Code:** Einstellungen → Sichern → „Mehrere Getränke per QR-Code“ (`paketQrFenster`), wie Mein Rezeptbuch 0.26.0
+  (Kern `teilen/qr.mjs`, `#paket=`). Laufend „n Getränke · x % eines QR-Codes“; passt es nicht: kein Code, nur der Satz, Knopf aus, auch ein
+  erzwungener Tipp zeigt keinen Code. Empfang `empfangenPaket` (fest, „Alle ins Buch übernehmen“ / „Nein, danke“; leeres Gerät beginnt nur mit
+  dem Paket). Das Paket folgt der **angezeigten** Reihenfolge; das Fenster zeichnet sich aus `PQ` (Getter), damit ein Neuzeichnen die Haken behält.
+- **Lighthouse** (family-project `tools/lh-messen.mjs`, Caddy-Nachbau mit gzip, ohne Cache-Kopfzeilen, Seite `/Mein-Mixarium/neu/index.html`, je 5 Läufe,
+  Median; vorher = `origin/main` 5dcfae7, vorher und nachher nacheinander im selben Container):
+
+  | | Leistung | LCP | CLS | TBT | Bytes |
+  |---|---|---|---|---|---|
+  | Handy vorher | 81 | 5273 ms | 0 | 53 ms | 535 KiB |
+  | Handy nachher | 81 | 5280 ms | 0 | 55 ms | 548 KiB |
+  | Computer vorher | 98 | 1085 ms | 0 | 0 ms | 535 KiB |
+  | Computer nachher | 98 | 1099 ms | 0 | 0 ms | 548 KiB |
+
+  Barrierefreiheit 99 → 100. Kein scharfes Bild und nicht das 2,2-MB-Paket im Bericht. Mit dem frühen Abruf aus `index.html` (erste Fassung)
+  stand das Handy bei LCP 5429 ms (3 Läufe) – das war der Befund, behoben vor dem Merge.
+- Proben: `smoke_neu_start_bilder` 21 grün · `smoke_neu_paket_qr` 26 grün · `tests/getraenke/start-getraenke.test.mjs` 4 (Gegenprobe von Hand:
+  Bild fehlt, volles Bild statt Vorschau, Geschenk geändert – je rot) · `smoke_neu_erste` 19 grün (das Geschenk wird jetzt leer begonnen
+  geprüft) · `smoke_neu_pwa` 101 grün (13 statt 7 Startgetränke, eine Zeile mehr unter Sichern) · Gegenprobe `tests/gegenprobe_neu_start_paket.py` (Wegwerf-Kopie) **18 gefangen · 0 durchgerutscht · 0 aus falschem Grund · 0 tote Anker**.
+  ⚠ Auf `main` schon vorher rot und unverändert: `smoke_neu_ansicht` (2), `smoke_neu_ordner` (1), `smoke_neu_scan` (2, ohne Workflow-PDF-Klon).
+- ⚠ Benannte Grenzen: am Gerät nicht gemessen · die APK trägt die Startbilder zusätzlich zum Geschenk (+1,6 MB) · Lighthouse misst den Start,
+  nicht das Nachladen danach. Die alte App (`index.html` / QC) ist nicht angefasst, md5 gleich.

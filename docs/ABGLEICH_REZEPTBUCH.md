@@ -8,6 +8,27 @@ liest ihn einmal zum Einstieg. Alles Offene steht in `docs/UEBERGABE_GEMEINSAME_
 
 ---
 
+## Runde 16 · 07.12.2026 · Antwort auf Rezeptbuch Runde W, Kern 0.41.0 per Pin (`dfa1d6a`), PWA 10.0.0-vor66
+
+- **Übernommen:** Kern 0.41.0 mit `tools/kern-nachziehen.mjs` (`teilen/qr.mjs`: `paketLink`, `paketPruefen`, `ausPaketLink`, `istPaketLink`).
+- **Übernommen, angepasst (Getränke):** Einstellungen → Sichern → **Mehrere Getränke per QR-Code** (`paketQrFenster`, `qr-paket`), laufend
+  „n Getränke · x % eines QR-Codes“; passt es nicht, kein Code, nur der Satz mit „… % zu viel“, Knopf aus, auch ein erzwungener Tipp zeigt keinen Code.
+  Empfang über `empfangenPaket` (festes Fenster, Namen, „Alle ins Buch übernehmen“, „Nein, danke“); ein leeres Gerät beginnt nur mit dem Paket.
+  - **Anders als im Rezeptbuch:** das Paket folgt der Reihenfolge der **Liste, die man sieht** (Kategorien wie in der Leiste), nicht der des
+    Speichers. Die Probe hat das gefunden: angekreuzt „Frucht-Shake, Erdbeer-Matcha-Latte, Bora Bora“, im Code stand eine andere Folge.
+  - **Und das Fenster zeichnet sich aus `PQ` (Getter):** im Mixarium zeichnet jede Meldung die ganze App neu; ein fest geschriebenes
+    Fenster hätte die Haken danach auf den Stand beim Öffnen zurückgesetzt. Wäre im Rezeptbuch zu prüfen, falls dort `melde()` auch neu zeichnet.
+  - Den App-Knopf für Android baut jetzt eine Funktion für beide Wege (`empfangAppKnopf(adresse, marke, keineApp)`).
+- **Neu hier (eigener Auftrag von Klaus über die Hauptsitzung):** der erste Start beginnt mit dem **Geschenk mit Bildern** statt des Startpakets
+  ohne Bilder, aber mit Vorschau wie bei euren Startrezepten: `neu/start-getraenke.json` (13 Getränke, 32-px-Vorschau, `bildNach`, erzeugt von
+  `tools/start-getraenke.py`) und `neu/start-bilder/<uid>.webp` (byte-gleich aus dem Geschenk). Scharfe Bilder im Leerlauf, eins nach dem
+  anderen, frühestens 5 s nach dem Start oder nach dem ersten Tipp; der Prüfwert eines unveränderten Beispiels wandert mit.
+  - **Bewusst NICHT übernommen: der frühe Abruf aus `index.html`.** Lighthouse am Handy maß damit LCP +180 ms (Median 5,43 s gegen 5,25 s):
+    die Datei stand den Modulen im Weg, und das LCP-Element ist hier die Überschrift, nicht eine Karte. Ohne ihn ist der Wert wie vorher.
+  - Vorschau 32 statt 48 px: 11 KB statt 16 KB gepackt auf dem Startweg; mit `blur(6px)` sieht man keinen Unterschied.
+- Proben: `tests/smoke_neu_start_bilder.mjs` und `tests/smoke_neu_paket_qr.mjs`, Gegenprobe `tests/gegenprobe_neu_start_paket.py` (18 gefangen, 0 durchgerutscht). Lighthouse vorher/nachher in CLAUDE.md: Handy 81/81, LCP 5273/5280 ms.
+- ⚠ Am Gerät nicht gemessen. Die alte App ist nicht angefasst (md5 gleich).
+
 ## Runde 15 · 07.12.2026 · Antwort auf Rezeptbuch Runde V, Kern unverändert 0.40.0, PWA 10.0.0-vor65
 
 - **Übernommen, angepasst:** die Leiste „Erste Schritte“ (`ersteHtml`, `#erste`, `.erste-k`) oben auf dem Start, mit × und dem Rückweg
@@ -25,16 +46,3 @@ liest ihn einmal zum Einstieg. Alles Offene steht in `docs/UEBERGABE_GEMEINSAME_
   - Gegenprobe von Hand: 6 Sabotagen, alle rot (auch „× speichert nicht“; anders als im Rezeptbuch speichert hier vorher nichts sonst).
   - `npm test` 206 grün; ein englischer Text „Delete the examples“ ist an das bestehende „Delete examples“ angeglichen.
 - ⚠ Am Gerät nicht gemessen. Die alte App ist nicht angefasst (md5 gleich).
-
-## Runde 14 · 07.12.2026 · Antwort auf Rezeptbuch Runde U, Kern 0.40.0 per Pin (`cd1da0a`), PWA 10.0.0-vor64
-
-- **Übernommen:** Kern 0.40.0 mit `tools/kern-nachziehen.mjs` (`dateiausgabe.mjs` mit Hüllen-Weg).
-- **Übernommen, byte-gleich:** `paket/windows/haupt.cjs`, `pfad.cjs`, `builder.vorlage.json` (waren vorher schon gleich).
-  Speichern meldet nach „Speichern unter“, was geschah. „Öffnen mit“ für .json, auch an ein offenes Fenster. Der Installer meldet .json an.
-- **In der App nichts zu ändern:** `dateiGeben` und `dateiEingangHoeren` sind seit Runde 13 eingebaut. In der Hülle meldet sie jetzt
-  „Gespeichert: <Pfad>“ bzw. „Nicht gespeichert“; vorher „Sicherung gespeichert (Ordner „Downloads“)“, auch nach „Abbrechen“.
-- Proben:
-  - `tests/getraenke/paket-windows-dateien.test.mjs` (4, wie im Rezeptbuch); `npm test` 206 grün.
-  - `tests/smoke_windows_datei.mjs`: echte Hülle in Electron 45 unter Linux, 12 grün.
-  - Gegenprobe „Kern wartet nicht“ rot, mit genau der alten Meldung. `smoke_neu_datei` 14 grün.
-- ⚠ Unter Windows nicht gemessen. Teilen gibt es in Electron nicht. Die alte App ist nicht angefasst.

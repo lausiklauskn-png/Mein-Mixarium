@@ -3,6 +3,10 @@
 Hier entsteht die Beispielsammlung, die die neue App beim ersten Start anbietet. Getrennt vom Programm, damit sie
 sich austauschen lässt.
 
+**Erster Start (seit PWA 10.0.0-vor66):** die App beginnt mit dem Geschenk `getraenke-und-fingerfood-aus-dem-rezeptbuch.json`, aber
+nicht mit dieser Datei, sondern mit `neu/start-getraenke.json` (dieselben Getränke mit 32-px-Vorschau) und holt die scharfen Bilder aus
+`neu/start-bilder/` im Leerlauf nach. **Ändert sich das Geschenk, danach `python3 tools/start-getraenke.py` laufen lassen.**
+
 ## So lieferst du Bilder und Sicherungen (Klaus)
 
 **Weg 1 – Ordner im Repo** (für einzelne Bilder bis 25 MB je Datei):
