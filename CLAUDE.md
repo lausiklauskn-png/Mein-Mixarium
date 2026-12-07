@@ -1686,3 +1686,7 @@ werden. Das Starten der App soll mit kleinen Vorschaubildern beginnen … Ganz b
   ⚠ Auf `main` schon vorher rot und unverändert: `smoke_neu_ansicht` (2), `smoke_neu_ordner` (1), `smoke_neu_scan` (2, ohne Workflow-PDF-Klon).
 - ⚠ Benannte Grenzen: am Gerät nicht gemessen · die APK trägt die Startbilder zusätzlich zum Geschenk (+1,6 MB) · Lighthouse misst den Start,
   nicht das Nachladen danach. Die alte App (`index.html` / QC) ist nicht angefasst, md5 gleich.
+
+## 🩹 Sicherung in der APK kam mit 0 KB an (Klaus 07.12.2026, PWA 10.0.0-vor67)
+
+Wie Mein Rezeptbuch 0.26.1: `paket/android/AppDateiPlugin.java.vorlage` byte-gleich übernommen. Die Bytes liegen vor dem Speichern-Dialog in `cache/speichern/`, `b64` verlässt den offenen Aufruf (das Sicherungs-Bundle der Activity fasst nur ~1 MB), eine leere Datei wird bei einem Fehler gelöscht. Probe `tests/getraenke/paket-android-teilen.test.mjs`. ⚠ Nicht am Gerät gemessen. Alte App nicht angefasst.
