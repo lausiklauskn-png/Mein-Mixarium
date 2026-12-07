@@ -1609,3 +1609,13 @@ Klaus' Test mit der APK: Der QR-Code trug `https://localhost/…`, das scannende
   - Am Gerät nicht gemessen, Gradle nicht gelaufen.
   - Voll- und Store-Fassung teilen das Schema.
   - Eine installierte APK kennt das Schema erst nach dem Neubau.
+
+## 📱 App-Zeichen der APK: Zeichnung mittig, so groß wie die runde Maske erlaubt (Klaus 07.12.2026)
+
+Klaus: *„Vergrößere … die Strichgrafiken. Maximum“* und *„Es darf nicht über den Rand schauen … in keiner Größe.“*
+`paket/zeichen/mixarium-voll|store/icon-foreground.png` ist neu aus `icons/quelle/mixarium-pwa-transparent.png` gerechnet: mittig
+auf dem kleinsten umschließenden Kreis der Zeichnung (vorher 27 px zu tief, sie stieß unten an die runde Maske), Radius 328 von 1024
+(runde Maske 72 dp = 341). Gegenüber vorher etwa 4 % größer. Mehr geht ohne Anschnitt in der runden Maske nicht.
+- Mein Rezeptbuch bleibt unverändert: seine Zeichnung reicht schon bis 339 px, die runde Maske schneidet bei 341 px.
+- ⚠ Benannte Grenzen: wirkt erst mit der nächsten APK · am Gerät nicht gemessen · Androids garantierte Zone (66 dp = 313 px) ist
+  schmaler; ein Startbildschirm, der so eng schneidet, schnitt auch vorher schon an. Die alte App (`index.html`/QC) ist nicht angefasst.
