@@ -44,6 +44,7 @@ import { handbuch } from './handbuch.mjs';
 import { installation, istApple, aktualisieren } from '../kern/oberflaeche/app-pflege.mjs';
 import { updateFahne } from '../kern/oberflaeche/update-fahne.mjs';
 import { vollbildSetzen } from '../kern/oberflaeche/vollbild.mjs';
+import { dateiSpeichern, dateiTeilen, dateiBruecke, dateiEingangHoeren } from '../kern/oberflaeche/dateiausgabe.mjs';
 
 /* Kategorien und Einkauf aus dem Küchen-Kern (ab 10.0.0-vor8), mit den Getränke-Kategorien und -Warengruppen dieser Ausgabe.
    Eine mitgebrachte Kennung (z. B. „vorsp“ aus einem Rezeptbuch-Paket) trägt den Namen aus der Familie, nie die rohe Kennung. */
@@ -57,7 +58,7 @@ const lager = speicher('KuechenKern-mixarium'), tr = tresor(lager);
 const S = schluesselLager(lager, { altNamen: { anthropic: ['mxkey9m'], openai: ['mxoaiimg9m'], mistral: ['mxmistralkey9m'] } }), SK = { anthropic: '', openai: '', mistral: '', pollinations: '' };
 async function schlLaden() { for (const a of Object.keys(SK)) SK[a] = await S.hol(a).catch(() => ''); }
 
-export const FASSUNG = '10.0.0-vor62';
+export const FASSUNG = '10.0.0-vor63';
 const $ = (s, w = document) => w.querySelector(s);
 const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -527,7 +528,7 @@ function vMehr() {
     ['ordnung', 'folder', WF.gelb, L('Ordnung', 'Order'), '',
       z(I('box'), L('Kategorien', 'Categories'), String(kats().length), 'data-a="kategorien"') + z(I('folder'), ordMehr(), String(A.ordner.length), 'data-a="ordner"') + z(I('image'), L('Bilder', 'Pictures'), String(bilder), 'data-go="bilder"') + z(I('noalc'), L('Ohne Alkohol', 'Alcohol-free'), ohneAlk() ? L('an', 'on') : L('aus', 'off'), `data-a="alk" aria-pressed="${ohneAlk()}"`)],
     ['sichern', 'safe', WF.gruen, L('Sichern', 'Backup'), L('Die Getränke liegen nur in diesem Gerät. Eine Sicherung als Datei schützt sie und bringt sie auf ein anderes Gerät; beim Einspielen werden Doppelte erkannt. Der Tresor hält dazu mehrere Stände im Gerät und hilft, wenn etwas falsch gelöscht wurde. KI-Schlüssel kommen nie in eine Sicherung.', 'The drinks are stored on this device only. A backup file protects them and takes them to another device; duplicates are detected when restoring. The vault additionally keeps several states on the device and helps when something was deleted by mistake. AI keys never go into a backup.'),
-      z(I('download'), L('Sicherung speichern', 'Save a backup'), `${alle}`, 'data-a="sichern"') + (navigator.canShare ? z(I('share'), L('Sicherung teilen', 'Share backup'), L('Quick Share, Bluetooth, E-Mail …', 'Quick Share, Bluetooth, email …'), 'data-a="sicherung-teilen"') : '') + z(I('upload'), L('Sicherung einspielen', 'Restore a backup'), '', 'data-a="einspielen"') + z(I('safe'), L('Tresor', 'Vault'), '', 'data-a="tresor"') + ZU.buchZeilen(z) + z(I('back'), L('Aus der bisherigen App übernehmen', 'Take over from the previous app'), '', 'data-a="uebernehmen"')],
+      z(I('download'), L('Sicherung speichern', 'Save a backup'), `${alle}`, 'data-a="sichern"') + (kannTeilen() ? z(I('share'), L('Sicherung teilen', 'Share backup'), L('Quick Share, Bluetooth, E-Mail …', 'Quick Share, Bluetooth, email …'), 'data-a="sicherung-teilen"') : '') + z(I('upload'), L('Sicherung einspielen', 'Restore a backup'), '', 'data-a="einspielen"') + z(I('safe'), L('Tresor', 'Vault'), '', 'data-a="tresor"') + ZU.buchZeilen(z) + z(I('back'), L('Aus der bisherigen App übernehmen', 'Take over from the previous app'), '', 'data-a="uebernehmen"')],
     ['ki', 'sparkle', WF.violett, L('KI-Schlüssel', 'AI keys'), L('KI läuft nur mit deinem eigenen Schlüssel und nur, wenn du es auslöst. Anthropic (Claude) arbeitet im Labor und liest Fotos und Webseiten, OpenAI malt Bilder, Mistral liest Text (EU). Ein Schlüssel bleibt in diesem Gerät und kommt in keine Sicherung; die Kosten rechnet der Anbieter direkt mit dir ab.', 'AI runs only with your own key and only when you start it. Anthropic (Claude) works in the lab and reads photos and web pages, OpenAI draws pictures, Mistral reads text (EU). A key stays on this device and is in no backup; the provider bills you directly.'),
       `<div id="schl-liste">${Object.keys(ANBIETER).map((a) => z(I('schluessel'), ANBIETER[a].name, SK[a] ? L('gespeichert', 'saved') : L('noch keiner', 'none yet'), `data-a="schluessel" data-anbieter="${a}"`)).join('')}</div>` + z(I('uebersetzen'), L('Alle übersetzen', 'Translate all'), '', 'data-a="alle-ueb"')],
     ['beispiele', 'box', WF.petrol, L('Beispiele', 'Examples'), '',
@@ -1035,12 +1036,25 @@ function ersetzeSammlung(s) {
 
 /* ── Sicherung ── Format wie die alte App (version 10), damit beide Richtungen gehen. */
 function sicherungText() { return JSON.stringify({ version: G.SICHERUNG_VERSION, exported: new Date().toISOString(), app: 'Mein Mixarium ' + FASSUNG, knoten: A.knoten || undefined, recipes: A.getraenke, folders: A.ordner, menu: A.karten || [], kategorien: G.katListeFuerSicherung(A.kategorien), kategorienZustand: A.kategorien, einkauf: A.einkauf, einkaufLaeden: A.einkaufLaeden, plan: A.plan, anlaesse: A.anlaesse || [] }); }   // kategorienZustand/einkaufLaeden: neu, die bisherige App übergeht sie
-function sichernDatei() {
-  const d = new Date(), p = (n) => String(n).padStart(2, '0');
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([sicherungText()], { type: 'application/json' }));
-  a.download = `mein-mixarium-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}h${p(d.getMinutes())}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-  melde(L('Sicherung gespeichert (Ordner „Downloads“).', 'Backup saved (Downloads folder).'));
+/* Eine Datei hinausgeben (Klaus 07.12.2026, wie Mein Rezeptbuch 0.24.0). Im Browser ein Download wie bisher; in der APK Androids
+   Speichern-Dialog (Plugin AppDatei). „gespeichert“ steht nur da, wenn eine Datei liegt – vorher meldete die APK es auch ohne Datei. */
+async function dateiGeben(name, inhalt, typ, gut) {
+  const r = await dateiSpeichern(name, inhalt, typ);
+  if (r.art === 'heruntergeladen') melde(gut);
+  else if (r.art === 'gespeichert') melde(fuelle(L('Gespeichert: {0}', 'Saved: {0}'), r.ort));
+  else if (r.art === 'abgebrochen') melde(L('Nicht gespeichert', 'Not saved'));
+  else melde(fuelle(L('Speichern ging nicht: {0}', 'Saving failed: {0}'), r.text));
+  return r;
 }
+async function dateiTeilenGeben(name, inhalt, typ, gut) {
+  const r = await dateiTeilen(name, inhalt, typ, name);
+  if (r.art === 'nicht-moeglich') { melde(L('Teilen geht hier nicht, die Datei wird gespeichert.', 'Sharing is not possible here; the file is saved instead.')); return dateiGeben(name, inhalt, typ, gut); }
+  if (r.art === 'fehler') melde(fuelle(L('Teilen ging nicht: {0}', 'Sharing failed: {0}'), r.text));
+  return r;
+}
+const kannTeilen = () => !!dateiBruecke() || !!navigator.canShare;
+function sicherungName() { const d = new Date(), p = (n) => String(n).padStart(2, '0'); return `mein-mixarium-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}h${p(d.getMinutes())}.json`; }
+function sichernDatei() { return dateiGeben(sicherungName(), sicherungText(), 'application/json', L('Sicherung gespeichert (Ordner „Downloads“).', 'Backup saved (Downloads folder).')); }
 /* Klaus 24.11.: nach dem Wählen einer Datei die Wahl „Hinzufügen“ (wie bisher, vorne) oder „Ersetzen“. Beispielpakete fragen nicht. */
 let dateiWahl = null;
 async function dateiGewaehlt(datei) {
@@ -1569,9 +1583,7 @@ const TUN = {
   'empf-ansehen'() { empfangAnsehen(); return false; },
   'empf-nein'() { const e = empfang; empfang = null; Z.fenster = null; zeichne(); if (e && e.leer) empfangLeerStart(); return false; },
   /* R4 (wie im Rezeptbuch 0.15.2): die Sicherung über das Teilen-Menü des Geräts schicken (Quick Share, Bluetooth, E-Mail); geht das nicht, als Datei. */
-  async 'sicherung-teilen'() { const d = new Date(), name = `mein-mixarium-${d.toISOString().slice(0, 10)}.json`, datei = new File([sicherungText()], name, { type: 'application/json' });
-    if (!(navigator.canShare && navigator.canShare({ files: [datei] }))) { sichernDatei(); melde(L('Teilen geht hier nicht, die Sicherung liegt als Datei bei den Downloads.', 'Sharing is not possible here; the backup is in your downloads.')); return; }
-    try { await navigator.share({ files: [datei], title: name }); } catch (e) { /* abgebrochen */ } },
+  async 'sicherung-teilen'() { await dateiTeilenGeben(sicherungName(), sicherungText(), 'application/json', L('Sicherung gespeichert (Ordner „Downloads“).', 'Backup saved (Downloads folder).')); },
   'dp-wahl'(b) { const dp = Z.fenster && Z.fenster.dopp; if (!dp) return false; dp.wahl.set(b.dataset.neu, b.dataset.w); b.parentElement.querySelectorAll('.chip').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); return false; },
   'dp-fertig'() { doppelAnwenden(); },
   'doppel-buch'() { doppelImBuch(); return false; },
@@ -1633,7 +1645,7 @@ function denkTakt() {
   }
 }
 const SR = spracherkennung({ denkt, name: 'Mein Mixarium', leise: meldeLeise, spr: sprache, esc, ic: I, A: TUN, E: () => E, sichern: einstSichern, zeichne, melde, frageP, frag, W, art: 'bar' });   /* Einstellungen › Spracherkennung (Klaus 30.11.2026) */
-const ZU = zusatz({ sprache, esc, I, Z, TUN, SK, W, bildArbeit, tr, E: () => E, einstSichern, melde, sichern, zeichne, schluesselFenster, bildAusDatei, tresorAuto, bildAn: (uid, img) => bildSetzen(img, uid),
+const ZU = zusatz({ sprache, dateiGeben, esc, I, Z, TUN, SK, W, bildArbeit, tr, E: () => E, einstSichern, melde, sichern, zeichne, schluesselFenster, bildAusDatei, tresorAuto, bildAn: (uid, img) => bildSetzen(img, uid),
   sichtbare: () => G.filterOhneAlkohol(A.getraenke, ohneAlk()).filter(G.istSichtbar), sinnTreffer: semTreffer, sicht, katName: katNameVon,
   buchKats: () => K.alleKategorien(A.getraenke, A.kategorien).map((c) => ({ id: c.id, name: katText(c) })), ordner: () => A.ordner, ordTitel, warte: (f, fertig) => { wartend = { f, fertig }; } });
 const postenVon = (b) => A.anlaesse.find((x) => x.id === Z.anlass).posten.find((p) => String(p.id) === b.dataset.p);
@@ -1790,6 +1802,8 @@ async function start() {
   if (erster) { try { await ausAlterApp(true); } catch (e) { /* nichts Altes da */ } if (!A.getraenke.some(G.istSichtbar) && !geteilt.has('leer')) { if (teilAdresse) leerFuerTeil = true; else await startGetraenke(); } sichern(); zeichne(true); lager.dauerhaft(); }
   if (teilAdresse) await empfangen(teilAdresse, { leer: leerFuerTeil, keineApp: geteilt.has('keine-app') });
   appLinksHoeren();
+  /* Klaus 07.12.: eine Sicherung aus WhatsApp, Mail oder dem Dateimanager mit „Öffnen mit“ an die APK → dieselbe Frage wie „Datei einspielen“. */
+  dateiEingangHoeren(async (e) => { await dateiGewaehlt({ text: async () => e.text }); zeichne(true); });
   ZU.altTresor().catch(() => {});   /* Tresor-Stände der bisherigen App, einmal; dort wird nur gelesen */
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('./sw.js').catch(() => {});
 }

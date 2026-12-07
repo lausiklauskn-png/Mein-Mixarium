@@ -1619,3 +1619,15 @@ auf dem kleinsten umschließenden Kreis der Zeichnung (vorher 27 px zu tief, sie
 - Mein Rezeptbuch bleibt unverändert: seine Zeichnung reicht schon bis 339 px, die runde Maske schneidet bei 341 px.
 - ⚠ Benannte Grenzen: wirkt erst mit der nächsten APK · am Gerät nicht gemessen · Androids garantierte Zone (66 dp = 313 px) ist
   schmaler; ein Startbildschirm, der so eng schneidet, schnitt auch vorher schon an. Die alte App (`index.html`/QC) ist nicht angefasst.
+
+## 💾 Dateien in der APK: speichern, teilen, „Öffnen mit“ (Klaus 07.12.2026, PWA 10.0.0-vor63, Kern 0.39.0 wie Mein Rezeptbuch 0.24.0)
+
+In der APK meldete „Sicherung gespeichert (Ordner „Downloads“)“, ohne dass eine Datei lag (die WebView lädt nichts über `<a download>`, kein
+`navigator.share`); eine .json aus WhatsApp war in der Dateiwahl grau.
+- Kern `oberflaeche/dateiausgabe.mjs` per Pin; Plugin **AppDatei** (`paket/android/AppDateiPlugin.java.vorlage`, `nachbessern.mjs` Schritt 9,
+  beide byte-gleich mit dem Rezeptbuch): Speichern-Dialog von Android, Teilen-Menü, „Öffnen mit“/„Teilen“ für application/json.
+- `dateiGeben`/`dateiTeilenGeben` in `neu/app.mjs` (Sicherung, Sicherung teilen, Getränkebuch). In der APK „Gespeichert: <Datei>“, ohne Wahl
+  „Nicht gespeichert“. `#datei` ohne accept. „Öffnen mit“ → `dateiGewaehlt` (Hinzufügen/Ersetzen).
+- Proben: `tests/smoke_neu_datei.mjs` 14 grün (APK nachgestellt), `tests/getraenke/paket-android-teilen.test.mjs`. Gradle: im Rezeptbuch gebaut (grün).
+- ⚠ Am Gerät nicht gemessen · eine ältere APK meldet „Speichern ging nicht“ · eine Datei, die Android als octet-stream anbietet, zeigt die App unter
+  „Öffnen mit“ nicht (dann „Datei einspielen“). Alte App (`index.html`/QC) nicht angefasst, md5 gleich.

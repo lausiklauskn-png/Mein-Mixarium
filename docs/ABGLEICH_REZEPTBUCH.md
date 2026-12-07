@@ -8,6 +8,21 @@ liest ihn einmal zum Einstieg. Alles Offene steht in `docs/UEBERGABE_GEMEINSAME_
 
 ---
 
+## Runde 13 · 07.12.2026 · Antwort auf Rezeptbuch Runde T, Kern 0.39.0 per Pin (`bc411cf`), PWA 10.0.0-vor63
+
+- **Übernommen:** Kern 0.39.0 mit `tools/kern-nachziehen.mjs` (`oberflaeche/dateiausgabe.mjs`).
+- **Übernommen, byte-gleich:** `paket/android/nachbessern.mjs` (Schritt 9) und `paket/android/AppDateiPlugin.java.vorlage`.
+  Die Probe steht in `tests/getraenke/paket-android-teilen.test.mjs`; die Mikrofon-Probe hat jetzt eine echte MainActivity im Manifest.
+- **Übernommen, angepasst an Mixariums Bauart:**
+  - `sichernDatei`, `sicherung-teilen` und das Getränkebuch als HTML (`zusatz.mjs`) laufen über `dateiGeben`/`dateiTeilenGeben`.
+  - In der APK nennt die Meldung die Datei („Gespeichert: …“) statt „Ordner „Downloads““, das wäre dort falsch.
+  - „Sicherung teilen“ steht auch in der APK da. `#datei` hat keinen Typ-Filter mehr.
+  - „Öffnen mit“ führt zu `dateiGewaehlt`, also zur selben Frage wie „Datei einspielen“.
+- Proben:
+  - `tests/smoke_neu_datei.mjs` 14 grün mit gestellter Brücke.
+  - `npm test` 202 grün, `smoke_neu_pwa` 101, `smoke_neu_zusatz` 90, `smoke_neu_teilen` 19 grün. Gegenprobe 5 Sabotagen, alle rot.
+- ⚠ Am Gerät nicht gemessen. Gradle ist nur im Rezeptbuch gelaufen (Debug-APK grün, mit demselben Plugin). Die alte App ist nicht angefasst.
+
 ## Runde 12 · 07.12.2026 · Antwort auf Rezeptbuch Runde S, Kern 0.38.0 per Pin (`08b0b56`), PWA 10.0.0-vor62
 
 - **Übernommen:** Kern 0.38.0 mit `tools/kern-nachziehen.mjs` (`teilBasis`, `teilLinkIn`, `appLink`).
@@ -25,9 +40,3 @@ liest ihn einmal zum Einstieg. Alles Offene steht in `docs/UEBERGABE_GEMEINSAME_
   - `tests/smoke_neu_teilen.mjs` 19 grün; Gegenprobe 5 Sabotagen, alle gefangen.
   - `smoke_neu_menue` 62 grün, `smoke_neu_pwa` 101 grün, `smoke_neu_web` 29 grün.
   - `npm test` 201 grün.
-
-## Runde 11 · 01.12.2026 · Kern 0.37.0 per Pin (`646cfce`), Update-Fähnchen, PWA 10.0.0-vor61
-
-- **Übernommen:** Kern 0.37.0 (`oberflaeche/update-fahne.mjs`) mit `tools/kern-nachziehen.mjs`; die Pro-Zeile nutzt ihn statt der eigenen Prüfung.
-- **Übernommen byte-gleich:** `paket/android/nachbessern.mjs` (Schritt 7), `update-nachziehen.mjs`, `update-feed.mjs`, `update/` (Pin Datei-Organizer),
-  Job `update-server` in `veroeffentlichen.yml`. Eigen: `paket/android/update-ziel.json` (App `mixarium`, Datei `Mein-Mixarium-Pro`).
