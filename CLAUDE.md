@@ -1631,3 +1631,13 @@ In der APK meldete „Sicherung gespeichert (Ordner „Downloads“)“, ohne da
 - Proben: `tests/smoke_neu_datei.mjs` 14 grün (APK nachgestellt), `tests/getraenke/paket-android-teilen.test.mjs`. Gradle: im Rezeptbuch gebaut (grün).
 - ⚠ Am Gerät nicht gemessen · eine ältere APK meldet „Speichern ging nicht“ · eine Datei, die Android als octet-stream anbietet, zeigt die App unter
   „Öffnen mit“ nicht (dann „Datei einspielen“). Alte App (`index.html`/QC) nicht angefasst, md5 gleich.
+
+## 🪟 Dateien in der Windows-Fassung (Klaus 07.12.2026, PWA 10.0.0-vor64, Kern 0.40.0 wie Mein Rezeptbuch 0.24.1)
+
+In der Hülle meldete „Sicherung gespeichert (Ordner „Downloads“)“ auch nach „Abbrechen“ im Dialog „Speichern unter“, und eine .json ließ sich
+nicht mit der App öffnen. `paket/windows/haupt.cjs`, `pfad.cjs` und `builder.vorlage.json` sind byte-gleich mit dem Rezeptbuch:
+Ergebnis des Speicherns über das Ereignis `appdateigespeichert`, „Öffnen mit“ über die Befehlszeile (auch an ein offenes Fenster) unter
+`app://paket/_eingang`, `fileAssociations` für .json. Weiterhin keine Brücke. Kern per Pin, in der App nichts geändert.
+- Proben: `tests/getraenke/paket-windows-dateien.test.mjs` · `tests/smoke_windows_datei.mjs` (echte Hülle, `ELECTRON=<pfad> xvfb-run -a node …`,
+  12 grün; Gegenprobe „Kern wartet nicht“ rot mit der alten Meldung).
+- ⚠ Unter Windows nicht gemessen · erst ein neu gebauter Installer kennt die Dateizuordnung · kein Teilen unter Windows. Alte App nicht angefasst, md5 gleich.
