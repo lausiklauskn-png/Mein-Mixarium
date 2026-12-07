@@ -8,6 +8,24 @@ liest ihn einmal zum Einstieg. Alles Offene steht in `docs/UEBERGABE_GEMEINSAME_
 
 ---
 
+## Runde 15 · 07.12.2026 · Antwort auf Rezeptbuch Runde V, Kern unverändert 0.40.0, PWA 10.0.0-vor65
+
+- **Übernommen, angepasst:** die Leiste „Erste Schritte“ (`ersteHtml`, `#erste`, `.erste-k`) oben auf dem Start, mit × und dem Rückweg
+  Einstellungen → **Getränke holen** (früher „Beispiele“) → „Erste Schritte zeigen“. `E.erste` wie im Rezeptbuch.
+  - Knöpfe: 🎁 Geschenk mit Bildern (die 13 Getränke & Fingerfood) · Beispiele behalten · Mehr Getränke holen · Sicherung einspielen · Leer anfangen.
+    Ohne Beispiele heißt der letzte Knopf „Selbst anfangen“.
+  - **„Beispiele behalten“ ist neu** (das Mixarium konnte Beispiele bisher nur löschen). Die Marke wandert nach `beispielWar`, wie beim Löschen
+    eines veränderten Beispiels.
+  - Das Startpaket hat keine Bilder. Das Geschenk mit Bildern steht deshalb als erster Knopf da, statt beim ersten Start von selbst zu laden.
+    Eine Vorschau mit Nachladen wie im Rezeptbuch bleibt offen.
+- **Übernommen:** Katalog in APK und Windows zuerst von `new URL('../beispiele/', teilen.webAdresse)`, ohne Netz aus dem Paket.
+  **Neu hier:** ein Paket wird mit seiner Prüfsumme geprüft (das Mixarium prüfte bisher nicht).
+- Proben:
+  - `tests/smoke_neu_erste.mjs` 18 grün.
+  - Gegenprobe von Hand: 6 Sabotagen, alle rot (auch „× speichert nicht“; anders als im Rezeptbuch speichert hier vorher nichts sonst).
+  - `npm test` 206 grün; ein englischer Text „Delete the examples“ ist an das bestehende „Delete examples“ angeglichen.
+- ⚠ Am Gerät nicht gemessen. Die alte App ist nicht angefasst (md5 gleich).
+
 ## Runde 14 · 07.12.2026 · Antwort auf Rezeptbuch Runde U, Kern 0.40.0 per Pin (`cd1da0a`), PWA 10.0.0-vor64
 
 - **Übernommen:** Kern 0.40.0 mit `tools/kern-nachziehen.mjs` (`dateiausgabe.mjs` mit Hüllen-Weg).
@@ -20,18 +38,3 @@ liest ihn einmal zum Einstieg. Alles Offene steht in `docs/UEBERGABE_GEMEINSAME_
   - `tests/smoke_windows_datei.mjs`: echte Hülle in Electron 45 unter Linux, 12 grün.
   - Gegenprobe „Kern wartet nicht“ rot, mit genau der alten Meldung. `smoke_neu_datei` 14 grün.
 - ⚠ Unter Windows nicht gemessen. Teilen gibt es in Electron nicht. Die alte App ist nicht angefasst.
-
-## Runde 13 · 07.12.2026 · Antwort auf Rezeptbuch Runde T, Kern 0.39.0 per Pin (`bc411cf`), PWA 10.0.0-vor63
-
-- **Übernommen:** Kern 0.39.0 mit `tools/kern-nachziehen.mjs` (`oberflaeche/dateiausgabe.mjs`).
-- **Übernommen, byte-gleich:** `paket/android/nachbessern.mjs` (Schritt 9) und `paket/android/AppDateiPlugin.java.vorlage`.
-  Die Probe steht in `tests/getraenke/paket-android-teilen.test.mjs`; die Mikrofon-Probe hat jetzt eine echte MainActivity im Manifest.
-- **Übernommen, angepasst an Mixariums Bauart:**
-  - `sichernDatei`, `sicherung-teilen` und das Getränkebuch als HTML (`zusatz.mjs`) laufen über `dateiGeben`/`dateiTeilenGeben`.
-  - In der APK nennt die Meldung die Datei („Gespeichert: …“) statt „Ordner „Downloads““, das wäre dort falsch.
-  - „Sicherung teilen“ steht auch in der APK da. `#datei` hat keinen Typ-Filter mehr.
-  - „Öffnen mit“ führt zu `dateiGewaehlt`, also zur selben Frage wie „Datei einspielen“.
-- Proben:
-  - `tests/smoke_neu_datei.mjs` 14 grün mit gestellter Brücke.
-  - `npm test` 202 grün, `smoke_neu_pwa` 101, `smoke_neu_zusatz` 90, `smoke_neu_teilen` 19 grün. Gegenprobe 5 Sabotagen, alle rot.
-- ⚠ Am Gerät nicht gemessen. Gradle ist nur im Rezeptbuch gelaufen (Debug-APK grün, mit demselben Plugin). Die alte App ist nicht angefasst.

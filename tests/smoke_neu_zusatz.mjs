@@ -405,7 +405,9 @@ if (will(22)) {
   }
   /* Ein Beispielpaket fragt nicht: gestellt als kleines Paket unter dem Namen des echten. */
   const BSP = JSON.stringify({ version: 10, recipes: [D(7, 'Beispiel-Limo'), D(8, 'Beispiel-Schorle')] });
-  ({ p, c } = await seite({ ...START, vorher: (q) => q.route('**/beispiele/getraenke-ohne-alkohol-start.json', (r) => r.fulfill({ contentType: 'application/json', body: BSP })) }));
+  /* Seit 10.0.0-vor65 wird jedes Paket an seiner Prüfsumme gemessen: der gestellte Katalog nennt die des gestellten Pakets. */
+  const KAT = JSON.parse(await readFile(join(WURZEL, 'beispiele', 'KATALOG.json'), 'utf8')); KAT.pakete.find((x) => x.id === 'getraenke-ohne-alkohol-start').sha256 = (await import('node:crypto')).createHash('sha256').update(BSP).digest('hex');
+  ({ p, c } = await seite({ ...START, vorher: async (q) => { await q.route('**/beispiele/KATALOG.json', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(KAT) })); await q.route('**/beispiele/getraenke-ohne-alkohol-start.json', (r) => r.fulfill({ contentType: 'application/json', body: BSP })); } }));
   await zuEinst(p); await p.click('[data-a=beispiele]'); await p.click('[data-paket=getraenke-ohne-alkohol-start]').catch(() => {}); const tBsp = await toastMit(p, /Getränke|Sammlung/);
   pruefe('ein Beispielpaket fragt nicht: es wird immer hinzugefügt', !(await p.locator('[data-a=datei-ersetzen]').count()) && /^\+2 Getränke/.test(tBsp) && (await sammlungWenn(p, (x) => x.getraenke.length === 4)).getraenke.length === 4, tBsp);
   await c.close();

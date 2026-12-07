@@ -41,7 +41,7 @@ import { zusatz } from './zusatz.mjs';
 import { spracherkennung, WEITER_SCHLUESSEL } from './spracherkennung.mjs';
 import { findeDoppel, findeDoppelImBuch, wendeAn, dHash } from '../kern/modell/doppel.mjs';
 import { handbuch } from './handbuch.mjs';
-import { installation, istApple, aktualisieren } from '../kern/oberflaeche/app-pflege.mjs';
+import { installation, istApple, aktualisieren, imPaket } from '../kern/oberflaeche/app-pflege.mjs';
 import { updateFahne } from '../kern/oberflaeche/update-fahne.mjs';
 import { vollbildSetzen } from '../kern/oberflaeche/vollbild.mjs';
 import { dateiSpeichern, dateiTeilen, dateiBruecke, dateiEingangHoeren } from '../kern/oberflaeche/dateiausgabe.mjs';
@@ -58,7 +58,7 @@ const lager = speicher('KuechenKern-mixarium'), tr = tresor(lager);
 const S = schluesselLager(lager, { altNamen: { anthropic: ['mxkey9m'], openai: ['mxoaiimg9m'], mistral: ['mxmistralkey9m'] } }), SK = { anthropic: '', openai: '', mistral: '', pollinations: '' };
 async function schlLaden() { for (const a of Object.keys(SK)) SK[a] = await S.hol(a).catch(() => ''); }
 
-export const FASSUNG = '10.0.0-vor64';
+export const FASSUNG = '10.0.0-vor65';
 const $ = (s, w = document) => w.querySelector(s);
 const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -273,9 +273,27 @@ async function semLauf(f) {
 function willkommen() {
   return `<div class="willkommen einladung"><img class="leer-bild" src="../icons/mixarium-leerkarte.jpg" alt="" loading="lazy"><h3>${L('Noch keine Getränke', 'No drinks yet')}</h3><div class="reihe"><button class="knopf" data-a="neu">${I('plus')}${L('Getränk', 'Drink')}</button><button class="knopf hell" data-a="beispiele">${I('box')}${L('Beispiele', 'Examples')}</button></div></div>`;
 }
+/* ── Erste Schritte (Klaus 07.12.2026, Schritt 3.3, wie Mein Rezeptbuch 0.25.0): oben eine Leiste „Wie möchtest du Getränke haben?“,
+   wegklickbar, zurück über Einstellungen → Getränke holen. E.erste: leer = offen, solange es keine eigenen Getränke gibt · 'weg' · 'fertig' ·
+   'zeigen' = zurückgeholt. Das Geschenk sind die 13 Getränke & Fingerfood mit Bildern (das Startpaket hat keine Bilder). */
+const GESCHENK = 'getraenke-und-fingerfood-aus-dem-rezeptbuch';
+const hatEigene = () => A.getraenke.some((r) => G.istSichtbar(r) && !r.beispiel);
+const ersteZeigen = () => E.erste === 'zeigen' || (!E.erste && !hatEigene());
+function ersteHtml() {
+  if (!ersteZeigen() || Z.suche.trim()) return '';
+  const b = A.getraenke.filter((r) => G.istSichtbar(r) && r.beispiel).length, g = katalog && (katalog.pakete || []).find((p) => p.id === GESCHENK), hatG = A.getraenke.some((r) => r.beispiel === GESCHENK || r.beispielWar === GESCHENK);
+  const k = (a, i, t, u, mehr = '') => `<button class="erste-k" data-a="${a}" ${mehr}>${i}<span><strong>${t}</strong>${u ? `<small>${u}</small>` : ''}</span></button>`;
+  return `<section class="erste" id="erste" aria-label="${L('Erste Schritte', 'First steps')}"><div class="erste-kopf"><h3>${L('Erste Schritte', 'First steps')}<small>${L('Wie möchtest du Getränke haben?', 'How would you like to get drinks?')}</small></h3><button class="erste-x" data-a="erste-weg" aria-label="${L('Ausblenden', 'Hide')}" title="${L('Ausblenden – zurückholen unter Einstellungen → Getränke holen', 'Hide – bring back under Settings → Get drinks')}">${I('x')}</button></div><div class="erste-reihe">`
+    + (hatG ? '' : k('erste-paket', '🎁', L('Geschenk mit Bildern', 'Gift with pictures'), g ? fuelle(L('{0} Getränke & Fingerfood, {1} MB', '{0} drinks & finger food, {1} MB'), g.anzahl, (g.bytes / 1e6).toFixed(0)) : L('aus dem Netz', 'from the net'), `data-paket-id="${GESCHENK}"`))
+    + (b ? k('erste-behalten', I('check'), L('Beispiele behalten', 'Keep the examples'), fuelle(L('{0} Getränke werden deine', '{0} drinks become yours'), b)) : '')
+    + k('beispiele', I('box'), L('Mehr Getränke holen', 'Get more drinks'), L('Pakete zum Laden', 'Packages to load'))
+    + k('einspielen', I('upload'), L('Sicherung einspielen', 'Restore a backup'), L('von einem anderen Gerät', 'from another device'))
+    + (b ? k('erste-leer', I('trash'), L('Leer anfangen', 'Start empty'), L('Beispiele löschen', 'Delete examples')) : k('neu', I('plus'), L('Selbst anfangen', 'Start yourself'), L('erstes Getränk', 'first drink')))
+    + `</div></section>`;
+}
 function vStart(br) {
   const leer = !A.getraenke.some(G.istSichtbar), versteckt = A.getraenke.filter((r) => G.istSichtbar(r) && G.hatAlkohol(r)).length;
-  return `<div class="innen-p"><h2 class="titel">${L('Was mixen wir heute?', 'What shall we mix today?')}</h2>${br ? '' : suchfeld(true)}${leer ? willkommen() : `${leiste()}<div id="kartenort">${kartenHtml()}</div>${ohneAlk() && versteckt ? `<p class="hinweis">${I('check')}${(versteckt === 1 ? L('Ohne Alkohol ist an: 1 Getränk mit Alkohol ist ausgeblendet.', 'Alcohol-free is on: 1 drink with alcohol hidden.') : fuelle(L('Ohne Alkohol ist an: {0} Getränke mit Alkohol sind ausgeblendet.', 'Alcohol-free is on: {0} drinks with alcohol hidden.'), versteckt))}</p>` : ''}`}</div>`;
+  return `<div class="innen-p"><h2 class="titel">${L('Was mixen wir heute?', 'What shall we mix today?')}</h2>${br ? '' : suchfeld(true)}${ersteHtml()}${leer ? willkommen() : `${leiste()}<div id="kartenort">${kartenHtml()}</div>${ohneAlk() && versteckt ? `<p class="hinweis">${I('check')}${(versteckt === 1 ? L('Ohne Alkohol ist an: 1 Getränk mit Alkohol ist ausgeblendet.', 'Alcohol-free is on: 1 drink with alcohol hidden.') : fuelle(L('Ohne Alkohol ist an: {0} Getränke mit Alkohol sind ausgeblendet.', 'Alcohol-free is on: {0} drinks with alcohol hidden.'), versteckt))}</p>` : ''}`}</div>`;
 }
 
 /* ── Getränk ── */
@@ -531,8 +549,8 @@ function vMehr() {
       z(I('download'), L('Sicherung speichern', 'Save a backup'), `${alle}`, 'data-a="sichern"') + (kannTeilen() ? z(I('share'), L('Sicherung teilen', 'Share backup'), L('Quick Share, Bluetooth, E-Mail …', 'Quick Share, Bluetooth, email …'), 'data-a="sicherung-teilen"') : '') + z(I('upload'), L('Sicherung einspielen', 'Restore a backup'), '', 'data-a="einspielen"') + z(I('safe'), L('Tresor', 'Vault'), '', 'data-a="tresor"') + ZU.buchZeilen(z) + z(I('back'), L('Aus der bisherigen App übernehmen', 'Take over from the previous app'), '', 'data-a="uebernehmen"')],
     ['ki', 'sparkle', WF.violett, L('KI-Schlüssel', 'AI keys'), L('KI läuft nur mit deinem eigenen Schlüssel und nur, wenn du es auslöst. Anthropic (Claude) arbeitet im Labor und liest Fotos und Webseiten, OpenAI malt Bilder, Mistral liest Text (EU). Ein Schlüssel bleibt in diesem Gerät und kommt in keine Sicherung; die Kosten rechnet der Anbieter direkt mit dir ab.', 'AI runs only with your own key and only when you start it. Anthropic (Claude) works in the lab and reads photos and web pages, OpenAI draws pictures, Mistral reads text (EU). A key stays on this device and is in no backup; the provider bills you directly.'),
       `<div id="schl-liste">${Object.keys(ANBIETER).map((a) => z(I('schluessel'), ANBIETER[a].name, SK[a] ? L('gespeichert', 'saved') : L('noch keiner', 'none yet'), `data-a="schluessel" data-anbieter="${a}"`)).join('')}</div>` + z(I('uebersetzen'), L('Alle übersetzen', 'Translate all'), '', 'data-a="alle-ueb"')],
-    ['beispiele', 'box', WF.petrol, L('Beispiele', 'Examples'), '',
-      z(I('box'), L('Beispiele laden', 'Load examples'), '', 'data-a="beispiele"') + (bsp ? z(I('trash'), L('Beispiele löschen', 'Delete examples'), String(bsp), 'data-a="beispiele-weg"') : '')],
+    ['beispiele', 'box', WF.petrol, L('Getränke holen', 'Get drinks'), '',
+      z(I('box'), '🎁 ' + L('Getränke holen', 'Get drinks'), '', 'data-a="beispiele"') + z(I('frage'), L('Erste Schritte zeigen', 'Show first steps'), ersteZeigen() ? L('stehen auf dem Start', 'shown on the start screen') : '', 'data-a="erste-zeigen"') + (bsp ? z(I('trash'), L('Beispiele löschen', 'Delete examples'), String(bsp), 'data-a="beispiele-weg"') : '')],
     SR.thema((id, i, t, w, attr = '') => z(I(i), t, w ? esc(w) : '', `data-a="${id}" ${attr}`), WF.rosa),   /* Spracherkennung (Klaus 30.11.2026, wie Mein Rezeptbuch 0.21.0) */
     ['aufraeumen', 'trash', WF.koralle, L('Aufräumen', 'Clean up'), '', z(I('warn'), L('Sammlung leeren', 'Empty the collection'), L('mit Rückfrage', 'asks first'), 'data-a="leeren"')],
     ['ueber', 'info', WF.grau, L('Über', 'About'), '',
@@ -901,10 +919,19 @@ async function scanSenden() {
 const AUSGABE = 'mixarium-voll'; // die Web-Fassung; die Store-Fassung wird beim Bauen der App mit `mixarium-store` erzeugt
 let ausgabeZusage = null;
 const ausgabeLaden = () => ausgabeZusage || (ausgabeZusage = fetch(`../ausgaben/${AUSGABE}/ausgabe.json`).then((r) => r.json()).catch((e) => { ausgabeZusage = null; throw e; }));
-async function paketeLaden() {
-  const [a, k] = await Promise.all([ausgabeLaden(), fetch('../beispiele/KATALOG.json').then((r) => r.json())]);
-  return (k.pakete || []).filter((p) => a.beispiele.includes(p.id) && (!p.fuer || p.fuer.includes(a.name)) && (a.alkoholErlaubt || !p.alkohol));
+/* Der Katalog (Klaus 07.12.2026, Schritt 3.3): in der APK und unter Windows zuerst von der öffentlichen Adresse, damit neue Pakete ohne neue
+   App ankommen; ohne Netz der im Paket. Im Browser ist beides dasselbe. */
+let katalog = null;
+const katalogBasen = (a) => { const w = a.teilen && a.teilen.webAdresse; let fern = ''; try { fern = imPaket() && w ? new URL('../beispiele/', w).href : ''; } catch (e) { fern = ''; } return [...new Set([fern, '../beispiele/'].filter(Boolean))]; };
+async function katalogHolen(a) {
+  for (const b of katalogBasen(a)) { try { const r = await fetch(b + 'KATALOG.json', { cache: 'no-cache' }); if (r.ok) { const k = await r.json(); if (k && Array.isArray(k.pakete)) return { ...k, basis: b }; } } catch (e) { /* die nächste Quelle */ } }
+  throw new Error('kein Katalog');
 }
+async function paketeLaden() {
+  const a = await ausgabeLaden(); const k = katalog || (katalog = await katalogHolen(a));
+  return (k.pakete || []).filter((p) => (a.beispiele.includes(p.id) || (p.fuer && p.fuer.includes(a.name))) && (!p.fuer || p.fuer.includes(a.name)) && (a.alkoholErlaubt || !p.alkohol) && p.art === 'rezepte');
+}
+const paketAdresse = (p) => ((katalog && katalog.basis) || '../beispiele/') + p.datei;
 async function beispieleFenster() {
   Z.fenster = { titel: L('Beispiele laden', 'Load examples'), html: `<p class="ftext">${L('Pakete werden gesucht …', 'Looking for packages …')}</p>` }; zeichne();
   let ps = [];
@@ -918,12 +945,14 @@ async function paketEinspielen(id) {
   const p = (Z.pakete || []).find((x) => x.id === id); if (!p) return;
   Z.fenster.html = `<p class="ftext">${L('Paket wird geladen …', 'Loading package …')}</p>`; zeichne();
   try {
-    const roh = await W.mit(fuelle(L('„{0}“ wird geladen …', 'Loading “{0}” …'), p.titel), async (w) => { const ant = await fetch('../beispiele/' + p.datei); if (!ant.ok) throw new Error(String(ant.status)); return new TextDecoder().decode(await bytesMitAnteil(ant, (a) => w.anteil(a))); });
+    const roh = await W.mit(fuelle(L('„{0}“ wird geladen …', 'Loading “{0}” …'), p.titel), async (w) => { const ant = await fetch(paketAdresse(p)); if (!ant.ok) throw new Error(String(ant.status)); const b = await bytesMitAnteil(ant, (a) => w.anteil(a));
+      if (p.sha256 && [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map((x) => x.toString(16).padStart(2, '0')).join('') !== p.sha256) throw Object.assign(new Error('Prüfsumme'), { kaputt: true });   /* ein Paket von der öffentlichen Adresse wird geprüft wie eins im Paket */
+      return new TextDecoder().decode(b); });
     const vorPaket = { getraenke: A.getraenke }, e = G.beispielPaketEinspielen(A, roh, p.id, { knoten: A.knoten });
     A = { ...A, ...e.sammlung }; sichern(); Z.fenster = null; Z.view = 'start'; Z.kat = 'all';
     melde(e.neu.length ? fuelle(L('+{0} Getränke', '+{0} drinks'), e.neu.length) : L('Schon in deiner Sammlung', 'Already in your collection'));
     if (e.neu.length) doppelNach(vorPaket);
-  } catch (err) { Z.fenster.html = `<p class="ftext">${L('Das Paket ließ sich nicht laden.', 'The package could not be loaded.')}</p>`; zeichne(); }
+  } catch (err) { Z.fenster = Z.fenster || { titel: L('Beispiele laden', 'Load examples'), html: '' }; Z.fenster.html = `<p class="ftext">${err && err.kaputt ? L('Das Paket ist beschädigt und wurde nicht eingelesen.', 'The package is damaged and was not imported.') : L('Das Paket ließ sich nicht laden.', 'The package could not be loaded.')}</p>`; zeichne(); }
 }
 function beispieleWeg() {
   const p = G.beispielePruefen(A);
@@ -1605,6 +1634,11 @@ const TUN = {
   held() { const r = getr(Z.uid); if (r && r.img) return TUN.bildvoll(); Z.bildWerk = false; bildBlatt(); return false; },
   'bildvoll-werk'() { if (zsOeffnen(Z.uid)) { Z.bildVoll = false; return; } Z.nachBild = true; history.back(); return false; },   /* der Verlauf-Eintrag des Vollbilds bleibt: Zurück schließt die Bearbeitung */
   beispiele() { beispieleFenster(); return false; }, 'beispiele-weg'() { beispieleWeg(); return false; },
+  async 'erste-paket'(b) { try { Z.pakete = await W.mit(L('Pakete werden gesucht …', 'Looking for packages …'), paketeLaden); } catch (e) { melde(L('Die Paketliste ließ sich nicht laden. Bist du online?', 'The package list could not be loaded. Are you online?')); return; } Z.fenster = { titel: L('Beispiele laden', 'Load examples'), html: '' }; await paketEinspielen(b.dataset.paketId); },
+  'erste-behalten'() { const vorher = A.getraenke, n = A.getraenke.filter((r) => r.beispiel).length; A = { ...A, getraenke: A.getraenke.map((r) => { if (!r.beispiel) return r; const { beispiel, beispielPruef, ...rest } = r; return { ...rest, beispielWar: beispiel }; }) }; sichern(); melde(fuelle(L('{0} Beispiele gehören jetzt dir', '{0} examples are yours now'), n), L('Rückgängig', 'Undo'), () => { A = { ...A, getraenke: vorher }; sichern(); zeichne(); }); },
+  'erste-leer'() { beispieleWeg(); const f = Z.fenster, alt = f && f.ja; if (alt) f.ja = async () => { E.erste = 'fertig'; einstSichern(); return alt(); }; return false; },
+  'erste-weg'() { const vorher = E.erste; E.erste = 'weg'; einstSichern(); melde(L('Ausgeblendet · zurück unter Einstellungen', 'Hidden · bring back in Settings'), L('Rückgängig', 'Undo'), () => { E.erste = vorher; einstSichern(); zeichne(); }); },
+  'erste-zeigen'() { E.erste = 'zeigen'; einstSichern(); Z.suche = ''; Z.kat = 'all'; geh('start'); return false; },
   sichern() { sichernDatei(); return false; },
   einspielen() { $('#datei').click(); return false; },
   'datei-dazu'() { const w = dateiWahl; dateiWahl = null; Z.fenster = null; if (w) W.mit(L('Datei wird eingelesen …', 'Reading the file …'), () => einspielenDatei(w.text)).then(() => zeichne(true)); },
@@ -1768,7 +1802,7 @@ document.addEventListener('pointerup', gzLos); document.addEventListener('pointe
    allerersten Start (leerer Speicher, nichts aus der bisherigen App): das Startpaket ohne Alkohol der Ausgabe, als Beispiele markiert
    und mit einem Tipp löschbar. Ohne Netz oder mit …/neu/?leer beginnt die App leer. */
 async function startGetraenke() {
-  try { const p = (await paketeLaden()).find((x) => !x.alkohol); if (!p) return; const ant = await fetch('../beispiele/' + p.datei); if (!ant.ok) return;
+  try { const p = (await paketeLaden()).find((x) => !x.alkohol); if (!p) return; const ant = await fetch(paketAdresse(p)); if (!ant.ok) return;
     A = { ...A, ...G.beispielPaketEinspielen(A, await ant.text(), p.id, { knoten: A.knoten }).sammlung }; } catch (e) { /* ohne Startgetränke beginnt die App leer */ }
 }
 async function start() {
@@ -1806,6 +1840,7 @@ async function start() {
   dateiEingangHoeren(async (e) => { await dateiGewaehlt({ text: async () => e.text }); zeichne(true); });
   ZU.altTresor().catch(() => {});   /* Tresor-Stände der bisherigen App, einmal; dort wird nur gelesen */
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('./sw.js').catch(() => {});
+  (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => ausgabeLaden().then((a) => katalogHolen(a)).then((k) => { katalog = katalog || k; if (Z.view === 'start') zeichne(); }).catch(() => {}));   /* für die Leiste „Erste Schritte“: die Größe des Geschenks */
 }
 start();
 /* Für Proben: der Zustand ist von außen lesbar, nicht mehr. */
