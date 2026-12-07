@@ -16,7 +16,7 @@ export const CODES = ['es', 'fr', 'it', 'pt', 'ru', 'zh'];
 export const TABELLEN_ORT = 'neu/sprachen';
 const hat = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 /* Die Dateien der App. Der Kern (kern/) hat eigene Tabellen unter kern/sprachen/ und gehört nicht hierher. */
-const APP = ['neu/app.mjs', 'neu/zusatz.mjs', 'neu/spracherkennung.mjs', 'neu/handbuch.mjs', 'neu/alt.mjs', 'neu/platzbild.mjs', 'neu/getraenke-symbole.mjs'];
+const APP = ['neu/app.mjs', 'neu/zusatz.mjs', 'neu/spracherkennung.mjs', 'neu/tresor-ordner.mjs', 'neu/handbuch.mjs', 'neu/alt.mjs', 'neu/platzbild.mjs', 'neu/getraenke-symbole.mjs'];
 const dateien = (wurzel) => APP.filter((d) => existsSync(join(wurzel, d))).concat(readdirSync(join(wurzel, 'getraenke')).filter((n) => n.endsWith('.mjs')).sort().map((n) => 'getraenke/' + n));
 /* Listen, deren Texte nicht als L('…', '…') im Code stehen, sondern erst zur Laufzeit bei L() ankommen.
    form 'paar': jedes ['Deutsch', 'English'] in der Konstante · form 'feld': jedes { de: '…', en: '…' } ohne weitere Sprache.
@@ -121,7 +121,8 @@ export function sammle(wurzel = WURZEL) {
       for (const m of q.matchAll(re)) if (L.ebene[m.index]) { namen.push([m[1].replace(/\$/g, '\\$'), 0]); kurzOrt.push([m.index, m.index + m[0].length]); }
     }
     /* Eine Datei, die den Text-Helfer als Parameter bekommt (neu/handbuch.mjs: `export const handbuch = (L) => [ … ]`), ruft L('de', 'en') ohne Import. */
-    else if (/export\s+const\s+[\w$]+\s*=\s*\(\s*L\s*\)\s*=>/.test(q)) namen.push(['L', 0]);
+    /* … oder als Feld eines hereingereichten Objekts (neu/tresor-ordner.mjs: `export function tresorTeil(h) { const { L, … } = h;`). */
+    else if (/export\s+const\s+[\w$]+\s*=\s*\(\s*L\s*\)\s*=>/.test(q) || /export\s+function\s+[\w$]+\s*\(\s*([\w$]+)\s*\)\s*\{\s*const\s*\{\s*L\s*,[^}]*\}\s*=\s*\1\s*;/.test(q)) namen.push(['L', 0]);
     for (const [name, vorn] of namen) {
       for (const m of q.matchAll(new RegExp('(?<![\\w$.])' + name + '\\s*\\(', 'g'))) {
         if (!L.ebene[m.index] || kurzOrt.some(([v, b]) => m.index >= v && m.index < b)) continue;   // Kommentar, Text – oder die Festlegung des Kurznamens

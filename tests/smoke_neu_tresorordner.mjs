@@ -61,7 +61,7 @@ try {
   let sicherungText = '';
   { const { p, k } = await computer();
     await p.goto(ORT); await p.waitForSelector('.karte', { timeout: 30000 }); await warte(1500);
-    ok(!angefragt.some((x) => x.endsWith('tresorordner.mjs')), 'ohne gewählten Ordner lädt der Start den Baustein nicht (Lighthouse)');
+    ok(!angefragt.some((x) => /tresor-?ordner\.mjs$/.test(x)), 'ohne gewählten Ordner lädt der Start den Baustein nicht (Lighthouse)', angefragt.filter((x) => /tresor/.test(x)).join(','));
     /* elf alte automatische und eine von Hand; die von Hand ZUERST: sie ist dann die älteste Datei – nimmt das Aufräumen sie mit, fällt genau ihre Zusicherung */
     await legeAb(p, `${S}Mein Mixarium 2025-12-24 18-00.json`, '{"recipes":[]}'); await warte(20);
     for (let i = 1; i <= 11; i++) await legeAb(p, `${S}Mein Mixarium 2026-01-${String(i).padStart(2, '0')} 12-00 (auto).json`, '{"recipes":[]}');
