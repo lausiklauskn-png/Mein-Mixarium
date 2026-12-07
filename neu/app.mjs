@@ -58,7 +58,7 @@ const lager = speicher('KuechenKern-mixarium'), tr = tresor(lager);
 const S = schluesselLager(lager, { altNamen: { anthropic: ['mxkey9m'], openai: ['mxoaiimg9m'], mistral: ['mxmistralkey9m'] } }), SK = { anthropic: '', openai: '', mistral: '', pollinations: '' };
 async function schlLaden() { for (const a of Object.keys(SK)) SK[a] = await S.hol(a).catch(() => ''); }
 
-export const FASSUNG = '10.0.0-vor68';
+export const FASSUNG = '10.0.0-vor69';
 const $ = (s, w = document) => w.querySelector(s);
 const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -209,7 +209,7 @@ function flLeiste() {
   if (!Z.flAuf) return `<aside class="${cls}" style="${ort}"><button class="fl-griff" data-a="fl-auf" aria-label="${L('Leiste öffnen. Ziehen verschiebt sie.', 'Open bar. Drag to move it.')}"><span aria-hidden="true"></span></button></aside>`;
   const k = (attr, i, t, cur) => `<button ${attr} ${cur ? 'aria-current="page"' : ''}>${i}<span>${t}</span></button>`;
   const w = (attr, i, t, an) => `<button ${attr} ${an == null ? '' : `aria-pressed="${an}"`}>${i}<span>${t}</span></button>`;
-  return `<aside class="${cls}" style="${ort}"><div class="fl-knoepfe" role="menu"><button class="fl-zu" data-a="fl-zu" aria-label="${L('Schließen', 'Close')}">${I('x')}</button>${k('data-a="oben"', I('up'), L('Nach oben', 'To top'))}${Z.view !== 'start' ? k('data-a="zurueck"', I('left'), L('Zurück', 'Back')) : ''}${NAV.map(([v, n, i]) => k(`data-go="${v}"`, navZahlHtml(v) + I(i), L(...n), akt === v)).join('')}<hr><div class="fl-werk" role="group" aria-label="${L('Werkzeuge', 'Tools')}">${w('data-ton="hell"', I('sun'), L('Hell', 'Light'), !dunkel())}${w('data-ton="dunkel"', I('moon'), L('Dunkel', 'Dark'), dunkel())}${w('data-a="menue" data-m="farbe"', '<span class="fleck farbknopf"></span>', L('Farbe', 'Colour'))}${w('data-a="menue" data-m="schrift"', '<span class="aa" aria-hidden="true">A<b>A</b></span>', L('Schrift', 'Text'))}${w('data-a="menue" data-m="sprache"', I('lang'), L('Sprache', 'Language'))}${w(`data-a="alk" title="${L('Ohne Alkohol: Getränke mit Alkohol ausblenden', 'Alcohol-free: hide drinks with alcohol')}"`, I('noalc'), L('Ohne Alk.', 'No alc.'), ohneAlk())}${w(`data-a="fl-pos" class="breit" title="${L('Leiste verschieben', 'Move the bar')}"`, I('pfeile'), L('Leiste verschieben', 'Move the bar'))}${w(`data-a="sichern" class="breit" title="${L('Sicherung als Datei speichern', 'Save a backup file')}"`, I('download'), L('Sichern', 'Backup'))}</div></div></aside>`;
+  return `<aside class="${cls}" style="${ort}"><div class="fl-knoepfe" role="menu"><button class="fl-zu" data-a="fl-zu" aria-label="${L('Schließen', 'Close')}">${I('x')}</button>${k('data-a="oben"', I('up'), L('Nach oben', 'To top'))}${Z.view !== 'start' ? k('data-a="zurueck"', I('left'), L('Zurück', 'Back')) : ''}${NAV.map(([v, n, i]) => k(`data-go="${v}"`, navZahlHtml(v) + I(i), L(...n), akt === v)).join('')}<hr><div class="fl-werk" role="group" aria-label="${L('Werkzeuge', 'Tools')}">${w('data-ton="hell"', I('sun'), L('Hell', 'Light'), !dunkel())}${w('data-ton="dunkel"', I('moon'), L('Dunkel', 'Dark'), dunkel())}${w('data-a="menue" data-m="farbe"', '<span class="fleck farbknopf"></span>', L('Farbe', 'Colour'))}${w('data-a="menue" data-m="schrift"', '<span class="aa" aria-hidden="true">A<b>A</b></span>', L('Schrift', 'Text'))}${w('data-a="menue" data-m="sprache"', I('lang'), L('Sprache', 'Language'))}${w(`data-a="alk" title="${L('Ohne Alkohol: Getränke mit Alkohol ausblenden', 'Alcohol-free: hide drinks with alcohol')}"`, I('noalc'), L('Ohne Alk.', 'No alc.'), ohneAlk())}${w(`data-a="fl-pos" class="breit" title="${L('Leiste verschieben', 'Move the bar')}"`, I('pfeile'), L('Leiste verschieben', 'Move the bar'))}${w(`data-a="sichern" class="breit" title="${E.tresorOrdner ? L('Sicherung in den Tresor-Ordner', 'Backup to the vault folder') : L('Sicherung als Datei speichern', 'Save a backup file')}"`, I('download'), L('Sichern', 'Backup'))}</div></div></aside>`;
 }
 function menue() {
   if (Z.menue === 'sprache') return `<div class="sprachmenue" role="menu"><h3>${L('Sprache der App', 'App language')}</h3><button role="menuitemradio" aria-checked="${!E.sprache}" data-lang="">${L('Wie das Gerät', 'Same as device')}${!E.sprache ? I('check') : ''}</button>${SPRACHEN.map(([k, n]) => `<button role="menuitemradio" aria-checked="${E.sprache === k}" data-lang="${k}">${n}${E.sprache === k ? I('check') : ''}</button>`).join('')}</div>`;
@@ -288,6 +288,7 @@ function ersteHtml() {
     + (b ? k('erste-behalten', I('check'), L('Beispiele behalten', 'Keep the examples'), fuelle(L('{0} Getränke werden deine', '{0} drinks become yours'), b)) : '')
     + k('beispiele', I('box'), L('Mehr Getränke holen', 'Get more drinks'), L('Pakete zum Laden', 'Packages to load'))
     + k('einspielen', I('upload'), L('Sicherung einspielen', 'Restore a backup'), L('von einem anderen Gerät', 'from another device'))
+    + (tresorMoeglich() ? k('erste-tresor', I('folder'), L('Tresor-Ordner wählen und wiederherstellen', 'Choose vault folder and restore'), L('die neueste Sicherung einspielen', 'restore the newest backup')) : '')
     + (b ? k('erste-leer', I('trash'), L('Leer anfangen', 'Start empty'), L('Beispiele löschen', 'Delete examples')) : k('neu', I('plus'), L('Selbst anfangen', 'Start yourself'), L('erstes Getränk', 'first drink')))
     + `</div></section>`;
 }
@@ -545,8 +546,8 @@ function vMehr() {
       z(I('lang'), L('Sprache', 'Language'), E.sprache ? SPRACHEN.find((x) => x[0] === E.sprache)[1] : L('wie das Gerät', 'same as device'), 'data-a="menue" data-m="sprache"') + z(I('drop'), L('Einheiten', 'Units'), { auto: L('automatisch', 'automatic'), orig: L('wie notiert', 'as written'), ml: 'ml', cl: 'cl', oz: 'oz' }[E.einheit], 'data-a="einheit"') + z(I('aa'), L('Schriftgröße', 'Text size'), E.schrift + ' %', 'data-a="menue" data-m="schrift"') + z('<span class="fleck farbknopf"></span>', L('Farbe, hell und dunkel', 'Colour, light and dark'), farbName(E.farbe) + ' · ' + { hell: L('hell', 'light'), dunkel: L('dunkel', 'dark') }[E.ton], 'data-a="menue" data-m="farbe"') + z(I('kontrast'), L('Hoher Kontrast', 'High contrast'), E.kontrast ? L('an', 'on') : L('aus', 'off'), `data-a="kontrast" aria-pressed="${!!E.kontrast}"`) + z(I('info'), L('Hinweis-Blasen', 'Tooltips'), E.hinweiseAus ? L('aus', 'off') : L('an', 'on'), `data-a="hinweise" aria-pressed="${!E.hinweiseAus}"`)],
     ['ordnung', 'folder', WF.gelb, L('Ordnung', 'Order'), '',
       z(I('box'), L('Kategorien', 'Categories'), String(kats().length), 'data-a="kategorien"') + z(I('folder'), ordMehr(), String(A.ordner.length), 'data-a="ordner"') + z(I('image'), L('Bilder', 'Pictures'), String(bilder), 'data-go="bilder"') + z(I('noalc'), L('Ohne Alkohol', 'Alcohol-free'), ohneAlk() ? L('an', 'on') : L('aus', 'off'), `data-a="alk" aria-pressed="${ohneAlk()}"`)],
-    ['sichern', 'safe', WF.gruen, L('Sichern', 'Backup'), L('Die Getränke liegen nur in diesem Gerät. Eine Sicherung als Datei schützt sie und bringt sie auf ein anderes Gerät; beim Einspielen werden Doppelte erkannt. Der Tresor hält dazu mehrere Stände im Gerät und hilft, wenn etwas falsch gelöscht wurde. KI-Schlüssel kommen nie in eine Sicherung.', 'The drinks are stored on this device only. A backup file protects them and takes them to another device; duplicates are detected when restoring. The vault additionally keeps several states on the device and helps when something was deleted by mistake. AI keys never go into a backup.'),
-      z(I('download'), L('Sicherung speichern', 'Save a backup'), `${alle}`, 'data-a="sichern"') + (kannTeilen() ? z(I('share'), L('Sicherung teilen', 'Share backup'), L('Quick Share, Bluetooth, E-Mail …', 'Quick Share, Bluetooth, email …'), 'data-a="sicherung-teilen"') : '') + z(I('upload'), L('Sicherung einspielen', 'Restore a backup'), '', 'data-a="einspielen"') + z(I('qr'), L('Mehrere Getränke per QR-Code', 'Several drinks by QR code'), L('ohne Bilder, etwa 4 bis 8 je Code', 'without pictures, about 4 to 8 per code'), 'data-a="qr-paket"') + z(I('safe'), L('Tresor', 'Vault'), '', 'data-a="tresor"') + ZU.buchZeilen(z) + z(I('back'), L('Aus der bisherigen App übernehmen', 'Take over from the previous app'), '', 'data-a="uebernehmen"')],
+    ['sichern', 'safe', WF.gruen, L('Sichern', 'Backup'), L('Die Getränke liegen nur in diesem Gerät. Eine Sicherung als Datei schützt sie und bringt sie auf ein anderes Gerät; beim Einspielen werden Doppelte erkannt. Der Tresor hält dazu mehrere Stände im Gerät und hilft, wenn etwas falsch gelöscht wurde. Mit einem Tresor-Ordner liegen alle Sicherungen an einem Ort, den alle Apps teilen: von Hand gespeicherte, einmal am Tag eine automatische (die letzten zehn bleiben) und einzelne Getränke. KI-Schlüssel kommen nie in eine Sicherung.', 'The drinks are stored on this device only. A backup file protects them and takes them to another device; duplicates are detected when restoring. The vault additionally keeps several states on the device and helps when something was deleted by mistake. With a vault folder all backups are in one place that all apps share: those saved by hand, one automatic backup a day (the last ten stay) and single drinks. AI keys never go into a backup.'),
+      z(I('download'), toBereit() ? L('Sicherung in den Tresor-Ordner', 'Backup to the vault folder') : L('Sicherung speichern', 'Save a backup'), `${alle}`, 'data-a="sichern"') + toZeilen(z) + (kannTeilen() ? z(I('share'), L('Sicherung teilen', 'Share backup'), L('Quick Share, Bluetooth, E-Mail …', 'Quick Share, Bluetooth, email …'), 'data-a="sicherung-teilen"') : '') + z(I('upload'), L('Sicherung einspielen', 'Restore a backup'), '', 'data-a="einspielen"') + z(I('qr'), L('Mehrere Getränke per QR-Code', 'Several drinks by QR code'), L('ohne Bilder, etwa 4 bis 8 je Code', 'without pictures, about 4 to 8 per code'), 'data-a="qr-paket"') + z(I('safe'), L('Tresor', 'Vault'), '', 'data-a="tresor"') + ZU.buchZeilen(z) + z(I('back'), L('Aus der bisherigen App übernehmen', 'Take over from the previous app'), '', 'data-a="uebernehmen"')],
     ['ki', 'sparkle', WF.violett, L('KI-Schlüssel', 'AI keys'), L('KI läuft nur mit deinem eigenen Schlüssel und nur, wenn du es auslöst. Anthropic (Claude) arbeitet im Labor und liest Fotos und Webseiten, OpenAI malt Bilder, Mistral liest Text (EU). Ein Schlüssel bleibt in diesem Gerät und kommt in keine Sicherung; die Kosten rechnet der Anbieter direkt mit dir ab.', 'AI runs only with your own key and only when you start it. Anthropic (Claude) works in the lab and reads photos and web pages, OpenAI draws pictures, Mistral reads text (EU). A key stays on this device and is in no backup; the provider bills you directly.'),
       `<div id="schl-liste">${Object.keys(ANBIETER).map((a) => z(I('schluessel'), ANBIETER[a].name, SK[a] ? L('gespeichert', 'saved') : L('noch keiner', 'none yet'), `data-a="schluessel" data-anbieter="${a}"`)).join('')}</div>` + z(I('uebersetzen'), L('Alle übersetzen', 'Translate all'), '', 'data-a="alle-ueb"')],
     ['beispiele', 'box', WF.petrol, L('Getränke holen', 'Get drinks'), '',
@@ -1058,8 +1059,10 @@ async function tresorHolen(id) {
    Einkauf, Kategorien, Läden und Plan, wenn sie welche trägt (Einkauf: E1, Klaus 25.11., wie im Rezeptbuch). Einstellungen, Knoten und Schlüssel bleiben. Den Tresor legt der Aufrufer an. */
 function ersetzeSammlung(s) {
   const g = G.sicherungLesen(s, { knoten: A.knoten });
-  A = { ...G.leereSammlung(A), getraenke: g.getraenke, ordner: g.ordner, karten: g.karten, einkauf: Array.isArray(s.einkauf) ? s.einkauf : A.einkauf, anlaesse: Array.isArray(s.anlaesse) ? s.anlaesse : [], kategorien: A.kategorien, einstellungen: A.einstellungen, knoten: A.knoten };
-  A.kategorien = G.katZustandZuKern({ ...(s.kategorienZustand || A.kategorien), neu: g.kategorien }); if (s.einkaufLaeden) A.einkaufLaeden = s.einkaufLaeden; if (s.plan && typeof s.plan === 'object') A.plan = s.plan;
+  const ein = !!s.einzeln;   /* ein einzelnes Getränk aus dem Tresor-Ordner: Karten, Anlässe und Kategorien bleiben, sonst löschte die Einzeldatei sie */
+  A = { ...G.leereSammlung(A), getraenke: g.getraenke, ordner: g.ordner, karten: ein ? A.karten : g.karten, einkauf: Array.isArray(s.einkauf) ? s.einkauf : A.einkauf, anlaesse: Array.isArray(s.anlaesse) ? s.anlaesse : ein ? A.anlaesse : [], kategorien: A.kategorien, einstellungen: A.einstellungen, knoten: A.knoten };
+  if (ein) { const f = G.katZustandZuKern({ ...(s.kategorienZustand || {}), neu: g.kategorien }), k = A.kategorien; A.kategorien = { ...k, eigene: [...k.eigene, ...f.eigene.filter((c) => !k.eigene.some((x) => x.id === c.id))], namen: { ...f.namen, ...k.namen } }; }
+  else A.kategorien = G.katZustandZuKern({ ...(s.kategorienZustand || A.kategorien), neu: g.kategorien }); if (s.einkaufLaeden) A.einkaufLaeden = s.einkaufLaeden; if (s.plan && typeof s.plan === 'object') A.plan = s.plan;
   sichern(); Z.fenster = null; Z.view = 'start'; Z.uid = null; Z.kat = 'all';
 }
 
@@ -1084,13 +1087,27 @@ async function dateiTeilenGeben(name, inhalt, typ, gut) {
 const kannTeilen = () => !!dateiBruecke() || !!navigator.canShare;
 function sicherungName() { const d = new Date(), p = (n) => String(n).padStart(2, '0'); return `mein-mixarium-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}h${p(d.getMinutes())}.json`; }
 function sichernDatei() { return dateiGeben(sicherungName(), sicherungText(), 'application/json', L('Sicherung gespeichert (Ordner „Downloads“).', 'Backup saved (Downloads folder).')); }
+/* ── Tresor-Ordner (Klaus 07.12.2026, wie Mein Rezeptbuch 0.27.0): alles in ./tresor-ordner.mjs, erst bei Bedarf geladen (Lighthouse:
+   im Startweg kostete er am Handy einen Punkt). Hier steht nur, was die Oberfläche ohne den Baustein wissen muss. ── */
+const tresorMoeglich = () => { try { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) || location.protocol === 'app:' || typeof window.showDirectoryPicker === 'function'; } catch (e) { return false; } };
+let TT = null, ttLaedt = null;
+const tresorTeilLaden = () => (ttLaedt = ttLaedt || import('./tresor-ordner.mjs').then((m) => (TT = m.tresorTeil({ L, I, esc, fuelle, melde, zeichne, einstSichern, frageP, W, G, kats, katVonRezept, ordWahl, sicht, katNameVon, ordnerVonRezept, sicherungText, dateiGewaehlt, FASSUNG, AUSGABE, sprache, get A() { return A; }, get E() { return E; }, get Z() { return Z; } }))).catch((f) => { ttLaedt = null; throw f; }));
+const toBereit = () => !!(TT && TT.istBereit());
+/* Die Zeilen in Einstellungen → Sichern. Bis der Baustein geladen ist, steht eine Zeile „…“ da; danach wird neu gezeichnet. */
+function toZeilen(z) {
+  if (TT) return TT.zeilen(z);
+  tresorTeilLaden().then((t) => t.bereit()).then(() => { if (Z.view === 'mehr') zeichne(); }).catch(() => {});
+  return `<div class="ezeile to-zeile" id="to-stand">${I('folder')}<span><b>${L('Tresor-Ordner', 'Vault folder')}</b><small>…</small></span></div>`;
+}
+/* Automatische Sicherung: nur wenn ein Ordner gewählt ist – sonst wird der Baustein gar nicht erst geladen. */
+function tresorAutoPlanen(ms) { if (E.tresorOrdner) tresorTeilLaden().then((t) => t.autoPlanen(ms)).catch(() => {}); }
 /* Klaus 24.11.: nach dem Wählen einer Datei die Wahl „Hinzufügen“ (wie bisher, vorne) oder „Ersetzen“. Beispielpakete fragen nicht. */
 let dateiWahl = null;
-async function dateiGewaehlt(datei) {
+async function dateiGewaehlt(datei, herkunft = '') {
   let text, roh, n;
   try { text = await datei.text(); roh = JSON.parse(text); n = G.sicherungLesen(roh, { knoten: A.knoten }).getraenke.filter(G.istSichtbar).length; } catch (err) { return melde(L('Diese Datei ist keine Sicherung, die ich lesen kann.', 'This file is not a backup I can read.')); }
   dateiWahl = { text, roh, n };
-  Z.fenster = { titel: L('Datei einspielen', 'Restore a file'), html: `<p class="ftext" id="datei-inhalt">${n === 1 ? L('1 Getränk in der Datei', '1 drink in the file') : fuelle(L('{0} Getränke in der Datei', '{0} drinks in the file'), n)}</p><div class="reihe"><button class="knopf" data-a="datei-dazu">${L('Hinzufügen', 'Add')}</button><button class="knopf hell" data-a="datei-ersetzen">${L('Ersetzen', 'Replace')}</button><button class="knopf hell" data-a="fenster-zu">${L('Abbrechen', 'Cancel')}</button></div>` };
+  Z.fenster = { titel: L('Datei einspielen', 'Restore a file'), html: `${herkunft ? `<p class="ftext" id="datei-name">${esc(herkunft)}</p>` : ''}<p class="ftext" id="datei-inhalt">${n === 1 ? L('1 Getränk in der Datei', '1 drink in the file') : fuelle(L('{0} Getränke in der Datei', '{0} drinks in the file'), n)}</p><div class="reihe"><button class="knopf" data-a="datei-dazu">${L('Hinzufügen', 'Add')}</button><button class="knopf hell" data-a="datei-ersetzen">${L('Ersetzen', 'Replace')}</button><button class="knopf hell" data-a="fenster-zu">${L('Abbrechen', 'Cancel')}</button></div>` };
 }
 async function dateiErsetzen() {
   const w = dateiWahl; dateiWahl = null; Z.fenster = null; if (!w) return;
@@ -1699,8 +1716,17 @@ const TUN = {
   'erste-leer'() { beispieleWeg(); const f = Z.fenster, alt = f && f.ja; if (alt) f.ja = async () => { E.erste = 'fertig'; einstSichern(); return alt(); }; return false; },
   'erste-weg'() { const vorher = E.erste; E.erste = 'weg'; einstSichern(); melde(L('Ausgeblendet · zurück unter Einstellungen', 'Hidden · bring back in Settings'), L('Rückgängig', 'Undo'), () => { E.erste = vorher; einstSichern(); zeichne(); }); },
   'erste-zeigen'() { E.erste = 'zeigen'; einstSichern(); Z.suche = ''; Z.kat = 'all'; geh('start'); return false; },
-  sichern() { sichernDatei(); return false; },
-  einspielen() { $('#datei').click(); return false; },
+  async sichern() { if (E.tresorOrdner) { const t = await tresorTeilLaden(); if (await t.klar(false)) return t.sichern(); } sichernDatei(); return false; },
+  async einspielen() { if (E.tresorOrdner) { const t = await tresorTeilLaden(); if (await t.klar(false)) return t.liste(); } $('#datei').click(); return false; },
+  'einspielen-datei'() { Z.fenster = null; $('#datei').click(); },
+  'to-waehlen'() { tresorTeilLaden().then((t) => t.waehlen()).then(() => { if (Z.view === 'mehr') zeichne(); }); return false; },
+  async 'to-bestaetigen'() { const t = await tresorTeilLaden(); if (await t.klar(false)) { melde(L('Zugriff auf den Tresor-Ordner bestätigt', 'Access to the vault folder confirmed')); t.autoPlanen(1500); } },
+  async 'to-getraenke'() { const t = await tresorTeilLaden(); if (await t.klar()) t.getraenke(); return false; },
+  'to-getraenke-los'() { if (TT) TT.getraenkeLos(); return false; },
+  'to-alle'() { if (TT) TT.alle(); },
+  'to-keine'() { if (TT) TT.keine(); },
+  'to-lesen'(b) { if (TT) TT.lesen(b.dataset.art, b.dataset.name); return false; },
+  'erste-tresor'() { tresorTeilLaden().then((t) => t.wiederherstellen()); return false; },
   'datei-dazu'() { const w = dateiWahl; dateiWahl = null; Z.fenster = null; if (w) W.mit(L('Datei wird eingelesen …', 'Reading the file …'), () => einspielenDatei(w.text)).then(() => zeichne(true)); },
   'datei-ersetzen'() { dateiErsetzen().then(() => zeichne(true)); },
   uebernehmen() { ausAlterApp(false).then(() => zeichne(true)); return false; },
@@ -1808,6 +1834,7 @@ document.addEventListener('input', (ev) => {
   if (ev.target.id === 'schriftregler') { E.schrift = schriftSetzen($('.mx'), ev.target.value); $('#schriftzahl').textContent = E.schrift + ' %'; clearTimeout(einstSichern.uhr); einstSichern.uhr = setTimeout(einstSichern, 300); return; }
   if (ev.target.id === 'suche') { Z.suche = ev.target.value; semPlanen(); const o = $('#kartenort'); if (o) o.innerHTML = kartenHtml(); else if (Z.view !== 'start') { Z.view = 'start'; zeichne(); } const n = $('.kopf .name small'); if (n) { const z = sichtbar().length; n.textContent = z === 1 ? L('1 Getränk', '1 drink') : fuelle(L('{0} Getränke', '{0} drinks'), z); } } });
 document.addEventListener('change', async (ev) => {
+  if (ev.target.classList && ev.target.classList.contains('to-wahl')) { if (TT) TT.wahl(ev.target); return; }
   if (ev.target.classList && ev.target.classList.contains('pq-wahl')) { if (ev.target.checked) PQ.wahl.add(ev.target.value); else PQ.wahl.delete(ev.target.value); pqPruefen(); return; }
   if (ev.target.classList && ev.target.classList.contains('ord-name')) { A.ordner = ordUmbenennen(A.ordner, ev.target.dataset.oid, ev.target.value); sichern(); ordnerFenster(); return; }
   if (ev.target.classList && ev.target.classList.contains('kat-name')) { const f = ev.target, id = f.dataset.kid, eig = A.kategorien.eigene.some((c) => c.id === id);
@@ -1931,6 +1958,8 @@ async function start() {
   if (erster) { try { await ausAlterApp(true); } catch (e) { /* nichts Altes da */ } if (!A.getraenke.some(G.istSichtbar) && !geteilt.has('leer')) { if (teilAdresse) leerFuerTeil = true; else await startGetraenke(); } sichern(); zeichne(true); lager.dauerhaft(); }
   if (teilAdresse) await empfangen(teilAdresse, { leer: leerFuerTeil, keineApp: geteilt.has('keine-app') });
   bilderNachladenPlanen();
+  tresorAutoPlanen(8000);   /* Tresor-Ordner: höchstens einmal am Tag, im Leerlauf nach dem Start – nur wenn einer gewählt ist */
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && E.tresorOrdner) tresorTeilLaden().then((t) => t.auto()).catch(() => {}); });   /* und beim Verlassen der App */
   appLinksHoeren();
   /* Klaus 07.12.: eine Sicherung aus WhatsApp, Mail oder dem Dateimanager mit „Öffnen mit“ an die APK → dieselbe Frage wie „Datei einspielen“. */
   dateiEingangHoeren(async (e) => { await dateiGewaehlt({ text: async () => e.text }); zeichne(true); });
