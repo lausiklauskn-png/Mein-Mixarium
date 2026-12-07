@@ -75,8 +75,11 @@ pruefe('das Fenster zeigt den Code und Knöpfe, kein Erklärtext (der Hinweis sa
 await p.click('[data-a=qr-kopieren]'); await toastBis(p, /Link kopiert/); const link = await Zs(p, () => navigator.clipboard.readText());
 pruefe('„Link kopieren“ legt den Link in die Zwischenablage; er beginnt mit der Adresse der App', link.startsWith(ORT + '#share=') && link.length < 2900, link.slice(0, 70) + '… ' + link.length);
 await c.close();
-{ const { p: q, c: c2 } = await seite({ start: link, ohneSpeicher: true }); const formDa = await q.waitForSelector('#ed', { timeout: 15000 }).then(() => true, () => false);
-  pruefe('der geteilte Link wird beim Start gelesen: das Formular steht da', formDa);
+{ const { p: q, c: c2 } = await seite({ start: link, ohneSpeicher: true }); const empf = await q.waitForSelector('#empfang', { timeout: 15000 }).then(() => true, () => false);
+  pruefe('der geteilte Link wird beim Start gelesen: das Empfangsfenster steht da', empf);
+  if (empf) await q.click('[data-a=empf-ansehen]');
+  const formDa = await q.waitForSelector('#ed', { timeout: 15000 }).then(() => true, () => false);
+  pruefe('„Erst ansehen“ öffnet das Formular', formDa);
   if (formDa) {
     const ings = (await q.inputValue('#ed [name=ings]')).split('\n'), steps = (await q.inputValue('#ed [name=steps]')).split('\n');
     pruefe('der geteilte Link öffnet das Getränk im Formular, zum Prüfen vor dem Speichern', await q.inputValue('#ed [name=name]') === 'Ingwer-Limonde' && ings.length === 3 && ings[0] === '4 cl Ingwersirub' && steps.length === 2 && await q.inputValue('#ed [name=cat]') === 'limo' && (await q.locator('#ed .hinweis').innerText()).includes('Geteiltes Getränk') && !(await Zs(q, () => __mixarium.sammlung.getraenke.some((r) => r.name === 'Ingwer-Limonde'))), ings.join(' | '));
