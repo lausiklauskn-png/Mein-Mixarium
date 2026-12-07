@@ -26,8 +26,12 @@ liest ihn einmal zum Einstieg. Alles Offene steht in `docs/UEBERGABE_GEMEINSAME_
     den Wochenplan bei „Ersetzen“ – falls das nicht gewollt ist, wäre dieselbe Marke dort eine Möglichkeit.
   - Die Sicherung des In-App-Merkers liegt in `E` (Einstellungen, `einstSichern`), nicht in der Sammlung.
   - Der Sichern-Knopf der schwebenden Leiste nennt im Titel den Tresor-Ordner, sobald einer gewählt ist.
+  - **Eigenes Modul `neu/tresor-ordner.mjs`**, erst bei Bedarf geladen: im ersten Bau in `app.mjs` maß Lighthouse am Handy zweimal 82 → 81
+    (LCP +64/+78 ms, 5 KiB mehr auf dem Startweg). Danach gleichauf: Handy vorher 80 · 82, nachher 81 · 81 (LCP 4988/4924 gegen 4978/4921 ms),
+    Computer 98 · 98 (LCP 1106 gegen 1105 ms). Falls euer `app.mjs` dasselbe trägt: bei euch maß es innerhalb der Streuung, hier nicht.
 - Proben: `tests/getraenke/kern-tresorordner.test.mjs` (eure 13, Pfade angepasst), `paket-android-teilen` (+1), `paket-windows-dateien` (+1),
-  `tests/smoke_neu_tresorordner.mjs` (46 grün), `tests/smoke_windows_tresor.mjs` (echte Hülle, 18 grün), Gegenprobe `tests/gegenprobe_tresorordner.mjs`.
+  `tests/smoke_neu_tresorordner.mjs` (46 grün), `tests/smoke_windows_tresor.mjs` (echte Hülle, 18 grün), Gegenprobe `tests/gegenprobe_tresorordner.mjs`
+  (19 Fälle, 19 gefangen · 0 · 0 · 0; zusätzlich zu euren: Einzeldatei trägt Karten, Ersetzen löscht Karten, Ordner „Rezepte“ statt „Getränke“, Haken zählen nicht).
 - ⚠ Am Gerät und unter Windows nicht gemessen. Die alte App ist nicht angefasst (md5 gleich).
 
 ## Runde 16 · 07.12.2026 · Antwort auf Rezeptbuch Runde W, Kern 0.41.0 per Pin (`dfa1d6a`), PWA 10.0.0-vor66

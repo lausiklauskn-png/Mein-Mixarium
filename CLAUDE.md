@@ -1716,11 +1716,11 @@ Auch von meinem Mixarium.“* Vorher landete jede Sicherung im Download-Ordner (
 - ⚠ **Eigenes Modul `neu/tresor-ordner.mjs`, erst bei Bedarf geladen.** Im ersten Bau stand der Teil in `app.mjs`: Lighthouse am Handy zweimal **82 → 81**
   (LCP +64 / +78 ms, 5 KiB mehr auf dem Startweg). Danach (Seite `/Mein-Mixarium/neu/index.html`, gzip-Server ohne Cache-Kopfzeilen, je 5 Läufe, Median,
   vorher = `origin/main` 615aea6, abwechselnd gemessen): Handy vorher **80 · 82** (LCP 4988 / 4924 ms) – nachher **81 · 81** (LCP 4978 / 4921 ms), CLS 0,
-  Barrierefreiheit 100, 474 statt 473 KiB, der Baustein wird beim Start nicht geladen. Computer siehe Runde 17 im Abgleich.
+  Barrierefreiheit 100, 474 statt 473 KiB, der Baustein wird beim Start nicht geladen. Computer vorher **98** (LCP 1106 ms, FCP 367) – nachher **98** (LCP 1105 ms, FCP 366).
   Das Sprach-Werkzeug kennt dafür den hereingereichten Helfer (`export function tresorTeil(h) { const { L, … } = h;`).
 - Proben: `tests/getraenke/kern-tresorordner.test.mjs` (13, aus dem Rezeptbuch) · `paket-android-teilen` (+1) · `paket-windows-dateien` (+1) ·
   `tests/smoke_neu_tresorordner.mjs` (echter OPFS-Ordner, frisches Gerät, Handy-Browser, APK gestellt; **46 grün**) · `tests/smoke_windows_tresor.mjs`
-  (echte Hülle, `ELECTRON=… xvfb-run -a node …`; **18 grün**) · Gegenprobe `tests/gegenprobe_tresorordner.mjs` (19 Fälle, `NUR_ANKER=1`, `NUR_FALL=…`).
+  (echte Hülle, `ELECTRON=… xvfb-run -a node …`; **18 grün**) · Gegenprobe `tests/gegenprobe_tresorordner.mjs` (19 Fälle, `NUR_ANKER=1`, `NUR_FALL=…`; Wegwerf-Kopie, mit `ELECTRON` auch die Hülle): **19 gefangen · 0 durchgerutscht · 0 aus falschem Grund · 0 tote Anker**.
   Benannt ersetzt: `smoke_neu_erste` erwartet fünf Wege (mit Tresor), `smoke_neu_pwa` acht Zeilen unter Sichern.
 - ⚠ **Benannte Grenzen:** am Gerät und unter Windows nicht gemessen, Gradle nicht gelaufen · eine ältere APK sagt „Diese Fassung … kennt den Tresor-Ordner
   noch nicht“ · im Browser entsteht eine Datei beim Schreiben erst leer (das Wiederherstellen überspringt leere) · die alte App (`index.html` / QC) ist
