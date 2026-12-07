@@ -1199,6 +1199,10 @@ h1,h2,h3,p{margin:0}
 .mx img.foto.vorschau{filter:blur(6px)}
 /* Mehrere Getränke per QR-Code (Klaus 07.12.2026, wie Mein Rezeptbuch 0.26.0) */
 .mx .pq-liste{max-height:min(46vh,380px);overflow-y:auto;margin:8px 0;border:1px solid var(--linie);border-radius:12px}
+/* Tresor-Ordner (07.12.2026) */
+.mx .to-liste{max-height:min(34vh,300px);overflow-y:auto}
+.mx .to-zeile{cursor:default}
+.mx .to-zeile small{white-space:normal}
 .mx .pq-zeile{cursor:pointer}
 .mx .pq-zeile input{width:22px;height:22px;flex:none;accent-color:var(--akz)}
 .mx .pq-zeile small{display:block;color:var(--muted)}

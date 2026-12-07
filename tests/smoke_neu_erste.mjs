@@ -33,7 +33,10 @@ try {
   let p = await seite();
   await p.waitForSelector('#erste', { timeout: 8000 }).catch(() => {});
   ok(await p.locator('#erste').isVisible(), 'oben steht die Leiste „Erste Schritte“');
-  ok(JSON.stringify(await knoepfe(p)) === JSON.stringify(['erste-behalten', 'beispiele', 'einspielen', 'erste-leer']), 'vier Wege: behalten, Pakete, Sicherung, leer anfangen (das Geschenk ist schon da)', String(await knoepfe(p)));
+  /* Seit vor69 (Tresor-Ordner, wie Mein Rezeptbuch 0.27.0) steht dort, wo ein Ordner wählbar ist (dieser Chrome: showDirectoryPicker), ein weiterer Weg:
+     „Tresor-Ordner wählen und wiederherstellen“. Die Zusicherung „vier Wege“ ist damit ersetzt, nicht stillschweigend getauscht; im Handy-Browser
+     bleiben es vier (smoke_neu_tresorordner, Abschnitt C). */
+  ok(JSON.stringify(await knoepfe(p)) === JSON.stringify(['erste-behalten', 'beispiele', 'einspielen', 'erste-tresor', 'erste-leer']), 'fünf Wege: behalten, Pakete, Sicherung, Tresor-Ordner, leer anfangen (das Geschenk ist schon da)', String(await knoepfe(p)));
   const kasten = await p.locator('#erste').boundingBox();
   ok(kasten && kasten.x >= 0 && kasten.x + kasten.width <= 390, 'die Leiste läuft nicht über den Rand', JSON.stringify(kasten));
 
@@ -53,7 +56,7 @@ try {
   await p.context().close(); p = await seite(ORT + '?leer');
   await p.waitForSelector('#erste', { timeout: 8000 }).catch(() => {});
   await p.waitForFunction(() => /MB/.test(document.querySelector('[data-a=erste-paket]')?.innerText || ''), null, { timeout: 8000 }).catch(() => {});
-  ok(JSON.stringify(await knoepfe(p)) === JSON.stringify(['erste-paket', 'beispiele', 'einspielen', 'neu']), 'leer: Geschenk, Pakete, Sicherung, selbst anfangen', String(await knoepfe(p)));
+  ok(JSON.stringify(await knoepfe(p)) === JSON.stringify(['erste-paket', 'beispiele', 'einspielen', 'erste-tresor', 'neu']), 'leer: Geschenk, Pakete, Sicherung, Tresor-Ordner, selbst anfangen', String(await knoepfe(p)));
   ok(/13 Getränke & Fingerfood, 2 MB/.test(await p.locator('[data-a=erste-paket]').innerText()), 'das Geschenk nennt 13 Getränke & Fingerfood und die Größe', await p.locator('[data-a=erste-paket]').innerText());
   const vor = (await namen(p)).length;
   await p.click('[data-a=erste-paket]');

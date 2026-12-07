@@ -34,7 +34,7 @@ const LISTEN = [
   { datei: 'getraenke/geraete.mjs', name: 'GERAETE', form: 'feld', aufrufe: [], vorbereitet: true },
 ];
 /* Texte aus dem Kern, die die App durch L() reicht: sie stehen in den Tabellen des Kerns. */
-const KERN_AUFRUFE = ['STUFEN[st].name[0], STUFEN[st].name[1]', 'x.name[0], x.name[1]', 'KOSTEN.de, KOSTEN.en'];
+const KERN_AUFRUFE = ['STUFEN[st].name[0], STUFEN[st].name[1]', 'x.name[0], x.name[1]', 'KOSTEN.de, KOSTEN.en', 'TO.m.SATZ.de, TO.m.SATZ.en'];
 
 /* ── Lesen: wo ist Code, wo Text? ── Die meisten Aufrufe stehen in `…${ L('…', '…') }…`; deshalb zählt die Ebene mit:
    ebene[i] = 0 in Kommentar, Zeichenkette, Vorlagen-Text und Regex; sonst 1 + Zahl der umschließenden ${…}.
