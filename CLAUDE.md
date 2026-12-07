@@ -1694,3 +1694,34 @@ Wie Mein Rezeptbuch 0.26.1: `paket/android/AppDateiPlugin.java.vorlage` byte-gle
 ## 📱 App-Zeichen neu, mit Abstand zum Rand (Klaus 07.12.2026, PWA 10.0.0-vor68)
 
 Klaus: „nicht ganz so groß … gefährlich nah am Rand“. Ersetzt den Abschnitt „Zeichnung mittig, so groß wie die runde Maske erlaubt“ (Radius 328): `paket/zeichen/mixarium-voll|store/` neu aus `tools/zeichen-bauen.py` (byte-gleich mit Mein Rezeptbuch). Vordergrund aus `icons/quelle/mixarium-pwa-transparent.png`, Umkreis 300 px von 341 (88 %), Hintergrund unverändert, Einzelbild abgerundet ohne Rand, Zeichnung 76 % der Kante. ⚠ Am Gerät nicht gesehen. Alte App nicht angefasst.
+
+## 🗄 Gemeinsamer Tresor-Ordner (Klaus 07.12.2026, PWA 10.0.0-vor69, Kern 0.42.0 wie Mein Rezeptbuch 0.27.0)
+
+Klaus: *„Die Sicherungen können als JSON gemacht werden, aber das Backup der App, und das soll alles im Prinzip alles an einem Ort sein.
+Auch von meinem Mixarium.“* Vorher landete jede Sicherung im Download-Ordner (Browser), in der APK fragte Android jedes Mal, unter Windows „Speichern unter“.
+- Einstellungen → Sichern → **Tresor-Ordner wählen**, davor der Satz aus dem Kern (`SATZ`, wortgleich wie im Rezeptbuch): „Lege einen Ordner „Tresor“
+  an und wähle ihn. Alle Apps wählen denselben.“ Darin `Mein Mixarium/Sicherungen/` und `Mein Mixarium/Getränke/`, neben `Mein Rezeptbuch/…`.
+  Der Tresor im Gerät (`kern/speicher/tresor.mjs`) bleibt unverändert. Merker in `E` (`E.tresorOrdner`, `E.tresorOrdnerAuto = { tag, pruef }`).
+- **Komplett-Sicherung** im Format der App (`sicherungText`, Fassung 10, ohne KI-Schlüssel): „Sicherung in den Tresor-Ordner“ (ersetzt den Download,
+  sobald ein Ordner gewählt ist) und automatisch **höchstens einmal am Tag, nur nach einer Änderung**, im Leerlauf ≥ 8 s nach dem Start und beim
+  Verlassen der App; die letzten **10** automatischen bleiben, von Hand gespeicherte werden nie gelöscht.
+- **Einzelne Getränke** ankreuzen → je Getränk eine Datei unter seinem Namen (`einzelText`): nur seine Kategorie und sein Ordner, Marke `einzeln: true`,
+  **ohne** `menu`, `anlaesse`, `einkauf`, `plan`. ⚠ `schreibeEinzeln` aus dem Kern passt hier nicht (anderes Format). ⚠ **„Ersetzen“ mit einer Einzeldatei**
+  löschte sonst Getränkekarten, Anlässe und den Kategorien-Zustand (`ersetzeSammlung`); mit `einzeln` bleiben sie stehen.
+- **Sicherung einspielen** zeigt mit Ordner die Dateien (neueste zuerst, Sicherungen und Getränke getrennt), der Dateiwähler bleibt.
+  „Erste Schritte“: **Tresor-Ordner wählen und wiederherstellen** (nur wo es eine Tür gibt).
+- Türen wie im Rezeptbuch: Android-Plugin **TresorOrdner** (`paket/android/TresorOrdnerPlugin.java.vorlage`, `nachbessern.mjs` Schritt 10) · Windows-Hülle
+  `app://paket/_tresor/…` (`haupt.cjs`, `pfad.cjs`, ohne Brücke) · Browser am Computer `showDirectoryPicker` (IndexedDB-Schlüssel `AUSGABE`) · Handy-Browser:
+  die Einstellungen sagen ehrlich, dass es beim Download bleibt. Alle vier Dateien byte-gleich mit dem Rezeptbuch.
+- ⚠ **Eigenes Modul `neu/tresor-ordner.mjs`, erst bei Bedarf geladen.** Im ersten Bau stand der Teil in `app.mjs`: Lighthouse am Handy zweimal **82 → 81**
+  (LCP +64 / +78 ms, 5 KiB mehr auf dem Startweg). Danach (Seite `/Mein-Mixarium/neu/index.html`, gzip-Server ohne Cache-Kopfzeilen, je 5 Läufe, Median,
+  vorher = `origin/main` 615aea6, abwechselnd gemessen): Handy vorher **80 · 82** (LCP 4988 / 4924 ms) – nachher **81 · 81** (LCP 4978 / 4921 ms), CLS 0,
+  Barrierefreiheit 100, 474 statt 473 KiB, der Baustein wird beim Start nicht geladen. Computer siehe Runde 17 im Abgleich.
+  Das Sprach-Werkzeug kennt dafür den hereingereichten Helfer (`export function tresorTeil(h) { const { L, … } = h;`).
+- Proben: `tests/getraenke/kern-tresorordner.test.mjs` (13, aus dem Rezeptbuch) · `paket-android-teilen` (+1) · `paket-windows-dateien` (+1) ·
+  `tests/smoke_neu_tresorordner.mjs` (echter OPFS-Ordner, frisches Gerät, Handy-Browser, APK gestellt; **46 grün**) · `tests/smoke_windows_tresor.mjs`
+  (echte Hülle, `ELECTRON=… xvfb-run -a node …`; **18 grün**) · Gegenprobe `tests/gegenprobe_tresorordner.mjs` (19 Fälle, `NUR_ANKER=1`, `NUR_FALL=…`).
+  Benannt ersetzt: `smoke_neu_erste` erwartet fünf Wege (mit Tresor), `smoke_neu_pwa` acht Zeilen unter Sichern.
+- ⚠ **Benannte Grenzen:** am Gerät und unter Windows nicht gemessen, Gradle nicht gelaufen · eine ältere APK sagt „Diese Fassung … kennt den Tresor-Ordner
+  noch nicht“ · im Browser entsteht eine Datei beim Schreiben erst leer (das Wiederherstellen überspringt leere) · die alte App (`index.html` / QC) ist
+  nicht angefasst, md5 beider gleich.
