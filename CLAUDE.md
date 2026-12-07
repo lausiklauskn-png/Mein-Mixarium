@@ -1690,3 +1690,7 @@ werden. Das Starten der App soll mit kleinen Vorschaubildern beginnen … Ganz b
 ## 🩹 Sicherung in der APK kam mit 0 KB an (Klaus 07.12.2026, PWA 10.0.0-vor67)
 
 Wie Mein Rezeptbuch 0.26.1: `paket/android/AppDateiPlugin.java.vorlage` byte-gleich übernommen. Die Bytes liegen vor dem Speichern-Dialog in `cache/speichern/`, `b64` verlässt den offenen Aufruf (das Sicherungs-Bundle der Activity fasst nur ~1 MB), eine leere Datei wird bei einem Fehler gelöscht. Probe `tests/getraenke/paket-android-teilen.test.mjs`. ⚠ Nicht am Gerät gemessen. Alte App nicht angefasst.
+
+## 📱 App-Zeichen neu, mit Abstand zum Rand (Klaus 07.12.2026, PWA 10.0.0-vor68)
+
+Klaus: „nicht ganz so groß … gefährlich nah am Rand“. Ersetzt den Abschnitt „Zeichnung mittig, so groß wie die runde Maske erlaubt“ (Radius 328): `paket/zeichen/mixarium-voll|store/` neu aus `tools/zeichen-bauen.py` (byte-gleich mit Mein Rezeptbuch). Vordergrund aus `icons/quelle/mixarium-pwa-transparent.png`, Umkreis 300 px von 341 (88 %), Hintergrund unverändert, Einzelbild abgerundet ohne Rand, Zeichnung 76 % der Kante. ⚠ Am Gerät nicht gesehen. Alte App nicht angefasst.
