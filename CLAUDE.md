@@ -1591,3 +1591,21 @@ Plugin wie bisher die Release-Seite). Android-Teil byte-gleich mit dem Rezeptbuc
 `nachbessern.mjs` Schritt 7, Ziel `paket/android/update-ziel.json` (Server-Ordner `mixarium`), Job `update-server` in `veroeffentlichen.yml` (nur mit „ja“,
 ohne Schlüssel übersprungen). **Wartet auf Klaus:** öffentlicher Schlüssel in `update-ziel.json`, Server-Ordner, `UPDATE_SIGNING_KEY`/`UPDATE_UPLOAD_KEY`
 (Umgebung `android-production`). Proben `npm test` 198/0, Browser mit gestellter Brücke. ⚠ Gradle nicht gelaufen, am Gerät ungeprüft. Alte App (`index.html`/QC) nicht angefasst.
+
+## 📷 Getränk per QR-Code teilen und empfangen (Klaus 07.12.2026, PWA 10.0.0-vor62, Kern 0.38.0 wie Mein Rezeptbuch 0.23.0)
+
+Klaus' Test mit der APK: Der QR-Code trug `https://localhost/…`, das scannende Handy öffnete sich selbst, „nichts passierte“.
+- Der Code trägt im Paket die öffentliche Adresse aus `ausgaben/<ausgabe>/ausgabe.json` → `teilen.webAdresse` (`teilBasis`, `ausgabeLaden()`).
+- **Empfangsfenster** (`empfangen`, `#empfang`, `Z.fenster.fest`): „Ins Buch übernehmen“ / „Erst ansehen“ / „Nein, danke“. Es schließt nicht
+  durch einen Tipp daneben, ×, Esc oder Zurück. **Ein leeres Gerät beginnt nur mit dem geteilten Getränk**; „Nein, danke“ gibt den gewöhnlichen Start.
+- Ein Teil-Link im geteilten Text (share_target) ist ein Getränk, keine Webseite. Im Android-Browser steht „In meiner App öffnen“
+  (Schema `meinmixarium`, `nachbessern.mjs` Schritt 8). Fehlt die App, gibt es den Hinweis über `?keine-app`.
+- Proben:
+  - `tests/smoke_neu_teilen.mjs`: 19 grün. Gegenprobe: 5 Sabotagen (localhost, Tipp daneben, Esc, Startgetränke, Teilen-Text), alle rot.
+  - `tests/getraenke/paket-android-teilen.test.mjs`.
+  - `smoke_neu_menue` 62 grün.
+  - Die alte App ist nicht angefasst, `md5sum` von `index.html` und QC-Datei ist gleich.
+- ⚠ **Benannte Grenzen:**
+  - Am Gerät nicht gemessen, Gradle nicht gelaufen.
+  - Voll- und Store-Fassung teilen das Schema.
+  - Eine installierte APK kennt das Schema erst nach dem Neubau.

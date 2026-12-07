@@ -41,5 +41,9 @@
  "beispiele": [
   "getraenke-ohne-alkohol-start",
   "getraenke-und-fingerfood-aus-dem-rezeptbuch"
- ]
+ ],
+ "teilen": {
+  "webAdresse": "https://lausiklauskn-png.github.io/Mein-Mixarium/neu/index.html",
+  "schema": "meinmixarium"
+ }
 }

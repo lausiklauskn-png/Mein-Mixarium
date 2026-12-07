@@ -36,7 +36,7 @@ import * as DB from '../getraenke/entdecken.mjs';
 import { webAdresse, holeSeite, ausEingefuegtem, ohneKi, fuerKi, mitKi, holeBild } from '../kern/import/web.mjs';
 import { naehrwerte, naehrwerteAnRezept, naehrwertZeilen, rechtschreibung, rechtschreibungAnwenden, uebersetze, uebersetzungAnRezept, uebersetzungPasst, uebersetzeMit, rateSprache, alsUebersetzung, alsHauptfassung, SPRACH_CODES, kostenSchaetzung, wasGehtHinaus as helferHinaus, wasKurz } from '../kern/ki/helfer.mjs';
 import { druckRezept, drucke } from '../kern/ausgabe/druck.mjs';
-import { teilLink, ausTeilLink, qrSvg, passtInQr } from '../kern/teilen/qr.mjs';
+import { teilLink, ausTeilLink, qrSvg, passtInQr, teilBasis, teilLinkIn, appLink } from '../kern/teilen/qr.mjs';
 import { zusatz } from './zusatz.mjs';
 import { spracherkennung, WEITER_SCHLUESSEL } from './spracherkennung.mjs';
 import { findeDoppel, findeDoppelImBuch, wendeAn, dHash } from '../kern/modell/doppel.mjs';
@@ -57,7 +57,7 @@ const lager = speicher('KuechenKern-mixarium'), tr = tresor(lager);
 const S = schluesselLager(lager, { altNamen: { anthropic: ['mxkey9m'], openai: ['mxoaiimg9m'], mistral: ['mxmistralkey9m'] } }), SK = { anthropic: '', openai: '', mistral: '', pollinations: '' };
 async function schlLaden() { for (const a of Object.keys(SK)) SK[a] = await S.hol(a).catch(() => ''); }
 
-export const FASSUNG = '10.0.0-vor61';
+export const FASSUNG = '10.0.0-vor62';
 const $ = (s, w = document) => w.querySelector(s);
 const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -594,7 +594,7 @@ document.addEventListener('pointerup', () => { zsZug = null; }); document.addEve
 /* ── Fenster (Dialoge) ── */
 function fenster() {
   const f = Z.fenster; if (!f) return '';
-  return `<div class="schleier" data-a="fenster-zu-aussen"><div class="fenster" role="dialog" aria-modal="true" aria-label="${esc(f.titel)}"><div class="fkopf">${f.kopfHtml || `<h2>${esc(f.titel)}</h2>`}<button class="rund" data-a="fenster-zu" aria-label="${L('Schließen', 'Close')}">${I('x')}</button></div>${f.html}</div></div>`;
+  return `<div class="schleier"${f.fest ? '' : ' data-a="fenster-zu-aussen"'}><div class="fenster" role="dialog" aria-modal="true" aria-label="${esc(f.titel)}"><div class="fkopf">${f.kopfHtml || `<h2>${esc(f.titel)}</h2>`}${f.fest ? '' : `<button class="rund" data-a="fenster-zu" aria-label="${L('Schließen', 'Close')}">${I('x')}</button>`}</div>${f.html}</div></div>`;
 }
 const fZu = () => { diktatAus(); Z.fenster = null; zeichne(); };
 /* Frage mit Antwort als Zusage (für Abläufe, die warten): Ja → true; schließt oder wechselt das Fenster, gilt das als Nein. */
@@ -898,8 +898,10 @@ async function scanSenden() {
 }
 /* ── Beispiele ── Welche Pakete es gibt, sagt die Ausgabe (Küchen-Kern: ausgaben/<name>/ausgabe.json + KATALOG.json). */
 const AUSGABE = 'mixarium-voll'; // die Web-Fassung; die Store-Fassung wird beim Bauen der App mit `mixarium-store` erzeugt
+let ausgabeZusage = null;
+const ausgabeLaden = () => ausgabeZusage || (ausgabeZusage = fetch(`../ausgaben/${AUSGABE}/ausgabe.json`).then((r) => r.json()).catch((e) => { ausgabeZusage = null; throw e; }));
 async function paketeLaden() {
-  const [a, k] = await Promise.all([fetch(`../ausgaben/${AUSGABE}/ausgabe.json`).then((r) => r.json()), fetch('../beispiele/KATALOG.json').then((r) => r.json())]);
+  const [a, k] = await Promise.all([ausgabeLaden(), fetch('../beispiele/KATALOG.json').then((r) => r.json())]);
   return (k.pakete || []).filter((p) => a.beispiele.includes(p.id) && (!p.fuer || p.fuer.includes(a.name)) && (a.alkoholErlaubt || !p.alkohol));
 }
 async function beispieleFenster() {
@@ -1131,7 +1133,7 @@ function setze(f, frisch) {
   if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(go); else go();
 }
 function geh(v) { history.pushState({ v }, ''); setze(() => { Z.view = v; Z.flAuf = false; Z.menue = null; if (v === 'mix') { Z.step = 0; Z.richt = 'vor'; wachAn(); } if (v !== 'karte') Z.anlass = null; }, true); }
-function zurueck() { if (Z.zs) { Z.zs = null; return zeichne(); } if (Z.fokus && Z.view === 'getraenk' && !Z.bildVoll && !Z.fenster) { Z.fokus = false; return zeichne(); } if (Z.bildVoll) { Z.bildVoll = false; if (Z.nachBild) { Z.nachBild = false; Z.bildWerk = false; return bildBlatt(); } return zeichne(); } if (Z.fenster) return fZu(); if (Z.menue) { Z.menue = null; return zeichne(); } if (Z.view === 'mix') return mixZu(); if (Z.view === 'karte' && Z.anlass) return setze(() => { Z.anlass = null; }, true); if (Z.view !== 'start') return setze(() => { Z.view = Z.view === 'getraenk' ? 'start' : 'start'; Z.fokus = false; }, true); }
+function zurueck() { if (Z.fenster && Z.fenster.fest) return; if (Z.zs) { Z.zs = null; return zeichne(); } if (Z.fokus && Z.view === 'getraenk' && !Z.bildVoll && !Z.fenster) { Z.fokus = false; return zeichne(); } if (Z.bildVoll) { Z.bildVoll = false; if (Z.nachBild) { Z.nachBild = false; Z.bildWerk = false; return bildBlatt(); } return zeichne(); } if (Z.fenster) return fZu(); if (Z.menue) { Z.menue = null; return zeichne(); } if (Z.view === 'mix') return mixZu(); if (Z.view === 'karte' && Z.anlass) return setze(() => { Z.anlass = null; }, true); if (Z.view !== 'start') return setze(() => { Z.view = Z.view === 'getraenk' ? 'start' : 'start'; Z.fokus = false; }, true); }
 function oeffne(uid) { const r = getr(uid); if (!r) return; history.pushState({ v: 'getraenk' }, ''); setze(() => { Z.uid = uid; Z.view = 'getraenk'; Z.port = Number(r.servings) || 1; Z.einheit = null; Z.flAuf = false; Z.bildWerk = false; Z.original = false; Z.lese = null; }, true); }
 
 /* Bildschirm wach halten, solange die Mix-Ansicht offen ist (wo das Gerät es erlaubt). */
@@ -1178,20 +1180,59 @@ function druckGetraenk(roh) {
   const r = zeig(roh), schilder = [r.glass ? glasText(r.glass) : '', r.temp ? G.tempName(r.temp, sprache()) : '', G.hatAlkohol(r) ? L('mit Alkohol', 'with alcohol') : L('ohne Alkohol', 'alcohol-free')].filter(Boolean);
   return druckRezept({ ...r, translations: undefined, servings: Z.port, ings: zutatenVon(r).map((x) => ({ ...x, amt: zahl(x.amt || '') })), flavors: schilder }, { portionen: Z.port, sprache: sprache(), kategorieName: katNameVon(roh), fuss: 'Mein Mixarium' });
 }
-/* Teilen per QR-Code (Kern: teilen/qr.mjs): der Link im Format der bisherigen App, ohne Bild. Wer ihn öffnet, bekommt das Getränk im Formular. */
+/* Teilen per QR-Code (Kern: teilen/qr.mjs): der Link im Format der bisherigen App, ohne Bild. Wer ihn öffnet, bekommt das Empfangsfenster.
+   Klaus 07.12.2026: aus der APK stand https://localhost/… im Code – das andere Handy öffnete sich selbst. Im Paket gilt die öffentliche Adresse der Ausgabe. */
 async function qrFenster() {
   const r = getr(Z.uid); if (!r) return; const v = zeig(r);
-  let link = ''; try { link = await teilLink(v, location.origin + location.pathname); } catch (e) { link = ''; }
+  let aus = null; try { aus = await ausgabeLaden(); } catch (e) { aus = null; }
+  const basis = teilBasis(aus && aus.teilen && aus.teilen.webAdresse, { paket: PRO });
+  if (!basis) return melde(L('Für diese Ausgabe ist keine öffentliche Adresse eingetragen', 'No public address is set for this edition'));
+  let link = ''; try { link = await teilLink(v, basis); } catch (e) { link = ''; }
   if (!link || !passtInQr(link, 'L')) return melde(L('Zu lang für einen QR-Code', 'Too long for a QR code'));
   Z.teil = link;
   Z.fenster = { titel: v.name, kopfHtml: `<h2 class="mit-frag">${I('qr')}<span>${esc(v.name)}</span></h2>`,
     html: `<div class="qr-bild" id="qr-bild" title="${L('Mit der Kamera eines anderen Geräts scannen: das Getränk öffnet sich dort im Mixarium. Ohne Bild.', 'Scan with the camera of another device: the drink opens there in the Mixarium. Without picture.')}">${qrSvg(link, { stufe: 'L', groesse: 300, titel: v.name })}</div><div class="reihe" style="margin-top:12px">${navigator.share ? `<button class="knopf gross" data-a="qr-teilen">${I('share')}${L('Link teilen', 'Share link')}</button>` : ''}<button class="knopf hell gross" data-a="qr-kopieren">${I('kopieren')}${L('Link kopieren', 'Copy link')}</button></div>` };
   zeichne();
 }
-async function geteiltOeffnen(adresse) {
+/* Geteiltes Getränk empfangen (Klaus 07.12.2026): ein festes Fenster (ein Tipp daneben schließt nicht), „Ins Buch übernehmen“ / „Erst ansehen“ /
+   „Nein, danke“. Ein leeres Gerät beginnt NUR mit dem geteilten Getränk; „Nein, danke“ gibt dort den gewöhnlichen Start. */
+let empfang = null;
+const empfangGesehen = new Set();
+const empfKat = (r) => scanKats().some((c) => c.id === r.cat) ? r.cat : '';
+async function empfangen(adresse, { leer = false, keineApp = false } = {}) {
+  const schluessel = String(adresse).replace(/^.*?(#share=|[?&]share=)/, ''); if (empfangGesehen.has(schluessel)) return; empfangGesehen.add(schluessel);
   let r = null; try { r = await ausTeilLink(adresse); } catch (e) { r = null; }
-  if (!r || !r.name) return melde(L('Der geteilte Link ließ sich nicht lesen', 'The shared link could not be read'));
-  editor({ ...getraenkAusRezept({ ...r, cat: scanKats().some((c) => c.id === r.cat) ? r.cat : '' }), hinweis: L('Geteiltes Getränk. Bitte prüfen.', 'Shared drink. Please check.') }, true);
+  if (!r || !r.name) { if (leer) await empfangLeerStart(); return melde(L('Der geteilte Link ließ sich nicht lesen', 'The shared link could not be read')); }
+  empfang = { r, leer };
+  const nZ = (r.ings || []).length, nS = (r.steps || []).length;
+  let appKnopf = '';
+  if (!PRO && /Android/i.test(navigator.userAgent) && !keineApp) {
+    let aus = null; try { aus = await ausgabeLaden(); } catch (e) { aus = null; }
+    const ad = String(adresse), i = /^https?:/.test(ad) ? ad.indexOf('#share=') : -1, rueck = i < 0 ? '' : ad.slice(0, i).replace(/[?#].*$/, '') + '?keine-app' + ad.slice(i);   /* aus der Adresse, nicht aus location: die ist schon aufgeräumt */
+    const h = aus && aus.teilen && aus.teilen.schema && i >= 0 ? appLink(ad, aus.teilen.schema, rueck) : '';
+    if (h) appKnopf = `<div class="reihe"><a class="knopf hell" id="empf-app" href="${esc(h)}">${L('In meiner App öffnen', 'Open in my app')}</a></div>`;
+  }
+  Z.fenster = { titel: L('Getränk empfangen', 'Drink received'), fest: true, kopfHtml: `<h2>${L('Getränk empfangen', 'Drink received')}</h2>`,
+    html: `<div id="empfang"><p class="ftext empf-name"><b>${esc(r.name)}</b></p><p class="ftext empf-umfang">${fuelle(L('{0} Zutaten · {1} Schritte', '{0} ingredients · {1} steps'), nZ, nS)}</p>
+${keineApp ? `<p class="hinweis" id="empf-keine-app">${I('info')}${L('Die App ist auf diesem Gerät nicht installiert. Du kannst das Getränk hier im Browser übernehmen.', 'The app is not installed on this device. You can add the drink here in the browser.')}</p>` : ''}
+${appKnopf}<div class="reihe ende"><button class="knopf hell" data-a="empf-nein">${L('Nein, danke', 'No, thanks')}</button><button class="knopf hell" data-a="empf-ansehen">${L('Erst ansehen', 'Look first')}</button><button class="knopf" data-a="empf-ja">${L('Ins Buch übernehmen', 'Add to my book')}</button></div></div>` };
+  zeichne();
+}
+async function appStartLink() {
+  try { const app = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App; if (!PRO || !app || !app.getLaunchUrl) return ''; const u = await app.getLaunchUrl(); return u && u.url && teilLinkIn(u.url) ? u.url : ''; } catch (e) { return ''; }
+}
+function appLinksHoeren() {
+  try { const app = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App; if (PRO && app && app.addListener) app.addListener('appUrlOpen', (d) => { if (d && d.url && teilLinkIn(d.url)) empfangen(d.url); }); } catch (e) { /* ohne Plugin kein Weg in die App */ }
+}
+async function empfangLeerStart() { await startGetraenke(); sichern(); zeichne(true); }
+function empfangUebernehmen() {
+  const e = empfang; empfang = null; Z.fenster = null; if (!e) return zeichne();
+  const r = G.getraenkNormalisieren({ ...getraenkAusRezept({ ...e.r, cat: empfKat(e.r) }), id: A.getraenke.reduce((m, x) => Math.max(m, Number(x.id) || 0), 0) + 1, created: Date.now(), uid: G.neueUid(A.knoten) });
+  A.getraenke.unshift(r); sichern(); zeichne(true); melde(fuelle(L('„{0}“ ist im Buch', '“{0}” is in your book'), r.name));
+}
+function empfangAnsehen() {
+  const e = empfang; empfang = null; Z.fenster = null; if (!e) return zeichne();
+  editor({ ...getraenkAusRezept({ ...e.r, cat: empfKat(e.r) }), hinweis: L('Geteiltes Getränk. Bitte prüfen und speichern.', 'Shared drink. Please check and save.') }, true); zeichne();
 }
 /* Nährwerte und Rechtschreibung: je ein Aufruf an Claude (Kern: ki/helfer.mjs). Die KI schlägt vor, übernommen wird, was angehakt ist. */
 async function kiAmGetraenk(art) {
@@ -1524,6 +1565,9 @@ const TUN = {
   'ed-bildweg'() { Z.fenster.img = ''; $('#edbild').innerHTML = platzbild({ name: 'x' }); return false; },
   'ed-loeschen'() { const r = getr(Z.fenster.uid); frage(L('Getränk löschen', 'Delete drink'), fuelle(L('„{0}“ wird aus deiner Sammlung entfernt.', '“{0}” will be removed from your collection.'), esc(r.name)), L('Löschen', 'Delete'), () => { A.getraenke = A.getraenke.filter((x) => x.uid !== r.uid); (A.anlaesse || []).forEach((a) => { a.posten = a.posten.filter((p) => p.uid !== r.uid); }); sichern(); Z.fenster = null; Z.view = 'start'; Z.uid = null; melde(L('Gelöscht.', 'Deleted.')); }, true); return false; },
   'fenster-zu'() { Z.fenster = null; },
+  'empf-ja'() { empfangUebernehmen(); return false; },
+  'empf-ansehen'() { empfangAnsehen(); return false; },
+  'empf-nein'() { const e = empfang; empfang = null; Z.fenster = null; zeichne(); if (e && e.leer) empfangLeerStart(); return false; },
   /* R4 (wie im Rezeptbuch 0.15.2): die Sicherung über das Teilen-Menü des Geräts schicken (Quick Share, Bluetooth, E-Mail); geht das nicht, als Datei. */
   async 'sicherung-teilen'() { const d = new Date(), name = `mein-mixarium-${d.toISOString().slice(0, 10)}.json`, datei = new File([sicherungText()], name, { type: 'application/json' });
     if (!(navigator.canShare && navigator.canShare({ files: [datei] }))) { sichernDatei(); melde(L('Teilen geht hier nicht, die Sicherung liegt als Datei bei den Downloads.', 'Sharing is not possible here; the backup is in your downloads.')); return; }
@@ -1734,14 +1778,18 @@ async function start() {
   breitWar = breit();
   document.documentElement.lang = sprache(); await tabellenLaden();   /* vor dem ersten Zeichnen; für Deutsch und Englisch ist das nichts */
   hinweiseEinrichten(document, { aus: () => !!E.hinweiseAus });   // Hinweis-Blasen wie in der alten App (Kern 0.16), ausschaltbar
-  const geteilt = new URLSearchParams(location.search), geteilteAdresse = webAdresse(geteilt.get('url') || '') || webAdresse(geteilt.get('text') || '');   /* über „Teilen“ an die installierte App geschickt */
-  const geteiltesGetraenk = /^#share=/.test(location.hash) ? location.href : '';   /* Link aus einem QR-Code (Format der bisherigen App) */
+  const geteilt = new URLSearchParams(location.search);
+  /* Link aus einem QR-Code (Format der bisherigen App), aus „Teilen“ (Text mit dem Link) oder als Start-Adresse der APK (Schema) */
+  const teilAdresse = /^#share=/.test(location.hash) ? location.href : (['url', 'text', 'title'].map((k) => teilLinkIn(geteilt.get(k))).find(Boolean) || await appStartLink());
+  const geteilteAdresse = teilAdresse ? '' : (webAdresse(geteilt.get('url') || '') || webAdresse(geteilt.get('text') || ''));   /* über „Teilen“ an die installierte App geschickt */
+  let leerFuerTeil = false;
   if (location.search || location.hash) history.replaceState(history.state, '', location.pathname);
   zeichne(true);
   $('#start').remove();
   if (geteilteAdresse) { Z.web = { adresse: geteilteAdresse, text: '', stand: '', seitentext: '' }; neuBlatt('web'); }
-  if (erster) { try { await ausAlterApp(true); } catch (e) { /* nichts Altes da */ } if (!A.getraenke.some(G.istSichtbar) && !geteilt.has('leer')) await startGetraenke(); sichern(); zeichne(true); lager.dauerhaft(); }
-  if (geteiltesGetraenk) await geteiltOeffnen(geteiltesGetraenk);
+  if (erster) { try { await ausAlterApp(true); } catch (e) { /* nichts Altes da */ } if (!A.getraenke.some(G.istSichtbar) && !geteilt.has('leer')) { if (teilAdresse) leerFuerTeil = true; else await startGetraenke(); } sichern(); zeichne(true); lager.dauerhaft(); }
+  if (teilAdresse) await empfangen(teilAdresse, { leer: leerFuerTeil, keineApp: geteilt.has('keine-app') });
+  appLinksHoeren();
   ZU.altTresor().catch(() => {});   /* Tresor-Stände der bisherigen App, einmal; dort wird nur gelesen */
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
