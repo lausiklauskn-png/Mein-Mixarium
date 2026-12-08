@@ -4,7 +4,7 @@
 // Geprüft:
 //  A · Computer-Browser (Chrome): der Ordner ist ein echter Ordner der Dateisystem-API (Origin Private File System), showDirectoryPicker
 //      gibt ihn zurück. Satz vor der Wahl (wortgleich wie im Rezeptbuch) · Sichern legt in <Ordner>/Mein Mixarium/Sicherungen ab, kein
-//      Download · automatisch im Leerlauf, zehn bleiben, von Hand gespeicherte bleiben, der Ordner des Rezeptbuchs bleibt unberührt ·
+//      Download · automatisch im Leerlauf, fünf bleiben (bis Kern 0.44 zehn; Klaus 08.12.2026, Bibliothek), von Hand gespeicherte bleiben, der Ordner des Rezeptbuchs bleibt unberührt ·
 //      einzelne Getränke je Datei unter „Getränke“, Doppelte mit Zusatz · „Sicherung einspielen“ zeigt die Dateien, neueste zuerst, getrennt ·
 //      „Ersetzen“ mit einem einzelnen Getränk lässt Getränkekarten und eigene Kategorien stehen · nach dem Neuladen gemerkt · ohne Ordner
 //      lädt der Start den Kern-Baustein nicht.
@@ -78,12 +78,12 @@ try {
     ok((await zeile(p)).includes('„Tresor“'), 'der Name des Ordners steht da', await zeile(p));
     /* fertig ist die automatische erst, wenn sie Inhalt hat und das Aufräumen durch ist. Gewartet wird in Node: ein waitForFunction mit
        async-Prüfung ist sofort „wahr“ (eine Zusage ist ein Objekt) – im Rezeptbuch war der Wächter so zuerst blind. */
-    const autoFertig = async (ms) => { for (const t0 = Date.now(); Date.now() - t0 < ms; await warte(300)) { const i = await ordnerInhalt(p), a = Object.keys(i).filter((x) => x.startsWith(S) && AUTO.test(x)); if (a.some((x) => !x.includes('2026-01-') && i[x].length > 0) && a.length <= 10) return true; } return false; };
+    const autoFertig = async (ms) => { for (const t0 = Date.now(); Date.now() - t0 < ms; await warte(300)) { const i = await ordnerInhalt(p), a = Object.keys(i).filter((x) => x.startsWith(S) && AUTO.test(x)); if (a.some((x) => !x.includes('2026-01-') && i[x].length > 0) && a.length <= 5) return true; } return false; };
     ok(await autoFertig(15000), 'kurz nach der Wahl: eine automatische Sicherung im Leerlauf');
     let inh = await ordnerInhalt(p);
     const auto = Object.keys(inh).filter((x) => x.startsWith(S) && AUTO.test(x));
-    ok(auto.length === 10, 'zehn automatische bleiben', String(auto.length) + ' ' + auto.map((x) => x.slice(S.length) + ':' + inh[x].length).join(', '));
-    ok(!(S + 'Mein Mixarium 2026-01-01 12-00 (auto).json' in inh) && !(S + 'Mein Mixarium 2026-01-02 12-00 (auto).json' in inh) && (S + 'Mein Mixarium 2026-01-03 12-00 (auto).json' in inh), 'die zwei ältesten automatischen sind gelöscht');
+    ok(auto.length === 5, 'fünf automatische bleiben', String(auto.length) + ' ' + auto.map((x) => x.slice(S.length) + ':' + inh[x].length).join(', '));
+    ok(!(S + 'Mein Mixarium 2026-01-01 12-00 (auto).json' in inh) && !(S + 'Mein Mixarium 2026-01-07 12-00 (auto).json' in inh) && (S + 'Mein Mixarium 2026-01-08 12-00 (auto).json' in inh), 'die sieben ältesten automatischen sind gelöscht');
     ok(S + 'Mein Mixarium 2025-12-24 18-00.json' in inh, 'die von Hand gespeicherte bleibt, auch wenn sie älter ist');
     ok('Mein Rezeptbuch/Sicherungen/fremd.json' in inh, 'der Ordner des Rezeptbuchs im selben Tresor bleibt unberührt');
     const neuAuto = auto.find((x) => !x.includes('2026-01-')); let a = null; try { a = JSON.parse(inh[neuAuto]); } catch { /* bleibt null */ }
@@ -121,7 +121,7 @@ try {
     console.log('   Sicherung einspielen');
     await einstellungen(p); await p.click('.ezeile[data-a=einspielen]'); await p.waitForSelector('[data-teil=sicherungen]', { timeout: 5000 }).catch(() => {});
     const sl = await p.locator('[data-teil=sicherungen] [data-a=to-lesen]').evaluateAll((l) => l.map((x) => x.dataset.name));
-    ok(sl.length === 12 && sl[0] === hand[0].slice(S.length), 'Sicherungen: alle zwölf, die neueste zuerst', `${sl.length} · ${sl[0]}`);
+    ok(sl.length === 7 && sl[0] === hand[0].slice(S.length), 'Sicherungen: alle sieben, die neueste zuerst', `${sl.length} · ${sl[0]}`);
     ok(!sl.includes('fremd.json'), 'die Sicherungen des Rezeptbuchs stehen nicht darin');
     ok(await p.locator('[data-teil=rezepte] [data-a=to-lesen]').count() === 3, 'einzelne Getränke getrennt darunter', String(await p.locator('[data-teil=rezepte] [data-a=to-lesen]').count()));
     ok(await p.locator('.fenster [data-a=einspielen-datei]').count() === 1, 'der Dateiwähler bleibt als zweiter Weg');

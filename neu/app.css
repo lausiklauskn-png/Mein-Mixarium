@@ -1259,3 +1259,22 @@ h1,h2,h3,p{margin:0}
 .mx .ftext.pq-stand[data-passt="nein"]{color:#a43030}
 .mx.dunkel .ftext.pq-stand[data-passt="nein"]{color:#ff9d9d}
 .mx .empf-liste{max-height:40vh;overflow-y:auto;margin:6px 0 10px;padding-left:20px;color:var(--ink)}
+/* Bibliothek in der Navi (Klaus 08.12.2026, wie Mein Rezeptbuch 0.30.0): aufklappbar, schmale Knöpfe je Buch, Ziehen zum Umsortieren */
+.mx .bib{display:grid;gap:2px}
+.mx .bib-kopf .bib-pf{margin-left:auto;width:14px;height:14px;transform:rotate(180deg);transition:transform .16s ease;opacity:.7}
+.mx .bib.auf .bib-kopf .bib-pf{transform:none}
+.mx.breit .nav .bib-kopf{display:flex;gap:11px;align-items:center;padding:8px 10px;font-size:13.5px;border-radius:12px;color:var(--muted);width:100%}
+.mx.breit.navzu .nav .bib-kopf>span,.mx.breit.navzu .nav .bib-pf,.mx.breit.navzu .nav .bib-inhalt{display:none}
+.mx .bib-inhalt{display:grid;gap:2px;padding:2px 0 6px 10px;max-width:230px}
+.mx .bib-liste{display:grid;gap:2px}
+.mx .bib-buch{display:flex;align-items:center;gap:2px;border-radius:8px}
+.mx .bib-griff{flex:none;width:14px;align-self:stretch;cursor:grab;touch-action:none;border-radius:6px;background:radial-gradient(circle,currentColor 1.2px,transparent 1.6px) 0 0/7px 6px;opacity:.45}
+.mx .bib-buch .bib-b,.mx .fl-knoepfe .bib-buch .bib-b{flex:1;min-width:0;min-height:30px;padding:3px 8px;border-radius:8px;font-size:13px;font-weight:500;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;-webkit-user-select:none;user-select:none}
+.mx .bib-buch .bib-b[aria-current]{background:linear-gradient(120deg,var(--kn1),var(--kn2));color:var(--knt);font-weight:600}
+.mx .bib-buch.zieht{opacity:.55;outline:2px dashed var(--akz)}
+.mx .bib-buch.davor{box-shadow:0 -3px 0 var(--akz)}
+.mx .bib-buch.dahinter{box-shadow:0 3px 0 var(--akz)}
+.mx .bib-satz{font-size:12.5px;line-height:1.35;margin:2px 4px;white-space:normal;opacity:.85;max-width:220px}
+.mx .bib-fuss{display:flex;flex-wrap:wrap;gap:2px;margin-top:2px}
+.mx .bib-k,.mx .fl-knoepfe .bib-k{display:flex;align-items:center;gap:6px;min-height:30px;padding:2px 8px;border-radius:8px;font-size:12.5px;font-weight:500;white-space:nowrap}
+.mx .bib-k .ico{width:15px;height:15px}

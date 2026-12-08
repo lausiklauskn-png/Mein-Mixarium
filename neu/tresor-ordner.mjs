@@ -91,7 +91,7 @@ export function tresorTeil(h) {
       melde(r.namen.length === 1 ? fuelle(L('Gespeichert: {0}', 'Saved: {0}'), r.namen[0]) : fuelle(L('{0} Getränke im Tresor-Ordner gespeichert', '{0} drinks saved in the vault folder'), r.namen.length)); }
     catch (f) { melde(fuelle(L('Speichern ging nicht: {0}', 'Saving failed: {0}'), String((f && f.message) || f))); }
   }
-  /* Automatische Sicherung: höchstens einmal am Tag, nur nach einer Änderung, die letzten zehn bleiben (Kern). Läuft im Leerlauf, frühestens
+  /* Automatische Sicherung: höchstens einmal am Tag, nur nach einer Änderung, die letzten fünf bleiben (Kern; bis 0.44 zehn). Läuft im Leerlauf, frühestens
      einige Sekunden nach dem Start, und beim Verlassen der App – nie auf dem Weg zum ersten Bild. Ohne gewählten Ordner geschieht nichts
      (der Kern-Baustein wird dann gar nicht erst geladen). */
   let toAutoUhr = 0, toAutoLaeuft = false;
@@ -105,12 +105,13 @@ export function tresorTeil(h) {
   /* Leiste „Erste Schritte“ auf einem frischen Gerät: Ordner wählen und die neueste Komplett-Sicherung einspielen. */
   async function toWiederherstellen() {
     if (!(await toKlar())) return;
+    if (h.bibAngebot && await h.bibAngebot().catch(() => false)) return;   /* Bibliothek (08.12.2026): liegt dort ein Buch, wird es angeboten */
     let l; try { l = await TO.t.liste(); } catch (e) { l = { sicherungen: [] }; }
     const neu = l.sicherungen.find((x) => x.groesse > 0);   /* eine leere Datei (Schreiben unterbrochen) ist keine Sicherung */
     if (!neu) { melde(fuelle(L('Im Tresor-Ordner liegt noch keine Sicherung von {0}.', 'There is no backup of {0} in the vault folder yet.'), TO.t.ordner.app)); return toListeFenster(); }
     await toLesen('sicherungen', neu.name);
   }
-  return { bereit: () => tresorOrdnerBereit(), istBereit: toBereit, zeilen: toZeilen, waehlen: toWaehlen, klar: toKlar, liste: toListeFenster, lesen: toLesen, sichern: toSichern,
+  return { bereit: () => tresorOrdnerBereit(), istBereit: toBereit, t: () => TO.t, m: () => TO.m, stand: () => TO.stand, satz: toSatz, zeilen: toZeilen, waehlen: toWaehlen, klar: toKlar, liste: toListeFenster, lesen: toLesen, sichern: toSichern,
     getraenke: toGetraenkeFenster, getraenkeLos: toGetraenkeLos, autoPlanen: tresorAutoPlanen, auto: tresorAutoOrdner, wiederherstellen: toWiederherstellen, einzelText,
     alle: () => TR.liste.forEach((r) => TR.wahl.add(r.uid)), keine: () => TR.wahl.clear(), wahl: (x) => { if (x.checked) TR.wahl.add(x.value); else TR.wahl.delete(x.value); const a = document.querySelector('#to-anzahl'); if (a) a.textContent = toAnzahl(); } };
 }
