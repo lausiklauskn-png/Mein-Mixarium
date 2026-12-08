@@ -240,6 +240,19 @@ if (will(5)) {
   pruefe('„Ohne Alkohol“ ist an: kein Getränk mit Alkohol kommt ins Buch, auch nicht über seinen Ordner', w2[0] === 'Alle Getränke · 4' && !w2.some((x) => /Cocktails/.test(x)) && w2.includes('Rum-Ordner · 0') && ['Gurkenlimo', 'Holunderlimo', 'Minzwasser'].every((n) => ohne.html.includes(n)) && !ohne.html.includes('Rum-Punsch') && ohne.html.includes('4 Getränke') && /kein Getränk/.test(t2), w2.join(' | ') + ' · ' + t2);
   }
   await c.close();
+  /* Paket A (08.12.2026): mehr als 25 Getränke → Teile zu je 25, je Teil ein Druckauftrag mit „Teil n/m“; die Größe steht vorher da. */
+  ({ p, c } = await seite({ getraenke: Array.from({ length: 30 }, (_, i) => D(i + 1, 'Getränk ' + String(i + 1).padStart(2, '0'), { cat: 'limo' })) }));
+  if (!(await auf(p, 'pdf'))) pruefe('über 25 Getränke: Teile zu je 25 mit Größe', false, 'keine Zeile'); else {
+  await p.evaluate(() => { window.__gedruckt = 0; const alt = HTMLIFrameElement.prototype.__lookupGetter__('contentWindow'); Object.defineProperty(HTMLIFrameElement.prototype, 'contentWindow', { get() { const w = alt.call(this); if (w && this.hasAttribute('data-kern-druck')) w.print = () => { window.__gedruckt++; }; return w; } }); });
+  await p.click('[data-a=buch-los]'); await p.waitForSelector('[data-buch-teil]', { timeout: 10000 }).catch(() => {});
+  const tz = (await p.locator('[data-buch-teil]').allInnerTexts()).map((t) => t.replace(/\s+/g, ' ').trim());
+  pruefe('über 25 Getränke: zwei Teile, je Teil „Getränke von–bis“ und die Größe', tz.length === 2 && /Teil 1\/2 · Getränke 1–25 · [\d,.]+ (KB|MB)/.test(tz[0]) && /Teil 2\/2 · Getränke 26–30 · [\d,.]+ (KB|MB)/.test(tz[1]), tz.join(' | '));
+  const vor = await p.evaluate(() => window.__gedruckt || 0), t0 = Date.now(); await p.click('[data-a=buch-teil][data-n="1"]');
+  await bis(p, (n) => (window.__gedruckt || 0) > n, vor, 5000);
+  const t2 = await p.evaluate(() => { const f = document.querySelector('iframe[data-kern-druck]'); return f ? f.srcdoc : ''; });
+  pruefe('Teil 2/2 druckt mit „Teil 2/2“ im Titel und „Getränke 26–30“, nicht „Rezepte“', /<title>[^<]*Teil 2\/2<\/title>/.test(t2) && t2.includes('Getränke 26–30') && !t2.includes('Rezepte 26') && Date.now() - t0 < 5000, (/<title>([^<]*)/.exec(t2) || [])[1]);
+  }
+  await c.close();
 }
 
 if (will(6)) {

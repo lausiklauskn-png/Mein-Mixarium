@@ -807,6 +807,10 @@ export default {
   'Getränkebuch zum Blättern': '可翻阅的饮品书',
   'In dieser Auswahl ist kein Getränk': '此选择中没有饮品',
   'Buch wird gesetzt …': '正在排版 …',
+  '{0} in {1} Teilen (je bis zu 25). Jeder Teil ist ein eigener Druckauftrag – nacheinander drucken oder als PDF speichern.': '{0}，分为 {1} 部分（每部分最多 25 个）。每部分都是单独的打印任务：依次打印或保存为 PDF。',
+  'Teil {0}/{1} · Getränke {2}–{3} · {4}': '第 {0}/{1} 部分 · 饮品 {2}–{3} · {4}',
+  'Getränke {0}–{1}': '饮品 {0}–{1}',
+  'Buch · {0} · {1} · Druckdialog …': '书 · {0} · {1} · 打印对话框 …',
   'Buch gespeichert · {0}': '已保存 · {0}',
   /* neu/spracherkennung.mjs */
   'Modell erkennt …': '模型正在识别 …',

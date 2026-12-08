@@ -1782,3 +1782,16 @@ Plan-Platz, Anlässe); Doppel geben ihren Plan-Platz an das bleibende Getränk. 
 3 Sabotagen rot); `npm test` 234, Nachbarn grün (tresorordner 46, erste 19, pwa 101, menue 62, kosten 75). Alte App unangetastet (md5 gleich).
 ⚠ Am Gerät nicht gemessen; der Doppel-Weg ist nicht eigens geprobt.
 
+
+## 🖨 Drucken in der Android-App, Getränkebuch in Teilen (Paket A, 08.12.2026, PWA 10.0.0-vor72, Kern 0.44.0 per Pin)
+
+Klaus mit Rezeptbuch-APK 0.28.2: „Buch als PDF“ wartete über 300 s, kein Druckfenster; Drucken aus dem Rezept ging auch nicht. Das Mixarium hat
+denselben Weg: in der Android-WebView ist `window.print()` stumm, `drucke()` wartete auf `afterprint` (Frist 10 min).
+- **Kern 0.44.0** (Pin): `drucke()` geht in der APK ans Plugin „Drucken“, ohne Plugin sofort „Diese Fassung der App kann noch nicht drucken …“; im
+  Browser frei, sobald `print()` zurück ist. `buchTeile()` mit `bereichText` („Getränke 1–25“).
+- **Byte-gleich mit dem Rezeptbuch:** `paket/android/DruckenPlugin.java.vorlage`, `paket/android/nachbessern.mjs` (Schritt 11). Probe
+  `tests/getraenke/paket-android-drucken.test.mjs`.
+- **App:** `buchSetzen` (neu/zusatz.mjs): ein Teil → Meldung mit Größe, dann der Dialog; mehrere → Fenster „Teil 1/2 · Getränke 1–25 · … KB“ je Teil.
+- Probe `tests/smoke_neu_zusatz.mjs` Teil 5 (15 grün, +2 für die Teile); Gegenprobe von Hand: ein Druck statt Teile 2 ROT, ohne `bereichText` 1 ROT.
+  `npm test` 235 grün. Windows gemessen im Rezeptbuch (Electron, `print()` öffnet den Systemdialog).
+- ⚠ Am Gerät nicht gemessen, Gradle nicht gelaufen. Die alte App ist nicht angefasst.
