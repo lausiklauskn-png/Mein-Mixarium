@@ -11,6 +11,7 @@
 //      ein vorhandener Name wird nicht überschrieben. Geändert wird hier mit „Dazunehmen“ (das Mixarium hat kein „Beispiele entfernen“).
 //  B · Frisches Gerät: Erste Schritte → Tresor-Ordner wählen und wiederherstellen → das Buch wird angeboten und geöffnet.
 //  C · Handy-Browser ohne Ordnerwahl: ein ehrlicher Satz.  D · breiter Schirm: die Bibliothek in der Seitenleiste.
+//  F · Umbenennen (Paket H): Tipp → „Umbenennen“, Rechtsklick; eine Datei, Inhalt gleich, Folge und offenes Buch ziehen mit, Doppelname → nichts.
 //  E · APK mit gestellter Brücke (Plugin TresorOrdner): zweimal speichern → dieselbe Datei, kein „ (2)“.
 // Aufruf: node tests/smoke_neu_bibliothek.mjs   Schlusszeile „N grün · M ROT“. WURZEL=<Pfad> misst eine Kopie. Am Gerät NICHT gemessen.
 import { createRequire } from 'node:module';
@@ -63,6 +64,8 @@ const kopien = (inh) => Object.keys(inh).filter((x) => x.startsWith(S) && / \(ko
 const buchVon = (t, namen) => JSON.stringify({ ...t, recipes: namen.map((n, i) => ({ ...t.recipes[i], uid: 'b-' + n.replace(/\W/g, '') + '-' + i, name: n, img: '', bildNach: '', dbSource: '', dbId: '', ings: [{ id: 1, amt: String(10 + i), unit: 'cl', name: 'Zutat für ' + n, note: '', ck: false }], steps: ['Mixen ' + n] })) });
 /* Die Doppel-Prüfung nach dem Einspielen darf ein Fenster öffnen – das ist ihr Weg, nicht der dieser Probe: zu. */
 const doppelZu = async (p) => { await warte(900); const f = p.locator('.fenster[aria-label^="Mögliche Doppel"] [data-a=fenster-zu]'); if (await f.count()) await f.first().click(); };
+/* Ein Knopf, den es nicht gibt, ist eine rote Zeile mit dem Namen der Zusicherung – kein 30-s-Absturz. */
+const klick = async (p, sel, t) => { const da = await p.locator(sel).count() > 0; if (!da) ok(false, t, sel + ' fehlt'); else await p.click(sel); return da; };
 const reihe = (p) => p.evaluate(() => [...document.querySelectorAll('.fl-leiste .bib-b')].map((b) => b.textContent).join('|'));
 
 try {
@@ -176,6 +179,7 @@ try {
         if (m === 'lies') return dateien[o.pfad] == null ? {} : { text: dateien[o.pfad] };
         if (m === 'schreibe') { dateien[o.pfad] = o.text; return { ok: true }; }
         if (m === 'loesche') { const da = o.pfad in dateien; delete dateien[o.pfad]; return { geloescht: da }; }
+        if (m === 'verschiebe') { if (!(o.von in dateien) || o.nach in dateien) throw new Error('Dort liegt schon eine Datei'); dateien[o.nach] = dateien[o.von]; delete dateien[o.von]; window.__rufe.push('verschiebe ' + o.von + ' → ' + o.nach); return { ok: true }; }
         return {}; } };
     });
     const p = await k.newPage(); p.on('pageerror', (e) => fehler.push(e.message)); await p.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
@@ -190,6 +194,62 @@ try {
     ok(await bis(p, () => JSON.parse(window.__dateien['Mein Mixarium/Bibliothek/Limos.json'] || '{"recipes":[]}').recipes.some((r) => r.name === 'Extra Eins')), 'APK: das Buch wird über das Plugin überschrieben');
     const schreib = await p.evaluate(() => window.__rufe.filter((x) => x.startsWith('schreibe') && x.includes('/Bibliothek/')));
     ok(schreib.length >= 2 && schreib.every((x) => x === 'schreibe Mein Mixarium/Bibliothek/Limos.json'), 'immer dieselbe Datei, nie „ (2)“', schreib.join(' · '));
+    /* umbenennen in der APK: über TresorOrdner.verschiebe (gibt es seit den Bons) */
+    await zurueck(p); await leisteAuf(p); await bibAuf(p); await p.click('.fl-leiste .bib-b[data-buch=Limos]');
+    if (await klick(p, '.fenster [data-a=bib-umbenennen]', 'APK: im Fenster steht „Umbenennen“')) { await p.fill('#bib-umname', 'Limonaden'); await p.click('.fenster [data-a=bib-umbenennen-los]'); }
+    ok(await bis(p, () => window.__rufe.includes('verschiebe Mein Mixarium/Bibliothek/Limos.json → Mein Mixarium/Bibliothek/Limonaden.json')), 'APK: umbenennen geht über TresorOrdner.verschiebe', (await p.evaluate(() => window.__rufe.filter((x) => x.startsWith('verschiebe')))).join(' · '));
+    ok(await bis(p, () => Object.keys(window.__dateien).filter((x) => x.includes('/Bibliothek/')).sort().join('|') === 'Mein Mixarium/Bibliothek/Extra.json|Mein Mixarium/Bibliothek/Limonaden.json'), 'APK: „Limonaden.json“ da, „Limos.json“ weg', await p.evaluate(() => Object.keys(window.__dateien).join(' | ')));
+    await k.close(); }
+
+  console.log('F · Umbenennen (Paket H, Klaus 08.12.2026: „Mix Rezepte mit Getränken“ ließ sich nicht umbenennen)');
+  { const { p, k } = await geraet();
+    await p.goto(ORT); await p.waitForSelector('.karte', { timeout: 30000 }); await bibAuf(p);
+    await p.click('.fl-leiste .bib-inhalt [data-a=bib-ordner]'); await p.click('.fenster [data-a=fenster-ja]'); await warte(400); await bibAuf(p);
+    await p.click('.fl-leiste [data-a=bib-neu]'); await p.fill('#bib-name', 'Mix Rezepte mit Getränken'); await p.click('.fenster [data-a=bib-neu-los]');
+    const M = B + 'Mix Rezepte mit Getränken.json', AP = B + 'Aperitivo.json';
+    let inh = {}; await bisNode(async () => (inh = await ordnerInhalt(p))[M], 8000);
+    const t = JSON.parse(inh[M]);
+    await legeAb(p, B + 'Extra.json', buchVon(t, ['Nebelgrün Eins'])); await legeAb(p, B + 'Suppen.json', buchVon(t, ['Glimmerkraut Eins'])); await legeAb(p, B + 'Zucker.json', buchVon(t, ['Sternfaden Eins', 'Sternfaden Zwei']));
+    await leisteAuf(p); await p.click('.fl-leiste .bib-kopf'); await bibAuf(p); await p.waitForSelector('.fl-leiste .bib-b[data-buch=Extra]', { timeout: 8000 }).catch(() => {});
+    /* eine Änderung, beim Verlassen gespeichert: das legt die Sicherheitskopie unter dem ALTEN Namen an */
+    await p.click('.fl-leiste .bib-b[data-buch=Extra]'); await p.click('.fenster [data-a=bib-dazu]'); await doppelZu(p); await verlassen(p);
+    ok(await bisNode(async () => kopien(inh = await ordnerInhalt(p)).some((x) => x.includes('Mix Rezepte mit Getränken (kopie)')), 6000), 'vorher: eine Sicherheitskopie unter dem alten Namen', kopien(inh).join(', '));
+    await zurueck(p); await bisNode(async () => anzahl((inh = await ordnerInhalt(p))[M]) === anzahl(JSON.stringify(t)) + 1, 6000);
+    const kopieAlt = kopien(inh).find((x) => x.includes('Mix Rezepte mit Getränken (kopie)')), inhaltAlt = inh[M];
+    await leisteAuf(p); await bibAuf(p);
+    ok(await reihe(p) === 'Extra|Mix Rezepte mit Getränken|Suppen|Zucker', 'vier Bücher', await reihe(p));
+    { const g = await p.locator('.fl-leiste .bib-buch[data-buch=Zucker] .bib-griff').boundingBox(), z = await p.locator('.fl-leiste .bib-buch[data-buch="Mix Rezepte mit Getränken"]').boundingBox();
+      await p.mouse.move(g.x + g.width / 2, g.y + g.height / 2); await p.mouse.down(); await p.mouse.move(g.x + 4, z.y + 4, { steps: 6 }); await p.mouse.up(); }
+    ok(await bis(p, () => [...document.querySelectorAll('.fl-leiste .bib-b')].map((b) => b.textContent).join('|') === 'Extra|Zucker|Mix Rezepte mit Getränken|Suppen'), 'gezogen: Extra | Zucker | Mix | Suppen', await reihe(p));
+    await warte(500);
+    await p.click('.fl-leiste .bib-b[data-buch="Mix Rezepte mit Getränken"]');
+    ok(await p.locator('.fenster [data-a=bib-umbenennen]').count() === 1, 'ein Tipp aufs offene Buch bietet „Umbenennen“ an');
+    if (await klick(p, '.fenster [data-a=bib-umbenennen]', '„Umbenennen“ antippen')) {
+      ok(await p.inputValue('#bib-umname') === 'Mix Rezepte mit Getränken', 'das Feld trägt den alten Namen');
+      await p.fill('#bib-umname', 'Aperitivo'); await p.click('.fenster [data-a=bib-umbenennen-los]'); }
+    ok(await bisNode(async () => /„Mix Rezepte mit Getränken“ heißt jetzt „Aperitivo“/.test(await toast(p)), 6000), 'die Meldung sagt es', await toast(p));
+    inh = await ordnerInhalt(p);
+    ok(Object.keys(inh).filter((x) => x.startsWith(B)).sort().join(' | ') === [AP, B + 'Extra.json', B + 'Suppen.json', B + 'Zucker.json'].join(' | '), 'genau eine Datei mit dem neuen Namen, die alte ist weg', Object.keys(inh).filter((x) => x.startsWith(B)).join(' | '));
+    ok(inh[AP] === inhaltAlt, 'der Inhalt ist Byte für Byte derselbe');
+    ok(!!inh[kopieAlt], 'die Sicherheitskopie unter dem alten Namen bleibt', String(kopieAlt));
+    await leisteAuf(p); await bibAuf(p);
+    ok(await bis(p, () => [...document.querySelectorAll('.fl-leiste .bib-b')].map((b) => b.textContent).join('|') === 'Extra|Zucker|Aperitivo|Suppen'), 'die Folge zieht mit: Aperitivo an der Stelle von Mix', await reihe(p));
+    ok(await bis(p, () => document.querySelector('.fl-leiste .bib-b[aria-current]')?.textContent === 'Aperitivo'), 'das offene Buch heißt jetzt Aperitivo');
+    /* danach eine echte Änderung (Zucker dazunehmen) und gespeichert: in die NEUE Datei, die alte entsteht nicht wieder */
+    await p.click('.fl-leiste .bib-b[data-buch=Zucker]'); await p.click('.fenster [data-a=bib-dazu]'); await doppelZu(p);
+    const n1 = await karten(p); await verlassen(p);
+    ok(await bisNode(async () => anzahl((inh = await ordnerInhalt(p))[AP]) === n1, 6000), 'danach gespeichert: in die neue Datei', String(anzahl(inh[AP])) + ' statt ' + n1);
+    ok(!inh[M], 'beim nächsten Speichern entsteht die alte Datei nicht wieder', Object.keys(inh).filter((x) => x.startsWith(B)).join(' | '));
+    await zurueck(p);
+    await p.reload(); await p.waitForSelector('.karte', { timeout: 30000 }); await bibAuf(p);
+    ok(await bis(p, () => [...document.querySelectorAll('.fl-leiste .bib-b')].map((b) => b.textContent).join('|') === 'Extra|Zucker|Aperitivo|Suppen'), 'nach dem Neuladen: Folge gleich', await reihe(p));
+    ok(await bis(p, () => document.querySelector('.fl-leiste .bib-b[aria-current]')?.textContent === 'Aperitivo'), 'nach dem Neuladen: Aperitivo ist offen');
+    const vorher = JSON.stringify(Object.entries(await ordnerInhalt(p)).filter(([x]) => x.startsWith(B)));
+    await p.click('.fl-leiste .bib-b[data-buch=Suppen]', { button: 'right' });
+    ok(await bis(p, () => document.querySelector('#bib-umname')?.value === 'Suppen'), 'Rechtsklick (Maus) öffnet „Buch umbenennen“');
+    if (await p.locator('#bib-umname').count()) { await p.fill('#bib-umname', 'zucker'); await p.click('.fenster [data-a=bib-umbenennen-los]'); }
+    ok(await bis(p, () => document.querySelector('#bib-da')), 'vergebener Name: es wird gefragt');
+    ok(JSON.stringify(Object.entries(await ordnerInhalt(p)).filter(([x]) => x.startsWith(B))) === vorher, 'und nichts geändert, nichts überschrieben');
     await k.close(); }
 
   ok(!fehler.length, 'keine Fehler in der Konsole', fehler.slice(0, 3).join(' | '));
