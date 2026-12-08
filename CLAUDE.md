@@ -1868,7 +1868,8 @@ Zahl-Pillen (13 an „Getränke“, 2 an „Labor“) **verdecken das Symbol** �
   in der fliegenden Leiste ebenso rechts. Gemessen wird, dass sich die Rechtecke von Zahl und Symbol nicht schneiden.
 - **Erste Schritte:** „Aus dem Tresor holen“ / „Tresor-Ordner wählen“ (die lange Erklärung als `title`), Text bricht um statt abgeschnitten zu werden.
   Wie im Rezeptbuch: Androids Schriftgröße vergrößert die Schrift, nicht die Kacheln; die Probe stellt 130/150 % nach.
-- Proben: `tests/smoke_neu_navi.mjs` **55 grün** (auf main 8 grün · 11 ROT), Gegenprobe `tests/gegenprobe_navi.mjs` (`NUR_ANKER=1`, `NUR_FALL=…`).
-  Nachbarn grün: bibliothek 40, erste 19, menue 62, zusatz 92, tresorordner 46, `npm test` 246. Wie auf main: `smoke_neu_ansicht` 2 ROT, `smoke_neu_ordner` 1 ROT.
+- Proben: `tests/smoke_neu_navi.mjs` **55 grün** (auf main 8 grün · 11 ROT), Gegenprobe `tests/gegenprobe_navi.mjs` (`NUR_ANKER=1`, `NUR_FALL=…`)
+  **22 gefangen · 0 durchgerutscht · 0 aus falschem Grund · 0 tote Anker** (der Lauf davor: 22 · 1 durchgerutscht – die Klick-Sperre, jetzt raus).
+  Nachbarn grün: bibliothek 40, erste 19, menue 62, zusatz 92, druck_seiten 19, tresorordner 46, `npm test` 246. Wie auf main: `smoke_neu_ansicht` 2 ROT, `smoke_neu_ordner` 1 ROT.
 - ⚠ **Benannte Grenzen:** am Gerät nicht gemessen; Androids Schriftgröße ist nachgestellt · Kreativbuch/Food-Zine gibt es hier nicht · der Wochenplan hat
   hier keinen Druck (nicht Teil des Auftrags) · die alte App ist nicht angefasst.
