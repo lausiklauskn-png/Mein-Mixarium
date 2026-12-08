@@ -1725,3 +1725,36 @@ Auch von meinem Mixarium.“* Vorher landete jede Sicherung im Download-Ordner (
 - ⚠ **Benannte Grenzen:** am Gerät und unter Windows nicht gemessen, Gradle nicht gelaufen · eine ältere APK sagt „Diese Fassung … kennt den Tresor-Ordner
   noch nicht“ · im Browser entsteht eine Datei beim Schreiben erst leer (das Wiederherstellen überspringt leere) · die alte App (`index.html` / QC) ist
   nicht angefasst, md5 beider gleich.
+
+## 🧮 „Quanto costa?“ – Kosten je Getränk, Bons vom Scanner (Klaus 01.12./07.12.2026, PWA 10.0.0-vor70, Kern 0.43.1 wie Mein Rezeptbuch 0.28.1)
+
+- **Knopf** am Getränk (`.rz-aktion [data-a=kosten]`, nur das Symbol `rechner`, „Quanto costa?“ nur als `title`/`aria-label`). Tipp → eigenes Fenster je
+  Getränk (`neu/kosten.mjs`, erst beim Tipp geladen): Zutaten mit Mengen für die Portionen, je Zutat Packung („0,7 l“) und Preis; nur der verbrauchte
+  Anteil zählt (Kern `modell/kosten.mjs`). Ohne Menge (Eiswürfel) ein geschätzter Anteil („ca.“), fehlt die Packung: „Packung?“.
+- Fenster zu → Verlauf mit Datum, am Getränk nur der Wert (`.kosten-zeile`: „Kosten ca. 4,91 € · 4 Portionen · 1,23 € pro Portion · vorher … · +x % ·
+  2 Zutaten ohne Preis“). Wochenplan je Getränk (für `r.servings`, der Plan hier kennt keine Portionen je Tag) und die Woche; Druck über `gm-drucken`.
+  Beides im Rechner abwählbar. `r.kosten` steht in Sicherung und Tresor, **nicht** im QR-Code (gemessen).
+- **Einkauf** getippt oder diktiert, **Bons** aus `<Tresor>/Bons/` (PDF mit Textebene oder .txt) oder über „Teilen“/„Öffnen mit“ (APK); „1 neuer Bon“
+  im Leerlauf und beim Zurückkommen (`E.bonsGesehen`); nach dem Zuordnen nach `Bons/erledigt/`. KI nur auf Knopfdruck, nur Text, Halt bei Anweisungen.
+- **Bar-Wörter in `getraenke/kosten.mjs`, NICHT im Kern** (`BAR_VERWANDT`, Bacardi → Rum, Selters → Soda …): nur Vorschläge, sicher bleibt, was der Kern sagt.
+- ⚠ **Hier zeichnet jede Meldung die ganze Seite neu.** Das Fenster zeichnet sich deshalb aus dem Zustand (Getter `html`), liest vorher den getippten
+  Einkauf aus dem Feld, und geschlossen wird über `zu` am Fenster: `zeichne()` ruft es, sobald ein anderes oder kein Fenster dasteht.
+- ⚠ **`data-d` heißt im Mixarium „Getränk öffnen“.** Die Portionen-Knöpfe aus der Vorlage (`data-d="1"`) schlossen das Fenster; sie heißen `data-schritt`.
+  Gefunden von der Probe.
+- **Einzeldatei:** nicht auf den Kern umgestellt – das Mixarium nutzt `sicherung/sicherung.mjs` des Kerns nicht (eigenes Format). `einzelText` +
+  `ersetzeSammlung` mit `einzeln` verhalten sich wie Kern 0.43.1.
+- **Lighthouse** (lokaler gzip-Server ohne Cache-Kopfzeilen, `/Mein-Mixarium/neu/index.html`, je 5 Läufe abwechselnd, Median; vorher = `origin/main` ec0eb79):
+
+  | | Leistung | LCP | FCP | CLS | TBT | Bytes |
+  |---|---|---|---|---|---|---|
+  | Handy vorher | 80 | 5369 ms | 1507 ms | 0 | 0 ms | 550 KiB |
+  | Handy nachher | 80 | 5371 ms | 1401 ms | 0 | 0 ms | 554 KiB |
+  | Computer vorher | 98 | 1172 ms | 366 ms | 0 | 0 ms | 550 KiB |
+  | Computer nachher | 98 | 1187 ms | 366 ms | 0 | 0 ms | 554 KiB |
+
+  Barrierefreiheit 100/100. Kein Kosten-Baustein im Bericht (beim Start nicht geladen). LCP-Unterschiede liegen in der Streuung (Computer vorher 1158–1186, nachher 1145–1195).
+- Proben: `tests/getraenke/kosten.test.mjs` (5) · `tests/smoke_neu_kosten.mjs` (**75 grün**, `WFPDF_KLON=…`) · Gegenprobe `tests/gegenprobe_kosten.mjs` (27 Fälle, `NUR_ANKER=1`, `NUR_FALL=…`).
+- ⚠ **Benannte Grenzen:** am Gerät, unter Windows und mit echten Bons nicht gemessen; Gradle nicht gelaufen · „6 Blatt Minze“ gegen „1 Bund“ zählt der Kern
+  beide als Stück (1 Bund = 1 Blatt) · `STUECK_G` des Kerns kennt Minze, Ananas, Maracuja nicht (dann „Packung in Stück angeben“) · ohne Netz zu
+  `/Workflow-PDF/vendor/` liest die App kein PDF (dann .txt) · eine ältere APK meldet „Diese Fassung … kann Bons noch nicht lesen“. Alte App (`index.html`/QC)
+  nicht angefasst, md5 gleich.
