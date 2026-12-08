@@ -44,7 +44,7 @@ import { handbuch } from './handbuch.mjs';
 import { installation, istApple, aktualisieren, imPaket } from '../kern/oberflaeche/app-pflege.mjs';
 import { updateFahne } from '../kern/oberflaeche/update-fahne.mjs';
 import { vollbildSetzen } from '../kern/oberflaeche/vollbild.mjs';
-import { dateiSpeichern, dateiTeilen, dateiBruecke, dateiEingangHoeren } from '../kern/oberflaeche/dateiausgabe.mjs';
+import { dateiSpeichern, dateiTeilen, dateiBruecke, dateiEingangHoeren, teileText, kannTextTeilen } from '../kern/oberflaeche/dateiausgabe.mjs';
 
 /* Kategorien und Einkauf aus dem Küchen-Kern (ab 10.0.0-vor8), mit den Getränke-Kategorien und -Warengruppen dieser Ausgabe.
    Eine mitgebrachte Kennung (z. B. „vorsp“ aus einem Rezeptbuch-Paket) trägt den Namen aus der Familie, nie die rohe Kennung. */
@@ -1343,7 +1343,7 @@ async function qrFenster() {
   if (!link || !passtInQr(link, 'L')) return melde(L('Zu lang für einen QR-Code', 'Too long for a QR code'));
   Z.teil = link; Z.teilTitel = v.name;
   Z.fenster = { titel: v.name, kopfHtml: `<h2 class="mit-frag">${I('qr')}<span>${esc(v.name)}</span></h2>`,
-    html: `<div class="qr-bild" id="qr-bild" title="${L('Mit der Kamera eines anderen Geräts scannen: das Getränk öffnet sich dort im Mixarium. Ohne Bild.', 'Scan with the camera of another device: the drink opens there in the Mixarium. Without picture.')}">${qrSvg(link, { stufe: 'L', groesse: 300, titel: v.name })}</div><div class="reihe" style="margin-top:12px">${navigator.share ? `<button class="knopf gross" data-a="qr-teilen">${I('share')}${L('Link teilen', 'Share link')}</button>` : ''}<button class="knopf hell gross" data-a="qr-kopieren">${I('kopieren')}${L('Link kopieren', 'Copy link')}</button></div>` };
+    html: `<div class="qr-bild" id="qr-bild" title="${L('Mit der Kamera eines anderen Geräts scannen: das Getränk öffnet sich dort im Mixarium. Ohne Bild.', 'Scan with the camera of another device: the drink opens there in the Mixarium. Without picture.')}">${qrSvg(link, { stufe: 'L', groesse: 300, titel: v.name })}</div><div class="reihe" style="margin-top:12px">${kannTextTeilen() ? `<button class="knopf gross" data-a="qr-teilen">${I('share')}${L('Link teilen', 'Share link')}</button>` : ''}<button class="knopf hell gross" data-a="qr-kopieren">${I('kopieren')}${L('Link kopieren', 'Copy link')}</button></div>` };
   zeichne();
 }
 /* Mehrere Getränke in einem QR-Code (Klaus 07.12.2026, „#paket=“, wie Mein Rezeptbuch 0.26.0, Kern 0.41.0). Ohne Bilder, wie beim einzelnen
@@ -1384,7 +1384,7 @@ async function pqZeigen() {
   if (!p || !p.passt) return melde(L('Das passt nicht in einen QR-Code', 'This does not fit into a QR code'));
   const n = PQ.wahl.size; Z.teil = p.link; Z.teilTitel = fuelle(L('{0} Getränke', '{0} drinks'), n);
   Z.fenster = { titel: Z.teilTitel, kopfHtml: `<h2 class="mit-frag">${I('qr')}<span>${esc(Z.teilTitel)}</span></h2>`,
-    html: `<div class="qr-bild" id="qr-bild" data-paket="${n}" title="${L('Mit der Kamera eines anderen Geräts scannen: die Getränke öffnen sich dort im Mixarium. Ohne Bilder.', 'Scan with the camera of another device: the drinks open there in the Mixarium. Without pictures.')}">${qrSvg(p.link, { stufe: 'L', groesse: 300, titel: Z.teilTitel })}</div><div class="reihe" style="margin-top:12px">${navigator.share ? `<button class="knopf gross" data-a="qr-teilen">${I('share')}${L('Link teilen', 'Share link')}</button>` : ''}<button class="knopf hell gross" data-a="qr-kopieren">${I('kopieren')}${L('Link kopieren', 'Copy link')}</button></div>` };
+    html: `<div class="qr-bild" id="qr-bild" data-paket="${n}" title="${L('Mit der Kamera eines anderen Geräts scannen: die Getränke öffnen sich dort im Mixarium. Ohne Bilder.', 'Scan with the camera of another device: the drinks open there in the Mixarium. Without pictures.')}">${qrSvg(p.link, { stufe: 'L', groesse: 300, titel: Z.teilTitel })}</div><div class="reihe" style="margin-top:12px">${kannTextTeilen() ? `<button class="knopf gross" data-a="qr-teilen">${I('share')}${L('Link teilen', 'Share link')}</button>` : ''}<button class="knopf hell gross" data-a="qr-kopieren">${I('kopieren')}${L('Link kopieren', 'Copy link')}</button></div>` };
   zeichne();
 }
 /* Geteiltes Getränk empfangen (Klaus 07.12.2026): ein festes Fenster (ein Tipp daneben schließt nicht), „Ins Buch übernehmen“ / „Erst ansehen“ /
@@ -1621,7 +1621,7 @@ const TUN = {
   kosten() { const uid = Z.uid; kostenUi().then((k) => k.oeffnen(uid)).catch(() => melde(L('Der Rechner lädt gerade nicht.', 'The calculator does not load right now.'))); return false; },
   'gm-qr'() { qrFenster(); return false; },
   'qr-kopieren'() { (navigator.clipboard ? navigator.clipboard.writeText(Z.teil || '') : Promise.reject(new Error('ohne Zwischenablage'))).then(() => melde(L('Link kopiert', 'Link copied')), () => melde(L('Kopieren ging nicht', 'Copying failed'))); return false; },
-  'qr-teilen'() { if (navigator.share) navigator.share({ title: Z.teilTitel || '', url: Z.teil }).catch(() => {}); return false; },
+  'qr-teilen'() { teilen(Z.teilTitel || '', Z.teil || ''); return false; },
   'qr-paket'() { paketQrFenster(); return false; },
   'pq-zeigen'() { pqZeigen(); return false; },
   'gm-uebersetzen'() { uebersetzFenster().then(zeichne); return false; },
@@ -1880,9 +1880,14 @@ function postenFenster() {
   const l = G.filterOhneAlkohol(A.getraenke, ohneAlk()).filter(G.istSichtbar), an = A.anlaesse.find((x) => x.id === Z.anlass);
   Z.fenster = { titel: L('Getränk hinzufügen', 'Add drink'), html: `<div class="felder"><label>${L('Abschnitt', 'Section')}<select class="feld" id="pabschnitt">${ABSCHNITTE.map(([de, en], i) => `<option value="${i}">${L(de, en)}</option>`).join('')}</select></label></div><div class="wahl">${l.map((r) => `<button class="zeile" data-posten="${esc(r.uid)}"><span class="mini">${bild(r)}</span><span><strong>${esc(r.name)}</strong><small>${esc(katNameVon(r))}</small></span></button>`).join('') || `<p class="leer">${L('Noch keine Getränke in der Sammlung.', 'No drinks in the collection yet.')}</p>`}</div>`, gaeste: an.gaeste }; zeichne();
 }
+/* Text oder Link teilen (Paket H, Klaus 08.12.2026 mit APK 10.0.75: „Teilen wird nur in die Zwischenablage kopiert.“ – die WebView kennt
+   navigator.share nicht). Kern teileText: APK über Androids Teilen-Menü (Plugin AppDatei), Browser über navigator.share. Landet es doch in der
+   Zwischenablage, steht das da – mit dem Grund; geht auch das nicht, steht der Text zum Markieren im Fenster. */
 async function teilen(titel, text) {
-  try { if (navigator.share) { await navigator.share({ title: titel, text }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
-  try { await navigator.clipboard.writeText(text); melde(L('In die Zwischenablage kopiert.', 'Copied to the clipboard.')); } catch (e) { Z.fenster = { titel, html: `<textarea class="feld" rows="12" readonly>${esc(text)}</textarea>` }; zeichne(); }
+  const r = await teileText(text, titel);
+  if (r.art === 'kopiert') melde(r.alt ? L('Diese Fassung der App kann noch nicht teilen – in die Zwischenablage kopiert. Bitte die App aktualisieren.', 'This version of the app cannot share yet – copied to the clipboard. Please update the app.') : L('Teilen geht hier nicht – in die Zwischenablage kopiert.', 'Sharing is not possible here – copied to the clipboard.'));
+  else if (r.art === 'fehler') { Z.fenster = { titel, html: `<p class="ftext">${esc(fuelle(L('Teilen ging nicht: {0}', 'Sharing failed: {0}'), r.text))}</p><textarea class="feld" rows="12" readonly>${esc(text)}</textarea>` }; zeichne(); }
+  return r;
 }
 
 document.addEventListener('click', (ev) => {
