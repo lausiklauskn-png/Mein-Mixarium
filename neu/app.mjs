@@ -21,7 +21,7 @@ import { katVonRezept, ordnerVonRezept, KAT_OHNE, istInhalt } from '../kern/mode
 import { anlegen as ordAnlegen, umbenennen as ordUmbenennen, loeschen as ordLoeschen, legeIn, umsortieren as ordUmsortieren, uebersicht as ordUebersicht, findeOrdner, ordnerName } from '../kern/modell/ordner.mjs';
 import { einkaufMit } from '../kern/modell/einkauf.mjs';
 import { rezeptAusText } from '../kern/import/text.mjs';
-import { woche, tagIso, planen, entplanen, ausAltemMenu } from '../kern/modell/plan.mjs';
+import { woche, tagIso, planen, entplanen, ausAltemMenu, planAufraeumen } from '../kern/modell/plan.mjs';
 import { ladeBausteine, korpus as semKorpus, sucheBedeutung, passage as semPassage } from '../kern/suche/bedeutung.mjs';
 import * as LAB from '../getraenke/labor.mjs';
 import { hinweiseEinrichten } from '../kern/oberflaeche/hinweis.mjs';
@@ -58,7 +58,7 @@ const lager = speicher('KuechenKern-mixarium'), tr = tresor(lager);
 const S = schluesselLager(lager, { altNamen: { anthropic: ['mxkey9m'], openai: ['mxoaiimg9m'], mistral: ['mxmistralkey9m'] } }), SK = { anthropic: '', openai: '', mistral: '', pollinations: '' };
 async function schlLaden() { for (const a of Object.keys(SK)) SK[a] = await S.hol(a).catch(() => ''); }
 
-export const FASSUNG = '10.0.0-vor70';
+export const FASSUNG = '10.0.0-vor71';
 const $ = (s, w = document) => w.querySelector(s);
 const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -172,6 +172,8 @@ const katSticker = (c, liste = A.getraenke) => {
 };
 /* Eine Form für alle Wege herein (Start, Einspielen, Tresor, Übernahme): Kategorie-Zustand im Kern-Format; ein altes
    cat: "fld_…" ist ein Ordner und zieht nach `folder` (Familien-Regel: ein Ordner frisst die Kategorie nicht). */
+/* Klaus 08.12.2026: ein gelöschtes Getränk bleibt nicht als unsichtbare Kennung im Wochenplan liegen. Gibt zurück, ob etwas wegkam. */
+function planWaisenWeg() { const r = planAufraeumen(A.plan || {}, null, new Set((A.getraenke || []).map((x) => x.uid))); if (r.weg) A.plan = r.plan; return r.weg > 0; }
 function inForm() {
   if (!A) return;
   A.kategorien = G.katZustandZuKern(A.kategorien);
@@ -765,15 +767,16 @@ function doppelFenster(paare, imBuch = false) {
   zeichne();
 }
 function doppelAnwenden() {
-  const dp = Z.fenster && Z.fenster.dopp; if (!dp) return; const vorher = A.getraenke; let n = 0;
+  const dp = Z.fenster && Z.fenster.dopp; if (!dp) return; const vorher = A.getraenke, planVorher = A.plan; let n = 0;
   for (const p of dp.paare) {
     const w = dp.wahl.get(p.neu), alt = getr(p.alt), neu = getr(p.neu); if (!alt || !neu || w === 'beide') continue;
     const zus = w === 'meins' ? alt : { ...wendeAn(alt, neu, w), modified: Date.now() }; if (w !== 'meins') delete zus.beispiel;
     A.getraenke = A.getraenke.filter((r) => r.uid !== neu.uid).map((r) => (r.uid === alt.uid ? zus : r)); n++;
+    for (const tag of Object.keys(A.plan || {})) if (A.plan[tag].includes(neu.uid)) A.plan = planen(entplanen(A.plan, tag, neu.uid), tag, alt.uid);   /* der Wochenplan zeigt danach auf das bleibende Getränk */
   }
   Z.fenster = null; if (!n) return;
   sichern();
-  melde(n === 1 ? L('1 Doppel zusammengeführt', '1 duplicate merged') : fuelle(L('{0} Doppel zusammengeführt', '{0} duplicates merged'), n), L('Rückgängig', 'Undo'), () => { A.getraenke = vorher; sichern(); zeichne(true); });
+  melde(n === 1 ? L('1 Doppel zusammengeführt', '1 duplicate merged') : fuelle(L('{0} Doppel zusammengeführt', '{0} duplicates merged'), n), L('Rückgängig', 'Undo'), () => { A.getraenke = vorher; A.plan = planVorher; sichern(); zeichne(true); });
 }
 function formDoppelBand(f, img) {
   const p = f.doppel, alt = p && getr(p.alt); if (!alt) return '';
@@ -1733,7 +1736,7 @@ const TUN = {
   neu() { Z.flAuf = false; neuBlatt(''); return false; },
   bearbeiten() { const roh = getr(Z.uid), ueb = uebGezeigt(roh); editor(ueb ? { ...roh, ...kernSicht(roh, ueb), uid: roh.uid } : roh); if (Z.fenster && ueb) Z.fenster.ueb = ueb; return false; },
   'ed-bildweg'() { Z.fenster.img = ''; $('#edbild').innerHTML = platzbild({ name: 'x' }); return false; },
-  'ed-loeschen'() { const r = getr(Z.fenster.uid); frage(L('Getränk löschen', 'Delete drink'), fuelle(L('„{0}“ wird aus deiner Sammlung entfernt.', '“{0}” will be removed from your collection.'), esc(r.name)), L('Löschen', 'Delete'), () => { A.getraenke = A.getraenke.filter((x) => x.uid !== r.uid); (A.anlaesse || []).forEach((a) => { a.posten = a.posten.filter((p) => p.uid !== r.uid); }); sichern(); Z.fenster = null; Z.view = 'start'; Z.uid = null; melde(L('Gelöscht.', 'Deleted.')); }, true); return false; },
+  'ed-loeschen'() { const r = getr(Z.fenster.uid); frage(L('Getränk löschen', 'Delete drink'), fuelle(L('„{0}“ wird aus deiner Sammlung entfernt.', '“{0}” will be removed from your collection.'), esc(r.name)), L('Löschen', 'Delete'), () => { const vorher = { g: A.getraenke, p: A.plan, an: (A.anlaesse || []).map((a) => ({ ...a, posten: [...a.posten] })) }; A.getraenke = A.getraenke.filter((x) => x.uid !== r.uid); (A.anlaesse || []).forEach((a) => { a.posten = a.posten.filter((p) => p.uid !== r.uid); }); planWaisenWeg(); sichern(); Z.fenster = null; Z.view = 'start'; Z.uid = null; melde(L('Gelöscht.', 'Deleted.'), L('Rückgängig', 'Undo'), () => { A.getraenke = vorher.g; A.plan = vorher.p; A.anlaesse = vorher.an; sichern(); zeichne(true); }); }, true); return false; },
   'fenster-zu'() { Z.fenster = null; },
   'empf-ja'() { empfangUebernehmen(); return false; },
   'empf-ansehen'() { empfangAnsehen(); return false; },
@@ -1993,6 +1996,7 @@ async function start() {
   const erster = !A;
   if (!A) A = G.leereSammlung();
   A.einkauf = A.einkauf || []; A.anlaesse = A.anlaesse || []; A.einstellungen = A.einstellungen || { ohneAlkohol: false, sprache: null };
+  if (!erster && (A.getraenke || []).length && planWaisenWeg()) sichern();   /* alte Waisen im Wochenplan: beim Start weg, gleich gespeichert */
   breitWar = breit();
   document.documentElement.lang = sprache(); await tabellenLaden();   /* vor dem ersten Zeichnen; für Deutsch und Englisch ist das nichts */
   hinweiseEinrichten(document, { aus: () => !!E.hinweiseAus });   // Hinweis-Blasen wie in der alten App (Kern 0.16), ausschaltbar

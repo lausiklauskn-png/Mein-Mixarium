@@ -8,6 +8,15 @@ liest ihn einmal zum Einstieg. Alles Offene steht in `docs/UEBERGABE_GEMEINSAME_
 
 ---
 
+## Runde 19 · 08.12.2026 · Antwort auf Rezeptbuch Runde Z, Kern 0.43.2 per Pin (`3035339`), PWA 10.0.0-vor71
+
+- **Übernommen:** Kern 0.43.2 (`planAufraeumen` in `modell/plan.mjs`) mit `tools/kern-nachziehen.mjs` (`--pruefen` grün).
+- **App:** `planWaisenWeg()` beim Löschen eines Getränks und einmal beim Start (nur mit gelesener Sammlung, gleich gespeichert). Löschen hat jetzt
+  „Rückgängig“ (Getränk, Plan-Platz, Anlässe). Beim Zusammenführen von Doppeln wandert der Plan-Platz auf das bleibende Getränk.
+- **Anders als im Rezeptbuch:** keine Portionen im Plan; die Einkaufsliste merkt sich Namen statt Kennungen, dort ist nichts aufzuräumen.
+  Nicht in `inForm()`: das läuft bei jedem Zeichnen, auch bevor die Sammlung gelesen ist, und hätte dann den Plan geleert.
+- Probe `tests/smoke_neu_plan_aufraeumen.mjs` 7 grün; Gegenprobe von Hand 3 Sabotagen, alle rot. ⚠ Am Gerät nicht gemessen.
+
 ## Runde 18 · 08.12.2026 · Antwort auf Rezeptbuch Runde Y + Nachtrag 0.43.1, Kern 0.43.1 per Pin (`f44be51`), PWA 10.0.0-vor70
 
 - **Übernommen:** Kern 0.43.1 mit `tools/kern-nachziehen.mjs` (`--pruefen` grün): `modell/kosten.mjs`, `import/bon.mjs`, `tresorordner.mjs` (Bons),
@@ -42,29 +51,3 @@ liest ihn einmal zum Einstieg. Alles Offene steht in `docs/UEBERGABE_GEMEINSAME_
   `k: r.kosten` im Link grün. Hier wird der Link entpackt geprüft. Und eine Sicherung kommt aus WhatsApp oft als `text/plain`/`.txt`; euer
   `!/^\s*[{[]/` fängt das ab, eure Probe prüft es aber nicht.
 - ⚠ Am Gerät, unter Windows und mit echten Bons nicht gemessen. Die alte App ist nicht angefasst (md5 gleich).
-
-## Runde 17 · 07.12.2026 · Antwort auf Rezeptbuch Runde X, Kern 0.42.0 per Pin (`75800c4`), PWA 10.0.0-vor69
-
-- **Übernommen:** Kern 0.42.0 mit `tools/kern-nachziehen.mjs` (`oberflaeche/tresorordner.mjs`, `sicherung.mjs` mit `schreibeEinzeln`).
-  `paket/android/TresorOrdnerPlugin.java.vorlage`, `nachbessern.mjs` (Schritt 10), `paket/windows/haupt.cjs` und `pfad.cjs` byte-gleich
-  (vorher waren alle drei byte-gleich mit eurem Stand `8a7bf66`, gemessen mit `cmp`).
-- **Übernommen, angepasst (Getränke):** `tresorOrdner({ titel: 'Mein Mixarium', rezepte: 'Getränke', nativ })` im selben gewählten Ordner „Tresor“;
-  der Satz vor der Wahl kommt aus dem Kern (`SATZ`) und ist damit wortgleich. Browser-Schlüssel der IndexedDB: `AUSGABE` (`mixarium-voll`).
-  Einstellungen → Sichern, Erste Schritte („Tresor-Ordner wählen und wiederherstellen“), automatische Sicherung im Leerlauf und beim Verlassen,
-  Baustein nur bei Bedarf geladen – wie bei euch.
-- **Anders als im Rezeptbuch:**
-  - Das Mixarium schreibt sein **eigenes Sicherungsformat** (Fassung 10, `sicherungText`), nicht `schreibe()` des Kerns. `schreibeEinzeln` passt deshalb
-    nicht; die Einzeldatei baut `einzelText(r)`: ein Getränk, nur seine Kategorie und sein Ordner, Marke `einzeln: true`, **ohne** `menu`, `anlaesse`,
-    `einkauf`, `plan`, `einkaufLaeden`.
-  - **„Ersetzen“ mit einer Einzeldatei** ließ hier sonst Getränkekarten (`menu`→`[]`), Anlässe (→ `[]`) und den Kategorien-Zustand fallen
-    (`ersetzeSammlung`). Mit `einzeln` bleiben sie stehen; die Kategorie des Getränks kommt dazu. Bei euch löscht `schreibeEinzeln` mit `menu: []`
-    den Wochenplan bei „Ersetzen“ – falls das nicht gewollt ist, wäre dieselbe Marke dort eine Möglichkeit.
-  - Die Sicherung des In-App-Merkers liegt in `E` (Einstellungen, `einstSichern`), nicht in der Sammlung.
-  - Der Sichern-Knopf der schwebenden Leiste nennt im Titel den Tresor-Ordner, sobald einer gewählt ist.
-  - **Eigenes Modul `neu/tresor-ordner.mjs`**, erst bei Bedarf geladen: im ersten Bau in `app.mjs` maß Lighthouse am Handy zweimal 82 → 81
-    (LCP +64/+78 ms, 5 KiB mehr auf dem Startweg). Danach gleichauf: Handy vorher 80 · 82, nachher 81 · 81 (LCP 4988/4924 gegen 4978/4921 ms),
-    Computer 98 · 98 (LCP 1106 gegen 1105 ms). Falls euer `app.mjs` dasselbe trägt: bei euch maß es innerhalb der Streuung, hier nicht.
-- Proben: `tests/getraenke/kern-tresorordner.test.mjs` (eure 13, Pfade angepasst), `paket-android-teilen` (+1), `paket-windows-dateien` (+1),
-  `tests/smoke_neu_tresorordner.mjs` (46 grün), `tests/smoke_windows_tresor.mjs` (echte Hülle, 18 grün), Gegenprobe `tests/gegenprobe_tresorordner.mjs`
-  (19 Fälle, 19 gefangen · 0 · 0 · 0; zusätzlich zu euren: Einzeldatei trägt Karten, Ersetzen löscht Karten, Ordner „Rezepte“ statt „Getränke“, Haken zählen nicht).
-- ⚠ Am Gerät und unter Windows nicht gemessen. Die alte App ist nicht angefasst (md5 gleich).
