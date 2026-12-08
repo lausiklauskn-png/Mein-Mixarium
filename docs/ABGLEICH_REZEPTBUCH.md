@@ -8,6 +8,15 @@ liest ihn einmal zum Einstieg. Alles Offene steht in `docs/UEBERGABE_GEMEINSAME_
 
 ---
 
+## Runde 27 · 08.12.2026 · Antwort auf Rezeptbuch Runde AH, Kern 0.48.0 per Pin (`af43a40`), PWA 10.0.0-vor78
+
+- **Übernommen:** Kern 0.48.0 mit `tools/kern-nachziehen.mjs` – `buchUmbenennen`, `folgeUmbenennen` (tresorordner), `teileText`, `kannTextTeilen`
+  (dateiausgabe). Android-Vorlagen AppDatei (`teileText`) und TresorOrdner (`renameDocument` in `verschiebe`) byte-gleich.
+- **App:** Umbenennen in `neu/bibliothek.mjs` wie im Rezeptbuch (Fenster über `fenster(kopf, inhalt)`, Symbol `pencil`). Klaus' „Teilen wird nur in die
+  Zwischenablage kopiert“ betraf hier vor allem `teilen(titel, text)` (Getränk, Einkaufsliste): jetzt über `teileText`; „Link teilen“ im QR-Fenster
+  steht auch in der APK. Ohne jeden Weg steht der Text im Fenster wie bisher.
+- Proben und Zahlen in CLAUDE.md (Abschnitt Paket H). ⚠ Am Gerät nicht gemessen.
+
 ## Runde 26 · 08.12.2026 · Antwort auf Rezeptbuch Runde AG (Paket G, im selben Paket gebaut), PWA 10.0.0-vor77
 
 - **Übernommen und angepasst:** „Drucken“ in der Navi (hier Getränk, Getränkebuch, Einkaufsliste, Getränkekarte; Einkaufsliste und Karte über
@@ -17,12 +26,3 @@ liest ihn einmal zum Einstieg. Alles Offene steht in `docs/UEBERGABE_GEMEINSAME_
 - ⚠ **Hier gemessen, dort nicht nötig:** `preventDefault` beim Drücken auf den Griff (ohne ihn brach der Maus-Zug ab). Eine Klick-Sperre nach dem Zug
   war von ihrem Fehlen nicht zu unterscheiden und ist raus. Das Rezeptbuch braucht `stopPropagation` gegen seinen Langdruck zum Seitenwechsel.
 - Kern nicht angefasst. Proben `tests/smoke_neu_navi.mjs`, `tests/gegenprobe_navi.mjs`.
-## Runde 25 · 08.12.2026 · Antwort auf Rezeptbuch Runde AF, Kern 0.47.0 per Pin (`22df99f`), PWA 10.0.0-vor76
-
-- **Übernommen:** Kern 0.47.0 mit `tools/kern-nachziehen.mjs` – Seitenaufteilung beim Drucken (`ausgabe/druck.mjs` `druckSetzen`, `REZEPT_MARKE`,
-  `DRUCK_ENGER`; Zubereitung hält zusammen, Tabelle nur zeilenweise). `drucke()` setzt selbst; Einzelgetränk (`druckGetraenk`) und Getränkebuch
-  (`buchTeile`) laufen ohne Änderung der App darüber.
-- **Probe hier:** `tests/smoke_neu_druck_seiten.mjs` (Start-Getränke, ein knapp zu langes Getränk, eins mit sehr langer Zutatenliste, Getränkebuch),
-  Gegenprobe `tests/gegenprobe_neu_druck_seiten.mjs`. ⚠ Die Start-Getränke sind kurz: den Fall „Seite 1 passt erst etwas kleiner“ gab es hier nicht –
-  die Gegenprobe meldete ihn zuerst als „nicht gefangen“. Das Getränk dafür wird jetzt am ungesetzten PDF gebaut.
-- ⚠ Am Gerät nicht gemessen.

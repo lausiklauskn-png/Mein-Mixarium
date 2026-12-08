@@ -1873,3 +1873,23 @@ Zahl-Pillen (13 an „Getränke“, 2 an „Labor“) **verdecken das Symbol** �
   Nachbarn grün: bibliothek 40, erste 19, menue 62, zusatz 92, druck_seiten 19, tresorordner 46, `npm test` 246. Wie auf main: `smoke_neu_ansicht` 2 ROT, `smoke_neu_ordner` 1 ROT.
 - ⚠ **Benannte Grenzen:** am Gerät nicht gemessen; Androids Schriftgröße ist nachgestellt · Kreativbuch/Food-Zine gibt es hier nicht · der Wochenplan hat
   hier keinen Druck (nicht Teil des Auftrags) · die alte App ist nicht angefasst.
+
+## ✎ Buch umbenennen · 📤 Teilen in der APK über Androids Teilen-Menü (Klaus 08.12.2026, Paket H, PWA 10.0.0-vor78, Kern 0.48.0 per Pin)
+
+Klaus nach dem Test mit APK 10.0.75 am Tab S6: *„Teilen wird nur in die Zwischenablage kopiert.“* – und das Buch „Mix Rezepte mit Getränken“ ließ sich
+nicht umbenennen. Wie Mein Rezeptbuch 0.34.0 (dort steht die ganze Begründung). Kern per Pin (`af43a40`).
+- **Umbenennen** (`neu/bibliothek.mjs`): ein Tipp auf ein Buch → im Fenster „✎ Umbenennen“ (auch beim offenen Buch), mit der Maus auch Rechtsklick; der
+  Langdruck mit dem Finger bleibt Ziehen. Kern `buchUmbenennen` verschiebt die Datei (Inhalt gleich), ein vergebener Name → nichts geändert, Folge
+  (`folgeUmbenennen`) und offenes Buch ziehen mit, Sicherheitskopien unter dem alten Namen bleiben.
+- **Teilen** (`neu/app.mjs`): `teilen(titel, text)` – „Teilen“ am Getränk und an der Einkaufsliste – und „Link teilen“ im QR-Fenster gehen über Kern
+  `teileText`: APK → Plugin AppDatei `teileText` (ACTION_SEND text/plain), Browser → `navigator.share`, sonst Zwischenablage **mit ehrlicher Meldung**
+  (ältere APK: „… Bitte die App aktualisieren.“); geht auch die nicht, steht der Text zum Markieren im Fenster. „Link teilen“ steht über
+  `kannTextTeilen()` jetzt auch in der APK. „In die Zwischenablage kopiert.“ ist aus den Tabellen.
+- Android: `AppDateiPlugin.java.vorlage` (+ `teileText`) und `TresorOrdnerPlugin.java.vorlage` (`verschiebe` im selben Ordner erst `renameDocument`)
+  byte-gleich mit dem Rezeptbuch; `nachbessern.mjs` unverändert.
+- Proben: `tests/getraenke/kern-bibliothek.test.mjs` (+5), `tests/getraenke/paket-android-teilen.test.mjs` (+2) – auf main 7 rot · `npm test` **253 · 0** ·
+  `tests/smoke_neu_bibliothek.mjs` **60 grün** (F neu; auf main 16 ROT) · `tests/smoke_neu_text_teilen.mjs` **14 grün** (auf main 7 ROT) · Gegenprobe
+  `tests/gegenprobe_paket_h.mjs` (App-Fälle; der Kern ist im Rezeptbuch gegengeprüft, 20 gefangen) **9 gefangen · 0 durchgerutscht · 0 aus falschem
+  Grund · 0 tote Anker** · Nachbarn grün: teilen 19, datei 14, tresorordner 46, menue 62, erste 19.
+- ⚠ **Benannte Grenzen:** am Gerät nicht gemessen, Gradle erst im Release · eine ältere APK teilt weiter über die Zwischenablage (sagt es jetzt) · die
+  Windows-Hülle kennt kein Teilen · Lighthouse misst die Hauptsitzung · alte App (`index.html`/QC) nicht angefasst, md5 gleich.
