@@ -58,7 +58,7 @@ const lager = speicher('KuechenKern-mixarium'), tr = tresor(lager);
 const S = schluesselLager(lager, { altNamen: { anthropic: ['mxkey9m'], openai: ['mxoaiimg9m'], mistral: ['mxmistralkey9m'] } }), SK = { anthropic: '', openai: '', mistral: '', pollinations: '' };
 async function schlLaden() { for (const a of Object.keys(SK)) SK[a] = await S.hol(a).catch(() => ''); }
 
-export const FASSUNG = '10.0.0-vor69';
+export const FASSUNG = '10.0.0-vor70';
 const $ = (s, w = document) => w.querySelector(s);
 const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -106,6 +106,31 @@ const uebGezeigt = (roh) => (roh && !Z.original && kernSicht(roh, leseSprache(ro
 const sprName = (k) => (SPRACHEN.find((x) => x[0] === k) || [k, k])[1];
 const getr = (uid) => A.getraenke.find((r) => r.uid === uid) || null;
 const zahl = (t) => (sprache() === 'de' ? String(t).replace('.', ',') : String(t));
+/* ── Quanto costa? (Klaus 01.12./07.12.2026, wie Mein Rezeptbuch 0.28.0): Kostenrechner je Getränk – Fenster in ./kosten.mjs, Rechnung im
+   Kern (modell/kosten.mjs). Beides wird erst geladen, wenn ein Getränk Kosten trägt oder jemand den Rechner antippt: der Start bleibt, wie er war.
+   Am Getränk steht nur der Wert, im Druck und im Wochenplan auch (abwählbar im Rechner). Die Kosten gehen nicht in einen QR-Code. ── */
+const KOS = { m: null, laedt: null, ui: null, uiLaedt: null };
+const kostenKern = () => (KOS.laedt = KOS.laedt || import('../kern/modell/kosten.mjs').then((m) => { KOS.m = m; return m; }).catch((f) => { KOS.laedt = null; throw f; }));
+function kostenUi() {
+  return (KOS.uiLaedt = KOS.uiLaedt || import('./kosten.mjs').then((m) => {
+    KOS.ui = m.kostenRechner({ L, I, esc, fuelle, melde, sichern, zeichne: () => zeichne(), Z: () => Z, getr, getraenke: () => A.getraenke, istSichtbar: G.istSichtbar, sicht, bild, mikro, befehlFrage: (st) => befehlFrage(st),
+      schluesselFenster: (a) => { schluesselFenster(a); zeichne(); }, SK, tresor: () => tresorTeilLaden().then((t) => t.bereit()), euro, portionenText, oeffne, sprache });
+    Object.assign(TUN, KOS.ui.A); return KOS.ui;
+  }).catch((f) => { KOS.uiLaedt = null; throw f; }));
+}
+const euro = (v) => new Intl.NumberFormat(sprache(), { style: 'currency', currency: 'EUR' }).format(v);
+const portionenText = (n) => (n === 1 ? L('1 Portion', '1 serving') : fuelle(L('{0} Portionen', '{0} servings'), n));
+const monatText = (d) => { const x = new Date(String(d) + 'T12:00:00'); return Number.isNaN(+x) ? String(d) : x.toLocaleDateString(sprache(), { month: 'long', year: x.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' }); };   /* „vorher 1,10 € (März)“; ein anderes Jahr steht dabei */
+/** Werte für `n` Portionen, oder null (nie berechnet; Kern noch nicht geladen – dann wird er geholt und neu gezeichnet). */
+function kostenWert(r, n) { if (!r || !r.kosten || !(r.kosten.verlauf || []).length) return null; if (!KOS.m) { kostenKern().then(() => zeichne()).catch(() => {}); return null; } return KOS.m.kostenWerte(r.kosten, n); }
+/** „Kosten 1,23 € · 1 Portion · 1,23 € pro Portion · vorher 1,10 € (März) · +12 %“ – '' wenn nichts berechnet ist. */
+function kostenText(r, n) {
+  const w = kostenWert(r, n); if (!w) return '';
+  let t = fuelle(L('Kosten {0} · {1} · {2} pro Portion', 'Cost {0} · {1} · {2} per serving'), (w.ungefaehr ? L('ca. ', 'approx. ') : '') + euro(w.summe), portionenText(w.portionen), euro(w.proPortion));
+  if (w.vorher && w.prozent != null) t += ' · ' + fuelle(L('vorher {0} ({1}) · {2}', 'before {0} ({1}) · {2}'), euro(w.vorher.proPortion), monatText(w.vorher.datum), (w.prozent > 0 ? '+' : w.prozent < 0 ? '−' : '±') + Math.abs(w.prozent) + ' %');
+  if (w.fehlen) t += ' · ' + (w.fehlen === 1 ? L('1 Zutat ohne Preis', '1 ingredient without price') : fuelle(L('{0} Zutaten ohne Preis', '{0} ingredients without price'), w.fehlen));
+  return t;
+}
 
 let speicherUhr = 0;
 function sichern() { clearTimeout(speicherUhr); speicherUhr = setTimeout(() => { lager.schreibe(A).catch(() => melde(L('Speichern ist fehlgeschlagen. Bitte eine Sicherung anlegen.', 'Saving failed. Please make a backup.'))); }, 150); }
@@ -316,7 +341,7 @@ function portion(r) {   /* die Portionen stehen seit R34 kompakt in der Knopfzei
 function geraeteKacheln(liste, hell) { return liste.length ? `<div class="geraete ${hell ? 'hell' : ''}">${liste.map((g) => `<span class="gk">${G.geraetSvg(g)}<small>${esc(G.geraetName(g, sprache()))}</small></span>`).join('')}</div>` : ''; }
 /* Klaus 23.11.: kurze Knöpfe, eine Zeile. „Teilen“ und „Bearbeiten“ stehen hinter dem Winkel. */
 /* R34 (Klaus 25.11., wie im Rezeptbuch 0.17.4/0.17.6): Symbol-Knöpfe mit kleinem Untertext statt dicker Knöpfe, die Portionen kompakt daneben: „− 👥 +“, darunter „2 Portionen“. */
-function aktionen(r, br) { return `<div class="rz-aktion"><button class="sym akz" data-go="mix">${I('shaker')}<small>${L('Mixen', 'Mix')}</small></button><button class="sym" data-a="einkauf-dazu" title="${L('Auf die Einkaufsliste', 'Add to shopping list')}">${I('cart')}<small>${L('Einkaufen', 'Shop')}</small></button><button class="sym" data-a="planen" aria-label="${L('In den Wochenplan', 'Into the week plan')}" title="${L('In den Wochenplan', 'Into the week plan')}">${I('plan')}<small>${L('Planen', 'Plan')}</small></button><div class="portion kompakt" role="group" aria-label="${L('Portionen', 'Servings')}"><span class="stepper"><button data-a="minus" aria-label="${L('Weniger', 'Fewer')}">${I('minus')}</button><span class="pz" aria-hidden="true">${I('users')}</span><button data-a="plus" aria-label="${L('Mehr', 'More')}">${I('plus')}</button></span><small><b>${Z.port === 1 ? L('1 Portion', '1 serving') : fuelle(L('{0} Portionen', '{0} servings'), Z.port)}</b></small></div></div>`; }
+function aktionen(r, br) { return `<div class="rz-aktion"><button class="sym akz" data-go="mix">${I('shaker')}<small>${L('Mixen', 'Mix')}</small></button><button class="sym" data-a="einkauf-dazu" title="${L('Auf die Einkaufsliste', 'Add to shopping list')}">${I('cart')}<small>${L('Einkaufen', 'Shop')}</small></button><button class="sym" data-a="planen" aria-label="${L('In den Wochenplan', 'Into the week plan')}" title="${L('In den Wochenplan', 'Into the week plan')}">${I('plan')}<small>${L('Planen', 'Plan')}</small></button><button class="sym rechner" data-a="kosten" aria-label="Quanto costa?" title="Quanto costa?">${I('rechner')}</button><div class="portion kompakt" role="group" aria-label="${L('Portionen', 'Servings')}"><span class="stepper"><button data-a="minus" aria-label="${L('Weniger', 'Fewer')}">${I('minus')}</button><span class="pz" aria-hidden="true">${I('users')}</span><button data-a="plus" aria-label="${L('Mehr', 'More')}">${I('plus')}</button></span><small><b>${Z.port === 1 ? L('1 Portion', '1 serving') : fuelle(L('{0} Portionen', '{0} servings'), Z.port)}</b></small></div></div>${(() => { const t = kostenText(getr(r.uid), Z.port); return t ? `<p class="kosten-zeile" id="kosten-zeile">${esc(t)}</p>` : ''; })()}`; }
 /* Bewertung am Getränk (wie in der alten App: r.rating.stars). Ein Tipp auf denselben Stern nimmt sie zurück. */
 function sterne(r) { const n = (r.rating && Number(r.rating.stars)) || 0; return `<span class="sterne" role="group" aria-label="${L('Bewertung', 'Rating')}: ${n} ${L('von 5', 'of 5')}">${[1, 2, 3, 4, 5].map((i) => `<button class="stern ${i <= n ? 'an' : ''}" data-a="stern" data-n="${i}" aria-pressed="${i <= n}" aria-label="${i} ${i === 1 ? L('Stern', 'star') : L('Sterne', 'stars')}">${I('star')}</button>`).join('')}</span>`; }
 /* Nährwerte je Portion (r.nutrition wie in der bisherigen App): eine eingeklappte Zeile, aufgeklappt die Werte. „geschätzt“, wenn sie von der KI kommen. */
@@ -407,6 +432,15 @@ function vKarte(br) {
 
 /* ── Wochenplan (Kern: modell/plan.mjs; Vorbild Mein Rezeptbuch). Was es an welchem Tag zu trinken gibt. ── */
 const WT = () => (sprache() === 'de' ? ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'] : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
+/* Quanto costa? im Wochenplan (abwählbar im Rechner): je Getränk der Wert für seine Portionen, darunter die Woche. */
+const planKostenWert = (r) => (r.kosten && r.kosten.plan === false ? null : kostenWert(r, Number(r.servings) || 1));
+const planKosten = (r) => { const w = planKostenWert(r); return w ? `<small class="w-kosten">${esc((w.ungefaehr ? L('ca. ', 'approx. ') : '') + euro(w.summe))}</small>` : ''; };
+function planKostenWoche(w) {
+  let summe = 0, mit = 0, alle = 0, ung = false;
+  for (const t of w.tage) for (const r of (A.plan[tagIso(t)] || []).map(getr).filter(Boolean)) { alle++; const k = planKostenWert(r); if (k) { mit++; summe += k.summe; if (k.ungefaehr || k.fehlen) ung = true; } }
+  if (!mit) return '';
+  return `<p class="w-kosten-woche" id="w-kosten-woche">${esc(fuelle(L('Kosten der Woche: {0} · für {1} von {2} Getränken berechnet', 'Cost of the week: {0} · calculated for {1} of {2} drinks'), (ung ? L('ca. ', 'approx. ') : '') + euro(summe), mit, alle))}</p>`;
+}
 function vPlan() {
   const w = woche(Z.planTag), heute = tagIso(new Date()), loc = sprache() === 'de' ? 'de-DE' : 'en-GB';
   const von = w.tage[0].toLocaleDateString(loc, { day: 'numeric', month: 'short' }), bis = w.tage[6].toLocaleDateString(loc, { day: 'numeric', month: 'short' });
@@ -414,8 +448,8 @@ function vPlan() {
   return `<div class="innen-p"><button class="zurueckzeile" data-go="karte">${I('left')}${L('Getränkekarten', 'Drinks lists')}</button><h2 class="titel">${L('Wochenplan', 'Week plan')}</h2>
    <div class="w-kopf"><button class="rund" data-a="plan-woche" data-tage="-7" aria-label="${L('Vorige Woche', 'Previous week')}">${I('left')}</button><strong>${L('Woche', 'Week')} ${w.kw}<small>${esc(von)} – ${esc(bis)}</small></strong><button class="rund" data-a="plan-woche" data-tage="7" aria-label="${L('Nächste Woche', 'Next week')}">${I('right')}</button></div>
    <div class="w-tage">${w.tage.map((t, i) => { const tag = tagIso(t), rz = (A.plan[tag] || []).map(getr).filter(Boolean);
-     return `<div class="w-tag ${tag === heute ? 'heute' : ''}" data-tag="${tag}"><div class="d"><small>${WT()[i]}</small><b>${t.getDate()}</b></div><div class="w-slots">${rz.map((r) => `<div class="w-slot"><button class="w-auf" data-d="${esc(r.uid)}"><span class="w-bild">${bild(r)}</span><span>${esc(sicht(r).name)}<small>${esc(katNameVon(r))}</small></span></button><button class="w-weg" data-a="plan-weg" data-tag="${tag}" data-uid="${esc(r.uid)}" aria-label="${L('Aus dem Plan nehmen', 'Remove from plan')}">${I('x')}</button></div>`).join('')}<button class="w-leer ${rz.length ? 'mehr' : ''}" data-a="plan-waehlen" data-tag="${tag}">${I('plus')}${rz.length ? L('noch eins', 'one more') : L('Getränk planen', 'Plan a drink')}</button></div></div>`; }).join('')}</div>
-   <div class="reihe" style="margin-top:14px"><button class="knopf" data-a="plan-einkauf" ${anzahlW ? '' : 'disabled'}>${I('cart')}${L('Einkaufsliste für die Woche', 'Shopping list for the week')}</button><button class="knopf hell" data-a="plan-heute">${L('Heute', 'Today')}</button></div></div>`;
+     return `<div class="w-tag ${tag === heute ? 'heute' : ''}" data-tag="${tag}"><div class="d"><small>${WT()[i]}</small><b>${t.getDate()}</b></div><div class="w-slots">${rz.map((r) => `<div class="w-slot"><button class="w-auf" data-d="${esc(r.uid)}"><span class="w-bild">${bild(r)}</span><span>${esc(sicht(r).name)}<small>${esc(katNameVon(r))}</small>${planKosten(r)}</span></button><button class="w-weg" data-a="plan-weg" data-tag="${tag}" data-uid="${esc(r.uid)}" aria-label="${L('Aus dem Plan nehmen', 'Remove from plan')}">${I('x')}</button></div>`).join('')}<button class="w-leer ${rz.length ? 'mehr' : ''}" data-a="plan-waehlen" data-tag="${tag}">${I('plus')}${rz.length ? L('noch eins', 'one more') : L('Getränk planen', 'Plan a drink')}</button></div></div>`; }).join('')}</div>
+   ${planKostenWoche(w)}<div class="reihe" style="margin-top:14px"><button class="knopf" data-a="plan-einkauf" ${anzahlW ? '' : 'disabled'}>${I('cart')}${L('Einkaufsliste für die Woche', 'Shopping list for the week')}</button><button class="knopf hell" data-a="plan-heute">${L('Heute', 'Today')}</button></div></div>`;
 }
 function planWahl(tag, uidFest) {
   if (uidFest) { const tage = [...woche(new Date()).tage, ...woche(new Date(Date.now() + 7 * 864e5)).tage].filter((t) => tagIso(t) >= tagIso(new Date())), loc = sprache() === 'de' ? 'de-DE' : 'en-GB';
@@ -1100,7 +1134,17 @@ function toZeilen(z) {
   return `<div class="ezeile to-zeile" id="to-stand">${I('folder')}<span><b>${L('Tresor-Ordner', 'Vault folder')}</b><small>…</small></span></div>`;
 }
 /* Automatische Sicherung: nur wenn ein Ordner gewählt ist – sonst wird der Baustein gar nicht erst geladen. */
-function tresorAutoPlanen(ms) { if (E.tresorOrdner) tresorTeilLaden().then((t) => t.autoPlanen(ms)).catch(() => {}); }
+function tresorAutoPlanen(ms) { if (E.tresorOrdner) { tresorTeilLaden().then((t) => t.autoPlanen(ms)).catch(() => {}); setTimeout(() => (window.requestIdleCallback || ((f) => setTimeout(f, 50)))(() => bonsPruefen(), { timeout: 10000 }), (ms || 8000) + 500); } }
+/* Quanto costa? (Klaus 07.12.2026): „1 neuer Bon“ – liegt in <Tresor>/Bons/ ein PDF oder .txt, das die App noch nicht gemeldet hat.
+   Geprüft im Leerlauf nach dem Start und beim Zurückkommen in die App (höchstens alle 30 s), nur mit gewähltem Tresor-Ordner. */
+let bonsZuletzt = 0;
+async function bonsPruefen() {
+  if (!E.tresorOrdner || Date.now() - bonsZuletzt < 30000) return; bonsZuletzt = Date.now();
+  try { const t = await tresorTeilLaden().then((x) => x.bereit()); if (!t.kann || !t.bons || !toBereit()) return; const l = await t.bonListe(), alt = new Set(E.bonsGesehen || []), neu = l.filter((b) => !alt.has(b.name));
+    E.bonsGesehen = l.map((b) => b.name).slice(0, 300); if (neu.length || alt.size !== E.bonsGesehen.length) einstSichern();
+    if (neu.length) melde(neu.length === 1 ? L('1 neuer Bon', '1 new receipt') : fuelle(L('{0} neue Bons', '{0} new receipts'), neu.length), L('Ansehen', 'View'), () => kostenUi().then((k) => k.bonsFenster()).catch(() => {}));
+  } catch (e) { /* nächstes Mal */ }
+}
 /* Klaus 24.11.: nach dem Wählen einer Datei die Wahl „Hinzufügen“ (wie bisher, vorne) oder „Ersetzen“. Beispielpakete fragen nicht. */
 let dateiWahl = null;
 async function dateiGewaehlt(datei, herkunft = '') {
@@ -1164,6 +1208,9 @@ function kachelnPacken() {
 function zeichne(frisch) {
   if (!A) return;   /* der Installieren-Knopf meldet sich womöglich, bevor die Sammlung geladen ist (Lighthouse 26.11.: Fehler in der Konsole) */
   if (wartend && Z.fenster !== wartend.f) { const w = wartend; wartend = null; w.fertig(false); }
+  /* Ein Fenster mit `zu` (der Rechner „Quanto costa?“) erfährt, dass es nicht mehr dasteht – gleich auf welchem Weg (Fertig, ×, Tipp daneben, Esc, Zurück, ein anderes Fenster). */
+  if (zeichne.fenster && zeichne.fenster !== Z.fenster && zeichne.fenster.zu) { const f = zeichne.fenster; zeichne.fenster = null; f.zu(); }
+  zeichne.fenster = Z.fenster;
   inForm();
   if (uebLauf && !(Z.fenster && Z.fenster.uebLauf === uebLauf)) { uebLauf.stopp = true; uebLauf.ab.abort(); }   /* Fenster zu = abbrechen */
   if (ordWahl() && !ordListe().some((o) => o.id === ordWahl() && o.anzahl > 0)) Z.kat = 'all';   /* der gewählte Ordner ist leer oder weg */
@@ -1238,7 +1285,7 @@ const getraenkSetzen = (neu) => { A.getraenke = A.getraenke.map((x) => (x.uid ==
    Glas, Temperatur und „mit/ohne Alkohol“ stehen als Schilder in der Kopfzeile (der Kern hat dafür nur das Feld `flavors`). */
 function druckGetraenk(roh) {
   const r = zeig(roh), schilder = [r.glass ? glasText(r.glass) : '', r.temp ? G.tempName(r.temp, sprache()) : '', G.hatAlkohol(r) ? L('mit Alkohol', 'with alcohol') : L('ohne Alkohol', 'alcohol-free')].filter(Boolean);
-  return druckRezept({ ...r, translations: undefined, servings: Z.port, ings: zutatenVon(r).map((x) => ({ ...x, amt: zahl(x.amt || '') })), flavors: schilder }, { portionen: Z.port, sprache: sprache(), kategorieName: katNameVon(roh), fuss: 'Mein Mixarium' });
+  return druckRezept({ ...r, translations: undefined, servings: Z.port, ings: zutatenVon(r).map((x) => ({ ...x, amt: zahl(x.amt || '') })), flavors: schilder }, { portionen: Z.port, sprache: sprache(), kategorieName: katNameVon(roh), fuss: 'Mein Mixarium', kosten: roh.kosten && roh.kosten.druck === false ? '' : kostenText(roh, Z.port) });
 }
 /* Teilen per QR-Code (Kern: teilen/qr.mjs): der Link im Format der bisherigen App, ohne Bild. Wer ihn öffnet, bekommt das Empfangsfenster.
    Klaus 07.12.2026: aus der APK stand https://localhost/… im Code – das andere Handy öffnete sich selbst. Im Paket gilt die öffentliche Adresse der Ausgabe. */
@@ -1523,7 +1570,10 @@ const TUN = {
   'ordner-zuordnen'() { ordnerWahlFenster(Z.uid); },
   'ordner-setzen'(b) { ordnerSetzen(b.dataset.uid, b.dataset.oid); return false; },
   gmenue() { getraenkMenue(); },
-  'gm-drucken'() { const r = getr(Z.uid); if (!r) return false; Z.fenster = null; zeichne(); drucke(druckGetraenk(r), { sprache: sprache() }).catch((f) => melde(f.message)); return false; },
+  'gm-drucken'() { const r = getr(Z.uid); if (!r) return false; Z.fenster = null; zeichne();
+    /* Quanto costa?: im Druck zeigen (abwählbar im Rechner) – dafür erst den Kern holen, falls das Getränk Kosten trägt */
+    (r.kosten && (r.kosten.verlauf || []).length && r.kosten.druck !== false ? kostenKern().catch(() => {}) : Promise.resolve()).then(() => drucke(druckGetraenk(r), { sprache: sprache() })).catch((f) => melde(f.message)); return false; },
+  kosten() { const uid = Z.uid; kostenUi().then((k) => k.oeffnen(uid)).catch(() => melde(L('Der Rechner lädt gerade nicht.', 'The calculator does not load right now.'))); return false; },
   'gm-qr'() { qrFenster(); return false; },
   'qr-kopieren'() { (navigator.clipboard ? navigator.clipboard.writeText(Z.teil || '') : Promise.reject(new Error('ohne Zwischenablage'))).then(() => melde(L('Link kopiert', 'Link copied')), () => melde(L('Kopieren ging nicht', 'Copying failed'))); return false; },
   'qr-teilen'() { if (navigator.share) navigator.share({ title: Z.teilTitel || '', url: Z.teil }).catch(() => {}); return false; },
@@ -1959,10 +2009,14 @@ async function start() {
   if (teilAdresse) await empfangen(teilAdresse, { leer: leerFuerTeil, keineApp: geteilt.has('keine-app') });
   bilderNachladenPlanen();
   tresorAutoPlanen(8000);   /* Tresor-Ordner: höchstens einmal am Tag, im Leerlauf nach dem Start – nur wenn einer gewählt ist */
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && E.tresorOrdner) tresorTeilLaden().then((t) => t.auto()).catch(() => {}); });   /* und beim Verlassen der App */
+  document.addEventListener('visibilitychange', () => { if (!E.tresorOrdner) return; if (document.visibilityState === 'hidden') tresorTeilLaden().then((t) => t.auto()).catch(() => {}); else setTimeout(bonsPruefen, 1500); });   /* und beim Verlassen der App; zurück: neue Bons? */
   appLinksHoeren();
   /* Klaus 07.12.: eine Sicherung aus WhatsApp, Mail oder dem Dateimanager mit „Öffnen mit“ an die APK → dieselbe Frage wie „Datei einspielen“. */
-  dateiEingangHoeren(async (e) => { await dateiGewaehlt({ text: async () => e.text }); zeichne(true); });
+  dateiEingangHoeren(async (e) => {
+    /* Quanto costa? (Klaus 07.12.2026): ein Bon vom Scanner über „Teilen“/„Öffnen mit“ – PDF oder Text, keine Sicherung */
+    const text = typeof e.text === 'string' ? e.text : '';
+    if (e.bytes || (text && !/^\s*[{[]/.test(text) && (/\.txt$/i.test(e.name || '') || /^text\/plain/.test(e.typ || '')))) { kostenUi().then((k) => k.bonEingang(e)).catch(() => melde(L('Der Bon konnte nicht gelesen werden.', 'The receipt could not be read.'))); return; }
+    await dateiGewaehlt({ text: async () => text }); zeichne(true); });
   ZU.altTresor().catch(() => {});   /* Tresor-Stände der bisherigen App, einmal; dort wird nur gelesen */
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('./sw.js').catch(() => {});
   (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => ausgabeLaden().then((a) => katalogHolen(a)).then((k) => { katalog = katalog || k; if (Z.view === 'start') zeichne(); }).catch(() => {}));   /* für die Leiste „Erste Schritte“: die Größe des Geschenks */
