@@ -1794,6 +1794,9 @@ denselben Weg: in der Android-WebView ist `window.print()` stumm, `drucke()` war
 - **App:** `buchSetzen` (neu/zusatz.mjs): ein Teil → Meldung mit Größe, dann der Dialog; mehrere → Fenster „Teil 1/2 · Getränke 1–25 · … KB“ je Teil.
 - Probe `tests/smoke_neu_zusatz.mjs` Teil 5 (15 grün, +2 für die Teile); Gegenprobe von Hand: ein Druck statt Teile 2 ROT, ohne `bereichText` 1 ROT.
   `npm test` 235 grün. Windows gemessen im Rezeptbuch (Electron, `print()` öffnet den Systemdialog).
+- Lighthouse (nachgemessen, lokal, python http.server, je 5 Läufe abwechselnd, Median; vorher `19fd373`, nachher `b8a6916`): Handy 70/70,
+  LCP 8,61/8,70 s (Spannen 8,56–8,79 und 8,61–8,72 überlappen), TBT 7/17 ms, FCP 2,89/2,90 s; Computer 94/94, LCP 1,65/1,65 s, TBT 0/0,
+  FCP 0,58/0,57 s. Gleichauf innerhalb der Streuung.
 - ⚠ Am Gerät nicht gemessen, Gradle nicht gelaufen. Die alte App ist nicht angefasst.
 
 ## 🖼 Bilder ohne Speicherstau (08.12.2026, PWA 10.0.0-vor73, Kern 0.44.1 wie Mein Rezeptbuch 0.29.2)
