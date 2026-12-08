@@ -1795,3 +1795,10 @@ denselben Weg: in der Android-WebView ist `window.print()` stumm, `drucke()` war
 - Probe `tests/smoke_neu_zusatz.mjs` Teil 5 (15 grün, +2 für die Teile); Gegenprobe von Hand: ein Druck statt Teile 2 ROT, ohne `bereichText` 1 ROT.
   `npm test` 235 grün. Windows gemessen im Rezeptbuch (Electron, `print()` öffnet den Systemdialog).
 - ⚠ Am Gerät nicht gemessen, Gradle nicht gelaufen. Die alte App ist nicht angefasst.
+
+## 🖼 Bilder ohne Speicherstau (08.12.2026, PWA 10.0.0-vor73, Kern 0.44.1 wie Mein Rezeptbuch 0.29.2)
+
+Anlass im Rezeptbuch (Klaus, APK 0.28.2): über 30 Fotos ins Kreativbuch → Absturz. Kern-Pin `d20814a`: `bildGroessen` schließt das Foto nach der größten
+Kante und setzt jede Leinwand 0 × 0, `bildAusDatei` gibt seine Leinwand frei, neu `atempause()`. Die App ruft `bildGroessen` nicht auf; `bildAusDatei`
+(Getränkebild, „Bilder platzsparend speichern“ über alle Getränke) profitiert ohne Änderung der App. Proben: `npm test` 238 grün, `smoke_neu_doppel` 40 grün
+(Platz sparen), `smoke_neu_blatt` 25 grün. ⚠ Am Gerät nicht gemessen. Die alte App ist nicht angefasst.
