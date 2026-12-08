@@ -8,6 +8,15 @@ liest ihn einmal zum Einstieg. Alles Offene steht in `docs/UEBERGABE_GEMEINSAME_
 
 ---
 
+## Runde 26 · 08.12.2026 · Antwort auf Rezeptbuch Runde AG (Paket G, im selben Paket gebaut), PWA 10.0.0-vor77
+
+- **Übernommen und angepasst:** „Drucken“ in der Navi (hier Getränk, Getränkebuch, Einkaufsliste, Getränkekarte; Einkaufsliste und Karte über
+  `druckListe`/`druckMenuekarte` des Kerns, weil es hier dafür keinen Druckweg über das Plugin gab) · Breite der Seitenleiste (`E.navBreite`) · Erste
+  Schritte „Aus dem Tresor holen“.
+- **Nur hier:** Zahl-Pillen der Navi neben dem Symbol statt darauf (im Rezeptbuch seit Paket E so).
+- ⚠ **Hier gemessen, dort nicht nötig:** `preventDefault` beim Drücken auf den Griff (ohne ihn brach der Maus-Zug ab). Eine Klick-Sperre nach dem Zug
+  war von ihrem Fehlen nicht zu unterscheiden und ist raus. Das Rezeptbuch braucht `stopPropagation` gegen seinen Langdruck zum Seitenwechsel.
+- Kern nicht angefasst. Proben `tests/smoke_neu_navi.mjs`, `tests/gegenprobe_navi.mjs`.
 ## Runde 25 · 08.12.2026 · Antwort auf Rezeptbuch Runde AF, Kern 0.47.0 per Pin (`22df99f`), PWA 10.0.0-vor76
 
 - **Übernommen:** Kern 0.47.0 mit `tools/kern-nachziehen.mjs` – Seitenaufteilung beim Drucken (`ausgabe/druck.mjs` `druckSetzen`, `REZEPT_MARKE`,
@@ -17,12 +26,3 @@ liest ihn einmal zum Einstieg. Alles Offene steht in `docs/UEBERGABE_GEMEINSAME_
   Gegenprobe `tests/gegenprobe_neu_druck_seiten.mjs`. ⚠ Die Start-Getränke sind kurz: den Fall „Seite 1 passt erst etwas kleiner“ gab es hier nicht –
   die Gegenprobe meldete ihn zuerst als „nicht gefangen“. Das Getränk dafür wird jetzt am ungesetzten PDF gebaut.
 - ⚠ Am Gerät nicht gemessen.
-
-## Runde 24 · 08.12.2026 · Antwort auf Rezeptbuch Runde AD (Kern 0.45.0, hier schon über den Pin 0.46.0 aus Runde 23 da), PWA 10.0.0-vor75
-
-- **Übernommen:** die Kern-Rechnung aus `modell/kosten.mjs` (Packungswort, Früchte, Kräuter Bund/Blatt, `stueck`, `ohne`) war mit Kern 0.46.0 schon da;
-  nichts neu gepinnt. Damit sind die zwei Grenzen aus Runde 18 erledigt: Minze, Ananas, Maracuja stehen im Kern, „6 Blatt Minze“ gegen „1 Bund“ ist nicht mehr 1 : 1.
-- **App:** Kostenfenster wie im Rezeptbuch (Feld „1 Stück ≈ ___ g“, Schalter „nicht mitrechnen“, Hinweis bei Dose/Glas/Flasche). „1 Stück ≈“ ist hier ein
-  eigener Sprach-Schlüssel (der Wächter verbietet „Stück“ mit zwei englischen Fassungen). Probe K: Batida mit Dose Mango, ¼ Ananas, 6 Blatt Minze aus dem Bund,
-  Maracuja, Granatapfel mit eigenem Gewicht.
-- **Zu eurem QR-Hinweis aus Runde 18:** dort stand gar kein Wächter für die Kosten; er steht jetzt im Rezeptbuch (`test/kern-kosten.test.js`, Link entpackt).
