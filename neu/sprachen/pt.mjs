@@ -807,6 +807,10 @@ export default {
   'Getränkebuch zum Blättern': 'Livro de bebidas para folhear',
   'In dieser Auswahl ist kein Getränk': 'Nenhuma bebida nesta seleção',
   'Buch wird gesetzt …': 'A compor o livro …',
+  '{0} in {1} Teilen (je bis zu 25). Jeder Teil ist ein eigener Druckauftrag – nacheinander drucken oder als PDF speichern.': '{0} em {1} partes (até 25 cada). Cada parte é um trabalho de impressão próprio: imprima-as uma após a outra ou guarde-as como PDF.',
+  'Teil {0}/{1} · Getränke {2}–{3} · {4}': 'Parte {0}/{1} · bebidas {2}–{3} · {4}',
+  'Getränke {0}–{1}': 'Bebidas {0}–{1}',
+  'Buch · {0} · {1} · Druckdialog …': 'Livro · {0} · {1} · janela de impressão …',
   'Buch gespeichert · {0}': 'Livro guardado · {0}',
   /* neu/spracherkennung.mjs */
   'Modell erkennt …': 'O modelo reconhece …',

@@ -8,7 +8,7 @@ import { richte, kandidat, richterHinaus, RICHTER_MAX } from '../kern/suche/rich
 import { leseAltenTresor, alteStaendeInTresor } from '../kern/speicher/alt-tresor.mjs';
 import { text as spText, fuelle } from '../kern/oberflaeche/sprache.mjs';
 import { katVonRezept, ordnerVonRezept } from '../kern/modell/rezept.mjs';
-import { buchInhalt, buchPdf, buchBlaettern, buchGroesse, buchGroesseText } from '../kern/ausgabe/buch.mjs';
+import { buchInhalt, buchTeile, buchBlaettern, buchGroesse, buchGroesseText } from '../kern/ausgabe/buch.mjs';
 import { drucke } from '../kern/ausgabe/druck.mjs';
 
 /** app: { sprache(), esc, I, Z, TUN, SK, W, melde, sichern, zeichne, schluesselFenster(a, danach), bildAusDatei(blob), tresorAuto(grund),
@@ -145,9 +145,28 @@ export function zusatz(app) {
     if (!buchInhalt(rs, opt).anzahl) { if (f) f.html = buchHtml(art); melde(L('In dieser Auswahl ist kein Getränk', 'No drink in this selection')); return false; }   /* das Fenster bleibt offen, mit der Wahl */
     Z.fenster = null; zeichne(); buchSetzen(art, rs, opt); return false;
   };
+  /** Die Teile des PDF-Buchs: je Teil Getränke von–bis, Größe und ein Knopf; ein gedruckter Teil bekommt ein Häkchen. */
+  let buchTeileOffen = [];
+  const buchTeileGedruckt = new Set();
+  const buchTeileHtml = () => { const t = buchTeileOffen;
+    return `<p class="ftext">${esc(fuelle(L('{0} in {1} Teilen (je bis zu 25). Jeder Teil ist ein eigener Druckauftrag – nacheinander drucken oder als PDF speichern.', '{0} in {1} parts (up to 25 each). Each part is a print job of its own – print them one after the other or save them as PDFs.'), anzahl(t.reduce((a, x) => a + x.anzahl, 0)), t.length))}</p>
+      ${t.map((x, i) => `<div class="reihe" data-buch-teil="${i}"><span style="flex:1">${buchTeileGedruckt.has(i) ? '✓ ' : ''}${esc(fuelle(L('Teil {0}/{1} · Getränke {2}–{3} · {4}', 'Part {0}/{1} · drinks {2}–{3} · {4}'), x.teil, x.teile, x.von, x.bis, buchGroesseText(x.groesse, app.sprache())))}</span><button class="knopf${buchTeileGedruckt.has(i) ? ' hell' : ''}" data-a="buch-teil" data-n="${i}">${I('print')}${L('Drucken', 'Print')}</button></div>`).join('')}
+      <div class="reihe ende"><button class="knopf hell" data-a="fenster-zu">${L('Schließen', 'Close')}</button></div>`; };
+  TUN['buch-teil'] = (b) => {
+    const i = Number(b.dataset.n), x = buchTeileOffen[i]; if (!x) return false;
+    drucke(x.html, { sprache: app.sprache() }).then(() => { buchTeileGedruckt.add(i); if (Z.fenster && document.querySelector('[data-buch-teil]')) { Z.fenster.html = buchTeileHtml(); zeichne(); } }, (f) => melde(f.message));
+    return false;
+  };
   async function buchSetzen(art, rs, opt) {
     try {
-      if (art === 'pdf') await W.mit(L('Buch wird gesetzt …', 'Setting the book …'), () => drucke(buchPdf(rs, opt), { sprache: app.sprache() }));
+      if (art === 'pdf') {
+        /* Paket A (Kern, 08.12.2026): in Teilen zu je 25 Getränken, je Teil ein Druckauftrag; die Größe steht vorher da. Gewartet wird nur aufs
+           Setzen, nicht auf den Druckdialog (drucke() gibt frei, sobald er offen ist; in der APK druckt das Plugin „Drucken“). */
+        buchTeileOffen = await W.mit(L('Buch wird gesetzt …', 'Setting the book …'), async () => buchTeile(rs, { ...opt, bereichText: (v, b) => fuelle(L('Getränke {0}–{1}', 'Drinks {0}–{1}'), v, b) }));
+        buchTeileGedruckt.clear();
+        if (buchTeileOffen.length === 1) { const t = buchTeileOffen[0]; melde(fuelle(L('Buch · {0} · {1} · Druckdialog …', 'Book · {0} · {1} · print dialog …'), anzahl(t.anzahl), buchGroesseText(t.groesse, app.sprache()))); await drucke(t.html, { sprache: app.sprache() }); }
+        else { Z.fenster = { titel: L('Getränkebuch als PDF', 'Drinks book as a PDF'), html: buchTeileHtml() }; zeichne(); }
+      }
       else { const html = await W.mit(L('Buch wird gesetzt …', 'Setting the book …'), async () => buchBlaettern(rs, opt));
         await app.dateiGeben((opt.titel.replace(/[^\p{L}\p{N} _-]+/gu, '').trim().replace(/\s+/g, '-') || 'Getraenkebuch') + '.html', html, 'text/html', fuelle(L('Buch gespeichert · {0}', 'Book saved · {0}'), buchGroesseText(buchGroesse(html), app.sprache()))); }
     } catch (f) { melde(f.message); }

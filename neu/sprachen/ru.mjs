@@ -807,6 +807,10 @@ export default {
   'Getränkebuch zum Blättern': 'Книга напитков для листания',
   'In dieser Auswahl ist kein Getränk': 'В этом выборе нет напитков',
   'Buch wird gesetzt …': 'Книга верстается …',
+  '{0} in {1} Teilen (je bis zu 25). Jeder Teil ist ein eigener Druckauftrag – nacheinander drucken oder als PDF speichern.': '{0} в {1} частях (до 25 в каждой). Каждая часть — отдельное задание печати: печатайте их по очереди или сохраните как PDF.',
+  'Teil {0}/{1} · Getränke {2}–{3} · {4}': 'Часть {0}/{1} · напитки {2}–{3} · {4}',
+  'Getränke {0}–{1}': 'Напитки {0}–{1}',
+  'Buch · {0} · {1} · Druckdialog …': 'Книга · {0} · {1} · окно печати …',
   'Buch gespeichert · {0}': 'Книга сохранена · {0}',
   /* neu/spracherkennung.mjs */
   'Modell erkennt …': 'Модель распознаёт …',
