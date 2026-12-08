@@ -35,7 +35,7 @@ import { dateiPruefen, pruefHtml, kiAnweisungen } from '../kern/pruefung/datei.m
 import * as DB from '../getraenke/entdecken.mjs';
 import { webAdresse, holeSeite, ausEingefuegtem, ohneKi, fuerKi, mitKi, holeBild } from '../kern/import/web.mjs';
 import { naehrwerte, naehrwerteAnRezept, naehrwertZeilen, rechtschreibung, rechtschreibungAnwenden, uebersetze, uebersetzungAnRezept, uebersetzungPasst, uebersetzeMit, rateSprache, alsUebersetzung, alsHauptfassung, SPRACH_CODES, kostenSchaetzung, wasGehtHinaus as helferHinaus, wasKurz } from '../kern/ki/helfer.mjs';
-import { druckRezept, drucke } from '../kern/ausgabe/druck.mjs';
+import { druckRezept, drucke, druckListe, druckMenuekarte } from '../kern/ausgabe/druck.mjs';
 import { teilLink, ausTeilLink, qrSvg, passtInQr, teilBasis, teilLinkIn, appLink, paketPruefen, ausPaketLink, istPaketLink, PAKET_MAX_REZEPTE } from '../kern/teilen/qr.mjs';
 import { zusatz } from './zusatz.mjs';
 import { spracherkennung, WEITER_SCHLUESSEL } from './spracherkennung.mjs';
@@ -224,7 +224,7 @@ function kopf(br) {
 }
 function navLinks() {
   const akt = Z.view === 'getraenk' ? 'start' : Z.view === 'plan' ? 'karte' : Z.view, zu = E.navZu;
-  return `<nav class="nav ${zu ? 'zu' : ''}" aria-label="${L('Bereiche', 'Sections')}">${NAV.map(([v, n, i]) => `<button data-go="${v}" ${akt === v ? 'aria-current="page"' : ''} ${zu ? `aria-label="${L(...n)}" title="${L(...n)}"` : ''}>${navZahlHtml(v)}${I(i)}<span>${L(...n)}</span></button>`).join('')}${bibNavi('rail')}<button class="navgriff" data-a="navzu" aria-expanded="${!zu}" aria-label="${zu ? L('Leiste aufklappen', 'Expand bar') : L('Leiste einklappen', 'Collapse bar')}">${I(zu ? 'right' : 'left')}</button></nav>`;
+  return `<nav class="nav ${zu ? 'zu' : ''}" aria-label="${L('Bereiche', 'Sections')}">${NAV.map(([v, n, i]) => `<button data-go="${v}" ${akt === v ? 'aria-current="page"' : ''} ${zu ? `aria-label="${L(...n)}" title="${L(...n)}"` : ''}>${navZahlHtml(v)}${I(i)}<span>${L(...n)}</span></button>`).join('')}${druckNavi('rail')}${bibNavi('rail')}<button class="navgriff" data-a="navzu" aria-expanded="${!zu}" aria-label="${zu ? L('Leiste aufklappen', 'Expand bar') : L('Leiste einklappen', 'Collapse bar')}">${I(zu ? 'right' : 'left')}</button>${zu ? '' : `<div class="nav-breite" role="separator" aria-orientation="vertical" tabindex="0" aria-valuemin="${NAV_MIN}" aria-valuemax="${navMax()}" aria-valuenow="${navBreite()}" aria-label="${L('Breite der Leiste: ziehen; Doppeltipp setzt sie zurück', 'Width of the bar: drag; double-tap resets it')}" title="${L('Breite ziehen · Doppeltipp: Standard', 'Drag the width · double-tap: default')}"></div>`}</nav>`;
 }
 function flLeiste() {
   const f = E.fl, akt = Z.view === 'getraenk' ? 'start' : Z.view === 'plan' ? 'karte' : Z.view;
@@ -236,7 +236,7 @@ function flLeiste() {
   if (!Z.flAuf) return `<aside class="${cls}" style="${ort}"><button class="fl-griff" data-a="fl-auf" aria-label="${L('Leiste öffnen. Ziehen verschiebt sie.', 'Open bar. Drag to move it.')}"><span aria-hidden="true"></span></button></aside>`;
   const k = (attr, i, t, cur) => `<button ${attr} ${cur ? 'aria-current="page"' : ''}>${i}<span>${t}</span></button>`;
   const w = (attr, i, t, an) => `<button ${attr} ${an == null ? '' : `aria-pressed="${an}"`}>${i}<span>${t}</span></button>`;
-  return `<aside class="${cls}" style="${ort}"><div class="fl-knoepfe" role="menu"><button class="fl-zu" data-a="fl-zu" aria-label="${L('Schließen', 'Close')}">${I('x')}</button>${k('data-a="oben"', I('up'), L('Nach oben', 'To top'))}${Z.view !== 'start' ? k('data-a="zurueck"', I('left'), L('Zurück', 'Back')) : ''}${NAV.map(([v, n, i]) => k(`data-go="${v}"`, navZahlHtml(v) + I(i), L(...n), akt === v)).join('')}${bibNavi('fl')}<hr><div class="fl-werk" role="group" aria-label="${L('Werkzeuge', 'Tools')}">${w('data-ton="hell"', I('sun'), L('Hell', 'Light'), !dunkel())}${w('data-ton="dunkel"', I('moon'), L('Dunkel', 'Dark'), dunkel())}${w('data-a="menue" data-m="farbe"', '<span class="fleck farbknopf"></span>', L('Farbe', 'Colour'))}${w('data-a="menue" data-m="schrift"', '<span class="aa" aria-hidden="true">A<b>A</b></span>', L('Schrift', 'Text'))}${w('data-a="menue" data-m="sprache"', I('lang'), L('Sprache', 'Language'))}${w(`data-a="alk" title="${L('Ohne Alkohol: Getränke mit Alkohol ausblenden', 'Alcohol-free: hide drinks with alcohol')}"`, I('noalc'), L('Ohne Alk.', 'No alc.'), ohneAlk())}${w(`data-a="fl-pos" class="breit" title="${L('Leiste verschieben', 'Move the bar')}"`, I('pfeile'), L('Leiste verschieben', 'Move the bar'))}${w(`data-a="sichern" class="breit" title="${E.tresorOrdner ? L('Sicherung in den Tresor-Ordner', 'Backup to the vault folder') : L('Sicherung als Datei speichern', 'Save a backup file')}"`, I('download'), L('Sichern', 'Backup'))}</div></div></aside>`;
+  return `<aside class="${cls}" style="${ort}"><div class="fl-knoepfe" role="menu"><button class="fl-zu" data-a="fl-zu" aria-label="${L('Schließen', 'Close')}">${I('x')}</button>${k('data-a="oben"', I('up'), L('Nach oben', 'To top'))}${Z.view !== 'start' ? k('data-a="zurueck"', I('left'), L('Zurück', 'Back')) : ''}${NAV.map(([v, n, i]) => k(`data-go="${v}"`, navZahlHtml(v) + I(i), L(...n), akt === v)).join('')}${druckNavi('fl')}${bibNavi('fl')}<hr><div class="fl-werk" role="group" aria-label="${L('Werkzeuge', 'Tools')}">${w('data-ton="hell"', I('sun'), L('Hell', 'Light'), !dunkel())}${w('data-ton="dunkel"', I('moon'), L('Dunkel', 'Dark'), dunkel())}${w('data-a="menue" data-m="farbe"', '<span class="fleck farbknopf"></span>', L('Farbe', 'Colour'))}${w('data-a="menue" data-m="schrift"', '<span class="aa" aria-hidden="true">A<b>A</b></span>', L('Schrift', 'Text'))}${w('data-a="menue" data-m="sprache"', I('lang'), L('Sprache', 'Language'))}${w(`data-a="alk" title="${L('Ohne Alkohol: Getränke mit Alkohol ausblenden', 'Alcohol-free: hide drinks with alcohol')}"`, I('noalc'), L('Ohne Alk.', 'No alc.'), ohneAlk())}${w(`data-a="fl-pos" class="breit" title="${L('Leiste verschieben', 'Move the bar')}"`, I('pfeile'), L('Leiste verschieben', 'Move the bar'))}${w(`data-a="sichern" class="breit" title="${E.tresorOrdner ? L('Sicherung in den Tresor-Ordner', 'Backup to the vault folder') : L('Sicherung als Datei speichern', 'Save a backup file')}"`, I('download'), L('Sichern', 'Backup'))}</div></div></aside>`;
 }
 function menue() {
   if (Z.menue === 'sprache') return `<div class="sprachmenue" role="menu"><h3>${L('Sprache der App', 'App language')}</h3><button role="menuitemradio" aria-checked="${!E.sprache}" data-lang="">${L('Wie das Gerät', 'Same as device')}${!E.sprache ? I('check') : ''}</button>${SPRACHEN.map(([k, n]) => `<button role="menuitemradio" aria-checked="${E.sprache === k}" data-lang="${k}">${n}${E.sprache === k ? I('check') : ''}</button>`).join('')}</div>`;
@@ -315,7 +315,7 @@ function ersteHtml() {
     + (b ? k('erste-behalten', I('check'), L('Beispiele behalten', 'Keep the examples'), fuelle(L('{0} Getränke werden deine', '{0} drinks become yours'), b)) : '')
     + k('beispiele', I('box'), L('Mehr Getränke holen', 'Get more drinks'), L('Pakete zum Laden', 'Packages to load'))
     + k('einspielen', I('upload'), L('Sicherung einspielen', 'Restore a backup'), L('von einem anderen Gerät', 'from another device'))
-    + (tresorMoeglich() ? k('erste-tresor', I('folder'), L('Tresor-Ordner wählen und wiederherstellen', 'Choose vault folder and restore'), L('die neueste Sicherung einspielen', 'restore the newest backup')) : '')
+    + (tresorMoeglich() ? k('erste-tresor', I('folder'), L('Aus dem Tresor holen', 'Restore from vault'), L('Tresor-Ordner wählen', 'Choose vault folder'), `title="${L('Tresor-Ordner wählen und die neueste Sicherung einspielen', 'Choose the vault folder and restore the newest backup')}"`) : '')
     + (b ? k('erste-leer', I('trash'), L('Leer anfangen', 'Start empty'), L('Beispiele löschen', 'Delete examples')) : k('neu', I('plus'), L('Selbst anfangen', 'Start yourself'), L('erstes Getränk', 'first drink')))
     + `</div></section>`;
 }
@@ -1149,6 +1149,22 @@ function bibUi() {
 function bibLeerText() { return JSON.stringify({ version: G.SICHERUNG_VERSION, exported: new Date().toISOString(), app: 'Mein Mixarium ' + FASSUNG, knoten: A.knoten || undefined, recipes: [], folders: [], menu: [], kategorien: G.katListeFuerSicherung(A.kategorien), kategorienZustand: A.kategorien, einkauf: [], einkaufLaeden: A.einkaufLaeden, plan: null, anlaesse: [] }); }
 /* Gebündelt: nach der letzten Änderung 10 s Ruhe, dann im Leerlauf. Beim Verlassen der App sofort (visibilitychange/pagehide in start()). */
 function bibPlanen() { clearTimeout(BIB.uhr); BIB.uhr = setTimeout(() => (window.requestIdleCallback || ((f) => setTimeout(f, 50)))(() => bibUi().then((u) => u.speichern()).catch(() => {}), { timeout: 10000 }), 10000); }
+/** Der Eintrag „Drucken“ in der Navi (Paket G, Klaus 08.12.2026: „Ein Klick drucken im Menü … direkt auf der ersten Seite“), aufgebaut wie
+    „Bibliothek“. Getränk und Buch gehen über ihre vorhandenen Aktionen; Einkaufsliste und Getränkekarte über die Druckwege des Kerns
+    (druckListe, druckMenuekarte) – die Karte druckte bisher nur über print() der Seite, und das ist in der APK stumm. ort: 'rail' | 'fl'. */
+function druckNavi(ort) {
+  const auf = !!Z.druckAuf, t = L('Drucken', 'Print'), kopf = `<button class="dr-kopf" data-a="druck-auf" aria-expanded="${auf}" ${ort === 'rail' && E.navZu ? `aria-label="${t}" title="${t}"` : ''}>${I('print')}<span>${t}</span>${I('up', 'dr-pf')}</button>`;
+  if (!auf) return `<div class="druck druck-${ort}">${kopf}</div>`;
+  const z = (a, i, text, mehr = '') => `<button class="dr-k" data-a="${a}" ${mehr}>${I(i)}<span>${esc(text)}</span></button>`;
+  const r = (Z.view === 'getraenk' || Z.view === 'mix') && Z.uid ? getr(Z.uid) : null;
+  const karten = (A.anlaesse || []).filter((x) => x.posten.some((p) => getr(p.uid))).sort((a, b) => (b.id === Z.anlass) - (a.id === Z.anlass));
+  return `<div class="druck druck-${ort} auf" id="druck-${ort}">${kopf}<div class="dr-inhalt">`
+    + (r ? z('gm-drucken', 'drinks', L('Dieses Getränk', 'This drink'), 'data-druck="getraenk"') : '')
+    + z('buch', 'book', L('Getränkebuch als PDF', 'Drinks book as a PDF'), 'data-art="pdf" data-druck="buch"')
+    + z('ek-drucken', 'cart', L('Einkaufsliste', 'Shopping list'), 'data-druck="einkauf"')
+    + karten.map((x) => z('karte-drucken', 'plan', fuelle(L('Getränkekarte · {0}', 'Drinks list · {0}'), x.titel), `data-k="${x.id}" data-druck="karte"`)).join('')
+    + `</div></div>`;
+}
 /** Der Eintrag „Bibliothek“ in der Navi, aufgeklappt mit den Büchern. ort: 'rail' (Seitenleiste) | 'fl' (fliegende Leiste). */
 function bibNavi(ort) {
   const auf = !!Z.bibAuf, kopf = `<button class="bib-kopf" data-a="bib-auf" aria-expanded="${auf}" ${ort === 'rail' && E.navZu ? `aria-label="${L('Bibliothek', 'Library')}" title="${L('Bibliothek', 'Library')}"` : ''}>${I('bibliothek')}<span>${L('Bibliothek', 'Library')}</span>${I('up', 'bib-pf')}</button>`;
@@ -1250,7 +1266,7 @@ function zeichne(frisch) {
   const alt = $('.haupt'), roll = alt && zeichne.letzte === basis + '|' + Z.uid + '|' + Z.anlass ? alt.scrollTop : 0;
   const such = document.activeElement && document.activeElement.id === 'suche' ? document.activeElement.selectionStart : null;
   $('#app').innerHTML = `<div class="mx ${br ? 'breit' : 'handy'} fl-${E.fl.seite} ${frisch ? 'frisch' : ''} ${dunkel() ? 'dunkel' : ''} ${E.navZu ? 'navzu' : ''} ${fokus ? 'fokus' : ''}">${ohneKopf ? '<div></div>' : kopf(br)}${br && !fokus ? navLinks() : ''}<main class="haupt" id="haupt">${h}</main>${br || mix || fokus ? '' : flLeiste()}${mix ? vMix(br) : ''}${menue()}${fenster()}${bildVoll()}${bildAnpassen()}${Z.toast ? (Z.toastKnopf ? `<div class="mxtoast mit" role="status">${I('check')}<span>${esc(Z.toast)}</span><button data-a="toast-tun">${esc(Z.toastKnopf)}</button></div>` : `<div class="mxtoast" role="status">${I('check')}${esc(Z.toast)}</div>`) : ''}</div>`;
-  kernStil();
+  kernStil(); navBreiteSetzen(navBreite());
   zeichne.letzte = basis + '|' + Z.uid + '|' + Z.anlass;
   if (roll) $('.haupt').scrollTop = roll;
   if (such !== null) { const s = $('#suche'); if (s) { s.focus(); s.setSelectionRange(such, such); } }
@@ -1808,6 +1824,13 @@ const TUN = {
   'erste-tresor'() { tresorTeilLaden().then((t) => t.wiederherstellen()); return false; },
   'datei-dazu'() { const w = dateiWahl; dateiWahl = null; Z.fenster = null; if (w) W.mit(L('Datei wird eingelesen …', 'Reading the file …'), () => einspielenDatei(w.text)).then(() => zeichne(true)); },
   'datei-ersetzen'() { dateiErsetzen().then(() => zeichne(true)); },
+  'druck-auf'() { Z.druckAuf = !Z.druckAuf; if (Z.druckAuf && E.navZu && breit()) { E.navZu = false; einstSichern(); } },
+  'ek-drucken'() { const z = []; for (const g of ladenFolge()) { const gr = EK.GRUPPEN.find((x) => x.id === g); for (const p of A.einkauf.filter((x) => !x.ok && gruppeVon(x.name) === g)) z.push({ text: p.name, menge: p.wert !== null ? zahl(G.zahlFormatieren(p.wert)) + (p.unit ? ' ' + p.unit : '') : [p.text, p.unit].filter(Boolean).join(' '), gruppe: gr ? gruppeName(gr) : '' }); }
+    if (!z.length) { melde(L('Auf der Liste steht nichts Offenes', 'Nothing open on the list')); return false; }
+    drucke(druckListe(L('Einkaufsliste', 'Shopping list'), z, { sprache: sprache(), fuss: 'Mein Mixarium' }), { sprache: sprache() }).catch((f) => melde(f.message)); return false; },
+  'karte-drucken'(b) { const an = (A.anlaesse || []).find((x) => String(x.id) === b.dataset.k); if (!an) return false;
+    const gaenge = ABSCHNITTE.map(([de, en], ai) => ({ titel: L(de, en), gerichte: an.posten.filter((p) => p.abschnitt === ai && getr(p.uid)).map((p) => ({ name: zeig(getr(p.uid)).name })) })).filter((g) => g.gerichte.length);
+    drucke(druckMenuekarte({ titel: an.titel, datum: an.datum || '', gaenge }, { sprache: sprache(), fuss: 'Mein Mixarium' }), { sprache: sprache() }).catch((f) => melde(f.message)); return false; },
   'bib-auf'() { Z.bibAuf = !Z.bibAuf; if (Z.bibAuf && E.navZu && breit()) { E.navZu = false; einstSichern(); } if (Z.bibAuf && BIB.ui) BIB.ui.neu(); },   /* aufklappen liest den Ordner neu */
   'to-liste'() { Z.fenster = null; tresorTeilLaden().then((t) => t.liste()).catch(() => {}); },
   uebernehmen() { ausAlterApp(false).then(() => zeichne(true)); return false; },
@@ -1885,6 +1908,27 @@ document.addEventListener('click', (ev) => {
   const f = TUN[d.a]; if (!f) return;
   if (f(b) !== false) zeichne();
 });
+/* Breite der Seitenleiste (Paket G, Klaus 08.12.2026: „rechts und links ziehen, ziemlich weit, so weit wie man möchte“, wie in E-Mail und
+   Private Brain; wie Mein Rezeptbuch). Griff am rechten Rand; Maus und Finger; gemerkt in E.navBreite. Grenzen: NAV_MIN bis die Hälfte des
+   Fensters; wer unter NAV_ZU zieht, klappt die Leiste ein. Doppeltipp oder Doppelklick: zurück auf die Vorgabe. */
+const NAV_VORGABE = 212, NAV_MIN = 150, NAV_ZU = 120;
+const navMax = () => Math.max(NAV_MIN, Math.round(innerWidth / 2));
+const navBreite = () => Math.min(navMax(), Math.max(NAV_MIN, Math.round(Number(E.navBreite) || NAV_VORGABE)));
+const navBreiteSetzen = (w) => document.documentElement.style.setProperty('--nav-b', w + 'px');
+let nb = null, nbTipp = 0;
+document.addEventListener('pointerdown', (ev) => { const g = ev.target.closest && ev.target.closest('.nav-breite'); if (!g || !breit() || ev.button > 0) return; ev.preventDefault();   /* sonst beginnt der Browser sein eigenes Ziehen, und der Zug bricht mitten drin ab (gemessen: bei 300 statt 72 px) */
+  try { g.setPointerCapture(ev.pointerId); } catch (e) { /* ohne Fang geht es über das Dokument */ } nb = { x: ev.clientX, w: $('.nav').getBoundingClientRect().width, id: ev.pointerId, jetzt: null }; document.body.classList.add('nav-breit-zieht'); }, true);
+document.addEventListener('pointermove', (ev) => { if (!nb || ev.pointerId !== nb.id) return; const dx = ev.clientX - nb.x;
+  if (nb.jetzt == null && Math.abs(dx) < 3) return; nb.jetzt = Math.min(navMax(), Math.max(NAV_ZU - 30, Math.round(nb.w + dx))); navBreiteSetzen(Math.max(NAV_MIN, nb.jetzt)); const n = $('.nav'); if (n) n.classList.toggle('fast-zu', nb.jetzt < NAV_ZU); }, true);
+const nbLos = (ev) => { if (!nb || ev.pointerId !== nb.id) return; const z = nb; nb = null; document.body.classList.remove('nav-breit-zieht'); const n = $('.nav'); if (n) n.classList.remove('fast-zu');
+  if (z.jetzt == null) { if (Date.now() - nbTipp < 400) { nbTipp = 0; delete E.navBreite; einstSichern(); zeichne(); } else nbTipp = Date.now(); return; }
+  nbTipp = 0;
+  if (z.jetzt < NAV_ZU) E.navZu = true; else E.navBreite = Math.max(NAV_MIN, z.jetzt);
+  einstSichern(); zeichne(); };
+document.addEventListener('pointerup', nbLos, true); document.addEventListener('pointercancel', nbLos, true);
+document.addEventListener('keydown', (ev) => { if (!(ev.target.closest && ev.target.closest('.nav-breite')) || !['ArrowLeft', 'ArrowRight', 'Home'].includes(ev.key)) return; ev.preventDefault();
+  if (ev.key === 'Home') delete E.navBreite; else E.navBreite = Math.min(navMax(), Math.max(NAV_MIN, navBreite() + (ev.key === 'ArrowRight' ? 16 : -16)));
+  einstSichern(); zeichne(); const g = $('.nav-breite'); if (g) g.focus(); });
 document.addEventListener('submit', (ev) => {
   ev.preventDefault();
   if (ev.target.id === 'ed') { editorSpeichern(ev.target).then(() => {}, (e) => melde(String(e && e.message || e))); return; }

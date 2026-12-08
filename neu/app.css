@@ -1284,3 +1284,29 @@ h1,h2,h3,p{margin:0}
 .mx .bib-fuss{display:flex;flex-wrap:wrap;gap:2px;margin-top:2px}
 .mx .bib-k,.mx .fl-knoepfe .bib-k{display:flex;align-items:center;gap:6px;min-height:30px;padding:2px 8px;border-radius:8px;font-size:12.5px;font-weight:500;white-space:nowrap}
 .mx .bib-k .ico{width:15px;height:15px}
+
+/* Paket G (Klaus 08.12.2026): Breite der Seitenleiste ziehen, wie in Mein Rezeptbuch. Höchstens die Hälfte des Fensters. */
+.mx.breit:not(.navzu):not(.fokus){grid-template-columns:min(var(--nav-b,212px),50vw) 1fr}
+.mx .nav-breite{display:none}
+.mx.breit:not(.navzu) .nav-breite{display:block;position:absolute;top:0;bottom:0;right:-5px;width:10px;cursor:col-resize;touch-action:none;z-index:3}
+.mx.breit:not(.navzu) .nav-breite::after{content:"";position:absolute;top:50%;left:3px;width:4px;height:44px;margin-top:-22px;border-radius:2px;background:currentColor;color:var(--muted);opacity:.3;transition:opacity .15s}
+.mx.breit .nav-breite:hover::after,.mx.breit .nav-breite:focus-visible::after,body.nav-breit-zieht .nav-breite::after{opacity:.7}
+body.nav-breit-zieht{cursor:col-resize;-webkit-user-select:none;user-select:none}
+.mx .nav.fast-zu{opacity:.6}
+.mx.breit .nav .bib-inhalt{max-width:none}
+/* Paket G: „Drucken“ in der Navi, gebaut wie „Bibliothek“; die Unterpunkte dürfen umbrechen */
+.mx .druck{display:grid;gap:2px}
+.mx .dr-kopf .dr-pf{margin-left:auto;width:14px;height:14px;transform:rotate(180deg);transition:transform .16s ease;opacity:.7}
+.mx .druck.auf .dr-kopf .dr-pf{transform:none}
+.mx.breit .nav .dr-kopf{display:flex;gap:11px;align-items:center;padding:8px 10px;font-size:13.5px;border-radius:12px;color:var(--muted);width:100%}
+.mx.breit.navzu .nav .dr-kopf>span,.mx.breit.navzu .nav .dr-pf,.mx.breit.navzu .nav .dr-inhalt{display:none}
+.mx .dr-inhalt{display:grid;gap:2px;padding:2px 0 6px 10px}
+.mx .dr-k,.mx .fl-knoepfe .dr-k{display:flex;align-items:center;gap:6px;min-height:30px;padding:4px 8px;border-radius:8px;font-size:12.5px;font-weight:500;white-space:normal;text-align:left;line-height:1.25}
+.mx .dr-k .ico{width:15px;height:15px;flex:none}
+.mx .dr-k span{min-width:0;overflow-wrap:anywhere}
+/* Paket G: Zahl-Pillen sitzen nicht auf dem Symbol – offen rechts neben dem Wort (wie im Rezeptbuch), eingeklappt klein in der Ecke, neben dem Symbol */
+.mx.breit .nav:not(.zu)>button[data-go] .nzahl,.mx .fl-knoepfe button .nzahl{position:static;order:9;margin-left:auto;flex:none}
+.mx .nav.zu>button[data-go] .nzahl{left:auto;right:-7px;top:-3px;min-width:14px;height:14px;line-height:14px;font-size:9px;padding:0 3px}
+/* Paket G: Erste Schritte – kein Text über den Kachelrand, nichts abgeschnitten, in keiner Sprache */
+.mx .erste-k{min-width:0;white-space:normal;overflow:visible}
+.mx .erste-k span,.mx .erste-k strong,.mx .erste-k small{min-width:0;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto}
