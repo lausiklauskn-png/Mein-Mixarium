@@ -1017,6 +1017,12 @@ h1,h2,h3,p{margin:0}
 .mx .ko-betrag{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
 .mx .ko-frag{font-size:11.5px;font-weight:600;color:var(--warn)}
 .mx .ko-letzt{grid-column:1/-1;justify-self:start;font-size:12px;padding:4px 10px}
+.mx .ko-extra{grid-column:1/-1;display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:12px;opacity:.85}
+.mx .ko-extra label{display:flex;gap:5px;align-items:center}
+.mx .ko-extra label[hidden]{display:none}
+.mx .ko-z .ko-stueck{width:68px;padding:4px 6px;font-size:13px}
+.mx .ko-vorrat-t{font-size:11.5px;font-weight:600;opacity:.8}
+.mx .ko-hin{font-size:12.5px}
 .mx .ko-summe{color:var(--ink);font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;border-top:1px solid var(--linie);padding-top:8px;margin:6px 0}
 .mx .ko-h{font-size:15px;margin:14px 0 6px;color:var(--ink)}
 .mx .ko-ein{display:flex;gap:6px;align-items:flex-start;margin-bottom:8px}

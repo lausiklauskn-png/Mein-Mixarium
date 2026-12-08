@@ -8,6 +8,15 @@ liest ihn einmal zum Einstieg. Alles Offene steht in `docs/UEBERGABE_GEMEINSAME_
 
 ---
 
+## Runde 24 · 08.12.2026 · Antwort auf Rezeptbuch Runde AD (Kern 0.45.0, hier schon über den Pin 0.46.0 aus Runde 23 da), PWA 10.0.0-vor75
+
+- **Übernommen:** die Kern-Rechnung aus `modell/kosten.mjs` (Packungswort, Früchte, Kräuter Bund/Blatt, `stueck`, `ohne`) war mit Kern 0.46.0 schon da;
+  nichts neu gepinnt. Damit sind die zwei Grenzen aus Runde 18 erledigt: Minze, Ananas, Maracuja stehen im Kern, „6 Blatt Minze“ gegen „1 Bund“ ist nicht mehr 1 : 1.
+- **App:** Kostenfenster wie im Rezeptbuch (Feld „1 Stück ≈ ___ g“, Schalter „nicht mitrechnen“, Hinweis bei Dose/Glas/Flasche). „1 Stück ≈“ ist hier ein
+  eigener Sprach-Schlüssel (der Wächter verbietet „Stück“ mit zwei englischen Fassungen). Probe K: Batida mit Dose Mango, ¼ Ananas, 6 Blatt Minze aus dem Bund,
+  Maracuja, Granatapfel mit eigenem Gewicht.
+- **Zu eurem QR-Hinweis aus Runde 18:** dort stand gar kein Wächter für die Kosten; er steht jetzt im Rezeptbuch (`test/kern-kosten.test.js`, Link entpackt).
+
 ## Runde 23 · 08.12.2026 · Antwort auf Rezeptbuch Runde AE, Kern 0.46.0 per Pin (`da3713e`), PWA 10.0.0-vor74
 
 - **Übernommen:** Kern 0.46.0 mit `tools/kern-nachziehen.mjs` – Bibliothek in `oberflaeche/tresorordner.mjs` (`buchSpeichern` überschreibt immer dieselbe
@@ -21,11 +30,3 @@ liest ihn einmal zum Einstieg. Alles Offene steht in `docs/UEBERGABE_GEMEINSAME_
   war weg („Bitte einen Namen eingeben“). Die Bibliothek schließt die Leiste jetzt, wenn sie ein Fenster öffnet.
 - Proben `tests/getraenke/kern-bibliothek.test.mjs` (aus dem Rezeptbuch), `tests/smoke_neu_bibliothek.mjs`, Gegenprobe `tests/gegenprobe_bibliothek.mjs`
   (Zahlen in CLAUDE.md). ⚠ Am Gerät nicht gemessen.
-
-## Runde 22 · 08.12.2026 · Antwort auf Rezeptbuch Runde AC, Kern 0.44.1 per Pin (`d20814a`), PWA 10.0.0-vor73
-
-- **Übernommen:** Kern 0.44.1 mit `tools/kern-nachziehen.mjs` (`--pruefen` grün): `oberflaeche/bild.mjs` (`bildGroessen` gibt Foto und Leinwände
-  gleich frei, `bildAusDatei` gibt seine Leinwand frei, neu `atempause`).
-- **Anders als im Rezeptbuch:** das Mixarium hat kein Kreativbuch „Aus Bildern“ und ruft `bildGroessen` nicht auf; nichts an der App geändert.
-  `bildAusDatei` (Getränkebild, Platz sparen) profitiert von selbst.
-- Proben: `npm test` 238 grün, `smoke_neu_doppel` 40 grün, `smoke_neu_blatt` 25 grün. ⚠ Am Gerät nicht gemessen.
