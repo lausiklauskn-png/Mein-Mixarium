@@ -1767,3 +1767,12 @@ Auch von meinem Mixarium.“* Vorher landete jede Sicherung im Download-Ordner (
   beide als Stück (1 Bund = 1 Blatt) · `STUECK_G` des Kerns kennt Minze, Ananas, Maracuja nicht (dann „Packung in Stück angeben“) · ohne Netz zu
   `/Workflow-PDF/vendor/` liest die App kein PDF (dann .txt) · eine ältere APK meldet „Diese Fassung … kann Bons noch nicht lesen“. Alte App (`index.html`/QC)
   nicht angefasst, md5 gleich.
+
+## 🧹 Wochenplan ohne verwaiste Kennungen (Klaus 08.12.2026, PWA 10.0.0-vor71, Kern 0.43.2 wie Mein Rezeptbuch 0.28.2)
+
+Ein gelöschtes Getränk blieb als unsichtbare Kennung im Wochenplan. Kern `planAufraeumen` per Pin, App `planWaisenWeg()`: beim Löschen und einmal beim
+Start (nur mit gelesener Sammlung, gleich gespeichert; **nicht** in `inForm()`, das läuft auch vor dem Lesen). Löschen hat „Rückgängig“ (Getränk,
+Plan-Platz, Anlässe); Doppel geben ihren Plan-Platz an das bleibende Getränk. Probe `tests/smoke_neu_plan_aufraeumen.mjs` 7 grün (Gegenprobe von Hand:
+3 Sabotagen rot); `npm test` 234, Nachbarn grün (tresorordner 46, erste 19, pwa 101, menue 62, kosten 75). Alte App unangetastet (md5 gleich).
+⚠ Am Gerät nicht gemessen; der Doppel-Weg ist nicht eigens geprobt.
+
