@@ -1837,3 +1837,16 @@ Klaus: *„bei Dosen die Füllmenge oder das Abtropfgewicht und bei Früchten de
   Gewicht) · Gegenprobe **32 gefangen · 0 · 0 · 0** (voller Lauf auf Kern 0.45; nach dem Wechsel auf main mit Kern 0.46 die fünf neuen Fälle einzeln
   mit `NUR_FALL` nachgefahren, alle gefangen) · `npm test` **246 · 0**.
 - ⚠ Am Gerät nicht gemessen. Lighthouse nicht gemessen (die Hauptsitzung misst am Endstand). Alte App (`index.html`/QC) nicht angefasst, md5 gleich.
+
+## 📄 Seitenaufteilung beim Drucken (Klaus 08.12.2026, Paket F, PWA 10.0.0-vor76, Kern 0.47.0 wie Mein Rezeptbuch 0.32.0)
+
+Klaus am Tab S6 nach dem Rezeptbuch-Befund (eine Seite mit nur Schritt 1, Rest auf Seite 2): *„Das Mixarium macht dasselbe.“* Regel: passt ein Getränk auf
+eine Seite, steht es auf einer, notfalls etwas kleiner; braucht es zwei, Bild und Zutaten auf Seite 1, die Zubereitung geschlossen auf Seite 2; im Buch
+jedes Getränk oben auf einer neuen Seite. Ganze Begründung im Rezeptbuch (CLAUDE.md, „Seitenaufteilung beim Drucken“).
+- **Kern 0.47.0** (Pin `22df99f`): `druckSetzen` misst vor dem Druck und setzt `eng1`–`eng3` (zoom .94/.88/.82) bzw. `lang`; `drucke()` ruft es auf jedem
+  Weg, auch vor dem Plugin „Drucken“. Die App ist nicht geändert: `druckGetraenk` und `buchTeile` gehen schon über den Kern.
+- Proben: `tests/smoke_neu_druck_seiten.mjs` **19 grün** (auf main 10 grün · 9 ROT; echtes PDF aus Chromium, pdftotext), Gegenprobe
+  `tests/gegenprobe_neu_druck_seiten.mjs` **8 gefangen · 0 · 0 · 0**. Nachbarn grün: zusatz 92, menue 62, datei 14; `npm test` grün.
+- ⚠ Eigener Fund: die Start-Getränke sind kurz – der Fall „Seite 1 passt erst etwas kleiner“ kam nicht vor, die Gegenprobe meldete ihn als „nicht
+  gefangen“. Das Getränk dafür wird jetzt gebaut, bis ungesetzt die Zutaten auf Seite 2 rutschen (am PDF, nicht an `druckSetzen` gemessen).
+- ⚠ **Benannte Grenzen:** am Gerät nicht gemessen · die alte App (`index.html`/QC) ist nicht angefasst.
