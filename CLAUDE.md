@@ -1753,7 +1753,16 @@ Auch von meinem Mixarium.“* Vorher landete jede Sicherung im Download-Ordner (
   | Computer nachher | 98 | 1187 ms | 366 ms | 0 | 0 ms | 554 KiB |
 
   Barrierefreiheit 100/100. Kein Kosten-Baustein im Bericht (beim Start nicht geladen). LCP-Unterschiede liegen in der Streuung (Computer vorher 1158–1186, nachher 1145–1195).
-- Proben: `tests/getraenke/kosten.test.mjs` (5) · `tests/smoke_neu_kosten.mjs` (**75 grün**, `WFPDF_KLON=…`) · Gegenprobe `tests/gegenprobe_kosten.mjs` (27 Fälle, `NUR_ANKER=1`, `NUR_FALL=…`).
+- Proben: `tests/getraenke/kosten.test.mjs` (5) · `tests/smoke_neu_kosten.mjs` (**75 grün · 0 ROT**, `WFPDF_KLON=…`) · Gegenprobe `tests/gegenprobe_kosten.mjs`
+  (27 Fälle, `NUR_ANKER=1`, `NUR_FALL=…`): **27 gefangen · 0 durchgerutscht · 0 aus falschem Grund · 0 tote Anker**. `npm test` 234 grün · Nachbarn tresorordner 46,
+  datei 14, erste 19, pwa 101, menue 62, sprachen 88, alle 0 ROT.
+- ⚠ **Der erste volle Gegenprobe-Lauf meldete 23 gefangen · 4 durchgerutscht.** Drei waren blinde Wächter: Der QR-Wächter las, was die Gegenseite
+  aus dem Link macht (sie überliest ein fremdes Feld still); jetzt wird der Link selbst entpackt. Der .json-Wächter prüfte nur `application/json`; jetzt
+  prüft er eine Sicherung als `text/plain` mit `.txt`, wie WhatsApp sie weiterreicht. Für „Marke still zugeordnet“ fehlte ein Getränke-Fall aus der
+  Kern-Liste (Rahm ↔ Sahne). Der vierte Fall war eine doppelte Sicherung im Code: Der getippte Einkauf wurde bei jeder Eingabe UND vor jedem Neuzeichnen
+  gemerkt, und keine Sabotage an einer Stelle konnte das zeigen. Gemerkt wird jetzt nur noch vor dem Neuzeichnen (`feldMerken`).
+- **Aktionszeile am Handy:** mit dem Rechner stehen fünf Dinge darin; bis 420 px ist sie enger (`gap 4px`, `.sym` 52 px, Rechner 40 px). Gemessen in einer Reihe
+  bei 360, 390 und 412 px, auch mit „11 Portionen“. `smoke_neu_pwa` (R34) zählt jetzt 5 statt 4 Elemente – benannt ersetzt.
 - ⚠ **Benannte Grenzen:** am Gerät, unter Windows und mit echten Bons nicht gemessen; Gradle nicht gelaufen · „6 Blatt Minze“ gegen „1 Bund“ zählt der Kern
   beide als Stück (1 Bund = 1 Blatt) · `STUECK_G` des Kerns kennt Minze, Ananas, Maracuja nicht (dann „Packung in Stück angeben“) · ohne Netz zu
   `/Workflow-PDF/vendor/` liest die App kein PDF (dann .txt) · eine ältere APK meldet „Diese Fassung … kann Bons noch nicht lesen“. Alte App (`index.html`/QC)

@@ -37,7 +37,10 @@ liest ihn einmal zum Einstieg. Alles Offene steht in `docs/UEBERGABE_GEMEINSAME_
   - Der Wochenplan des Mixariums kennt keine Portionen je Tag: der Wert gilt für `r.servings`.
   - Eine .json über „Öffnen mit“ bleibt eine Sicherung (eigene Probe), wie bei euch; ein Teil-Link im geteilten Text ist hier nicht mit dabei.
 - Proben: `tests/getraenke/kosten.test.mjs` (5), `tests/smoke_neu_kosten.mjs` (Browser, echte PDF mit Textebene aus pdf-lib, .txt, gestellter Ordner,
-  gestellte KI, APK), Gegenprobe `tests/gegenprobe_kosten.mjs` (27 Fälle). Zahlen und Lighthouse in CLAUDE.md.
+  gestellte KI, APK; 75 grün), Gegenprobe `tests/gegenprobe_kosten.mjs` (27 gefangen · 0 · 0 · 0). Lighthouse gleichauf (Handy 80/80, Computer 98/98).
+  ⚠ Zwei Funde, die auch eure Probe betreffen könnten: Euer QR-Wächter liest `ausTeilLink(l)`. Die Gegenseite überliest ein fremdes Feld still, also bliebe
+  `k: r.kosten` im Link grün. Hier wird der Link entpackt geprüft. Und eine Sicherung kommt aus WhatsApp oft als `text/plain`/`.txt`; euer
+  `!/^\s*[{[]/` fängt das ab, eure Probe prüft es aber nicht.
 - ⚠ Am Gerät, unter Windows und mit echten Bons nicht gemessen. Die alte App ist nicht angefasst (md5 gleich).
 
 ## Runde 17 · 07.12.2026 · Antwort auf Rezeptbuch Runde X, Kern 0.42.0 per Pin (`75800c4`), PWA 10.0.0-vor69
