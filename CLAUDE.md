@@ -1695,6 +1695,12 @@ Wie Mein Rezeptbuch 0.26.1: `paket/android/AppDateiPlugin.java.vorlage` byte-gle
 
 Klaus: „nicht ganz so groß … gefährlich nah am Rand“. Ersetzt den Abschnitt „Zeichnung mittig, so groß wie die runde Maske erlaubt“ (Radius 328): `paket/zeichen/mixarium-voll|store/` neu aus `tools/zeichen-bauen.py` (byte-gleich mit Mein Rezeptbuch). Vordergrund aus `icons/quelle/mixarium-pwa-transparent.png`, Umkreis 300 px von 341 (88 %), Hintergrund unverändert, Einzelbild abgerundet ohne Rand, Zeichnung 76 % der Kante. ⚠ Am Gerät nicht gesehen. Alte App nicht angefasst.
 
+**Nachtrag 08.12.2026 (Klaus, Foto vom Tab S6): zu klein.** Gemessen 386×506 von 1024 (49 % der Kante). `tools/zeichen-bauen.py` (bytegleich mit
+Mein Rezeptbuch) setzt jetzt nach dem **Rahmen**: längere Seite 56 % der Kante (573 px, Umkreis 340 von 341). Klaus' Wahl B aus der Vorschau
+(63 % lief in der Squircle-Maske an den Rand). Nur `icon-foreground.png` in `mixarium-voll|store` neu; Hintergrund, Einzelbild und Striche
+unverändert. Probe `tests/getraenke/paket-zeichen-mass.test.mjs` (56 % ± 1,5 %); Gegenprobe von Hand: altes Bild (49,4 %) rot.
+⚠ Am Gerät nicht gesehen; wirkt erst mit der neuen APK bzw. dem neuen Installer. Alte App nicht angefasst.
+
 ## 🗄 Gemeinsamer Tresor-Ordner (Klaus 07.12.2026, PWA 10.0.0-vor69, Kern 0.42.0 wie Mein Rezeptbuch 0.27.0)
 
 Klaus: *„Die Sicherungen können als JSON gemacht werden, aber das Backup der App, und das soll alles im Prinzip alles an einem Ort sein.
