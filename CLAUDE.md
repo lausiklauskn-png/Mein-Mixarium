@@ -1823,3 +1823,17 @@ höchstens alle 30 min (5 bleiben, über alle Bücher), **`AUTO_BEHALTEN` 10 →
   auch `neu/bibliothek.mjs`; sechs Tabellen vollständig.
 - ⚠ **Benannte Grenzen:** am Gerät und unter Windows nicht gemessen (die Windows-Hülle hier hat keinen eigenen Bibliotheks-Teil) · Lighthouse hier nicht
   gemessen · Dateien groß, solange Bilder in der JSON stecken · die alte App ist nicht angefasst.
+
+## 🥫 „Quanto costa?“: Dose = Packung, Früchte nach Kilopreis, Bund ≠ Blatt, nicht mitrechnen (Klaus 08.12.2026, PWA 10.0.0-vor75, wie Mein Rezeptbuch 0.30.0)
+
+Klaus: *„bei Dosen die Füllmenge oder das Abtropfgewicht und bei Früchten den Kilopreis … Minze kann man weglassen für den Preis (Garten, Tee).“*
+- **Kern** (`modell/kosten.mjs`, mit dem Pin 0.46.0 schon da): „1 Dose“ gegen eine Packung in g/ml = die ganze Packung (genau); Mango, Ananas, Maracuja,
+  Papaya, Kiwi, Pfirsich mit verwertbarem Gewicht (ca.); Kräuter Bund ≈ 25 g, Blatt ≈ 0,5 g – **„6 Blatt Minze“ aus „1 Bund“ wird über Gramm gerechnet**
+  (die Grenze aus dem Quanto-Abschnitt oben ist damit weg); `r.kosten.stueck` (eigenes Gewicht je Stück) und `r.kosten.ohne` („nicht mitrechnen“).
+- **Fenster `neu/kosten.mjs`** wie im Rezeptbuch: Feld „1 Stück ≈ ___ g“ statt „Packung in Stück angeben“, Schalter „nicht mitrechnen“ je Zutat („aus dem
+  Vorrat“, nicht „ohne Preis“), Hinweis zur Füllmenge bei Dose/Glas/Flasche; ein geänderter Schalter zählt beim Schließen als neue Berechnung.
+  „1 Stück ≈“ ist ein eigener Sprach-Schlüssel (der Wächter verbietet „Stück“ mit zwei englischen Fassungen). Bar-Wörter unberührt.
+- Proben: `smoke_neu_kosten` **86 grün · 0 ROT** (K neu: Batida mit Dose Mango, ¼ Ananas, 6 Blatt Minze aus dem Bund, Maracuja, Granatapfel mit eigenem
+  Gewicht) · Gegenprobe **32 gefangen · 0 · 0 · 0** (voller Lauf auf Kern 0.45; nach dem Wechsel auf main mit Kern 0.46 die fünf neuen Fälle einzeln
+  mit `NUR_FALL` nachgefahren, alle gefangen) · `npm test` **246 · 0**.
+- ⚠ Am Gerät nicht gemessen. Lighthouse nicht gemessen (die Hauptsitzung misst am Endstand). Alte App (`index.html`/QC) nicht angefasst, md5 gleich.

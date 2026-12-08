@@ -37,6 +37,12 @@ const FAELLE = [
   { name: 'Kern: Bon-Liste nimmt alles', datei: 'kern/oberflaeche/tresorordner.mjs', alt: '.filter((x) => x && istBonDatei(x.name))', neu: '.filter((x) => x)', probe: 'kern-tresor', rot: 'Bons: Liste nur .pdf/.txt' },
   { name: 'Android: jede Endung', datei: 'paket/android/TresorOrdnerPlugin.java.vorlage', alt: '(x.equals("json") || x.equals("pdf") || x.equals("txt"))', neu: '(true)', probe: 'android', rot: 'Bons: intent-filter' },
   { name: 'Windows: Verschieben ohne Endungsprüfung', datei: 'paket/windows/pfad.cjs', alt: "  if (!TRESOR_ENDUNGEN.includes(endungVon(von)) || endungVon(von) !== endungVon(nach)) return 'Endung abgelehnt';\n", neu: '', probe: 'windows', rot: 'Tresor-Bons' },
+  /* Klaus 08.12.2026 (Kern 0.44 wie Mein Rezeptbuch 0.29): Dose, Früchte, Bund und Blatt, eigenes Stückgewicht, nicht mitrechnen */
+  { name: 'Fenster: kein Hinweis zur Dose', datei: 'neu/kosten.mjs', alt: '${r.ings.some((z) => istPackungswort(z.unit)) ?', neu: '${false ?', probe: 'browser', rot: 'kurzer Hinweis auf Füllmenge' },
+  { name: 'Fenster: kein Gewichtsfeld', datei: 'neu/kosten.mjs', alt: 'const stueckNoetig = (zeile, z) => !zeile.vorrat &&', neu: 'const stueckNoetig = (zeile, z) => false &&', probe: 'browser', rot: 'Granatapfel unbekannt' },
+  { name: 'Fenster: Schalter ohne Wirkung', datei: 'neu/kosten.mjs', alt: 'K.kosten = ohneSetzen(K.kosten, z.name, el.checked); nachrechnen();', neu: 'nachrechnen();', probe: 'browser', rot: 'Minze aus dem Garten' },
+  { name: 'Kern: Bund gleich Blatt (Kopie)', datei: 'kern/modell/kosten.mjs', alt: 'if (uz !== up && ((uz in KRAUT_G)', neu: 'if (false && uz !== up && ((uz in KRAUT_G)', probe: 'browser', rot: '6 Blatt Minze aus einem Bund' },
+  { name: 'Kern: Packungs-Regel weg (Kopie)', datei: 'kern/modell/kosten.mjs', alt: "if (istPackungswort(zutat && zutat.unit) && pe.basis !== 'stk') {", neu: 'if (false) {', probe: 'browser', rot: '„1 Dose Mango“' },
 ];
 const PROBE = { browser: ['node', ['tests/smoke_neu_kosten.mjs']], 'kern-getraenke': ['node', ['--test', 'tests/getraenke/kosten.test.mjs']], 'kern-tresor': ['node', ['--test', 'tests/getraenke/kern-tresorordner.test.mjs']],
   android: ['node', ['--test', 'tests/getraenke/paket-android-teilen.test.mjs']], windows: ['node', ['--test', 'tests/getraenke/paket-windows-dateien.test.mjs']] };

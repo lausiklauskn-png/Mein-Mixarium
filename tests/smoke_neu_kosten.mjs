@@ -12,6 +12,8 @@
 //  H · KI-Hilfe: nur mit Schlüssel, nur Text, Halt bei einer Anweisung an eine KI, Vorschläge nicht vorgewählt.
 //  I · APK: ein PDF über „Teilen“/„Öffnen mit“ (gestellte Brücke AppDatei) landet im Rechner; eine .json bleibt eine Sicherung.
 //  J · Sicherung trägt die Kosten, der QR-Code nicht.
+//  K · Klaus 08.12.2026 (Kern 0.44 wie Mein Rezeptbuch 0.29): „1 Dose“ = die Packung (genau), Früchte nach Kilopreis (Ananas, Maracuja, ca.),
+//      6 Blatt Minze aus einem Bund (Bund ≠ Blatt), fehlt ein Stückgewicht → Feld „1 Stück ≈ ___ g“, „nicht mitrechnen“ (Minze aus dem Garten).
 // Aufruf: WFPDF_KLON=<Workflow-PDF-Klon> node tests/smoke_neu_kosten.mjs   Schlusszeile „N grün · M ROT“. WURZEL=<Pfad> misst eine Kopie.
 // ⚠ Am Gerät, unter Windows und mit echten Bons NICHT gemessen.
 import { createRequire } from 'node:module';
@@ -295,6 +297,38 @@ try {
     const sich = JSON.stringify({ version: 10, recipes: [{ ...LIMO, uid: 'g-neu', name: 'Aus WhatsApp' }], folders: [], menu: [] });
     const { p, k } = await seite({ apk: { name: 'Sicherung.txt', typ: 'text/plain', text: sich }, breit: false });
     ok(await bis(p, () => document.querySelector('#datei-inhalt'), null, 15000) && await p.locator('[data-a=ko-bon-getraenk]').count() === 0, 'eine Sicherung über „Öffnen mit“ bleibt eine Sicherung, auch als text/plain (kein Bon)');
+    await k.close();
+  }
+  console.log('K · Dose, Früchte nach Kilopreis, Bund und Blatt, eigenes Stückgewicht, nicht mitrechnen');
+  { const BATIDA = { uid: 'g-batida', name: 'Mango-Batida Probe', cat: 'ckt', servings: 2, glass: 'highball', steps: [{ id: 0, txt: 'Mixen.' }], created: 1, modified: 1,
+      ings: ZU('1 Dose Mango|¼ - Ananas|6 Blatt Minze|1 - Maracuja|1 - Granatapfel') };
+    const { p, k } = await seite({ getraenke: [BATIDA, MOJITO] });
+    await oeffne(p, 'g-batida'); await rechner(p);
+    ok(/Füllmenge oder das Abtropfgewicht/.test(await p.locator('#ko-hin-dose').innerText().catch(() => '')), 'bei einer Dose: kurzer Hinweis auf Füllmenge oder Abtropfgewicht');
+    await setze(p, 0, '425 g', '1,49');
+    ok(await betrag(p, 0) === '1,49 €', '„1 Dose Mango“ + Packung 425 g zu 1,49 € = 1,49 € (genau)', await betrag(p, 0));
+    await setze(p, 1, '1 kg', '2,99');
+    ok(await betrag(p, 1) === 'ca. 0,45 €', '„¼ Ananas“ aus 1 kg zu 2,99 € ≈ 0,45 €', await betrag(p, 1));
+    await setze(p, 2, '1 Bund', '0,99');
+    ok(await betrag(p, 2) === 'ca. 0,12 €', '6 Blatt Minze aus einem Bund zu 0,99 € ≈ 0,12 € (Bund ist nicht Blatt)', await betrag(p, 2));
+    await setze(p, 3, '1 kg', '12,00');
+    ok(await betrag(p, 3) === 'ca. 0,24 €', 'eine Maracuja (≈ 20 g Fruchtfleisch) aus 1 kg zu 12,00 € ≈ 0,24 €', await betrag(p, 3));
+    await setze(p, 4, '1 kg', '4,00');
+    ok((await betrag(p, 4)).includes('Gewicht je Stück?') && await p.locator('#ko-stk-4').isVisible(), 'Granatapfel unbekannt: das Feld „1 Stück ≈ ___ g“', await betrag(p, 4));
+    const feld = zeile(p, 4).locator('.ko-stueck');
+    if (await feld.count()) { await feld.fill('250'); await feld.press('Tab'); await warte(120); }
+    ok(await betrag(p, 4) === '1,00 €', 'eigenes Gewicht 250 g: 1,00 €', await betrag(p, 4));
+    const schalter = zeile(p, 2).locator('.ko-vorrat input'), hatSchalter = await schalter.count() === 1;
+    ok(hatSchalter, 'je Zutat ein Schalter „nicht mitrechnen“');
+    if (hatSchalter) { await schalter.check(); await warte(120); }
+    const s = glatt(await p.locator('#ko-summe').innerText());
+    ok(await betrag(p, 2) === 'aus dem Vorrat' && !s.includes('ohne Preis') && s.startsWith('Kosten ca. 3,18 €') && s.includes('1 aus dem Vorrat'), 'Minze aus dem Garten: „aus dem Vorrat“, 0 €, nicht „ohne Preis“', s);
+    await zu(p);
+    const w = await wert(p);
+    ok(w.startsWith('Kosten ca. 3,18 €') && !w.includes('ohne Preis'), 'am Getränk: der Wert ohne „ohne Preis“', w);
+    const g = await gespeichert(p, (x) => ((x.getraenke.find((r) => r.uid === 'g-batida') || {}).kosten || {}).ohne);
+    const kos = g && g.getraenke.find((r) => r.uid === 'g-batida').kosten;
+    ok(!!kos && JSON.stringify(kos.ohne) === '["minz"]' && JSON.stringify(kos.stueck) === '{"granatapfel":250}', 'gemerkt am Getränk: ohne und eigenes Gewicht', JSON.stringify(kos && { ohne: kos.ohne, stueck: kos.stueck }));
     await k.close();
   }
   ok(fehler.length === 0, 'keine Fehler in der Konsole', fehler.slice(0, 3).join(' | '));
