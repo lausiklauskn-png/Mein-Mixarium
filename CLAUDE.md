@@ -1805,3 +1805,21 @@ Anlass im Rezeptbuch (Klaus, APK 0.28.2): über 30 Fotos ins Kreativbuch → Abs
 Kante und setzt jede Leinwand 0 × 0, `bildAusDatei` gibt seine Leinwand frei, neu `atempause()`. Die App ruft `bildGroessen` nicht auf; `bildAusDatei`
 (Getränkebild, „Bilder platzsparend speichern“ über alle Getränke) profitiert ohne Änderung der App. Proben: `npm test` 238 grün, `smoke_neu_doppel` 40 grün
 (Platz sparen), `smoke_neu_blatt` 25 grün. ⚠ Am Gerät nicht gemessen. Die alte App ist nicht angefasst.
+
+## 📚 Bibliothek: Getränkebücher fest im Tresor-Ordner, aufklappbar in der Navi (Klaus 08.12.2026, Paket C, PWA 10.0.0-vor74, Kern 0.46.0)
+
+Wie Mein Rezeptbuch 0.31.0 (dort steht die ganze Begründung). Ablage `<Tresor>/Mein Mixarium/Bibliothek/<Buch>.json` (Format `sicherungText`, ohne KI-Schlüssel);
+das offene Buch wird **überschrieben**, nie „ (2)“. Kern per Pin (`da3713e`): `buchSpeichern`, `buchWechseln`, Sicherheitskopie vor der ersten Änderung und
+höchstens alle 30 min (5 bleiben, über alle Bücher), **`AUTO_BEHALTEN` 10 → 5**, `inhaltPruef`, Symbol `bibliothek`. ⚠ Der Pin bringt auch Kern 0.45.0
+(Kosten: Dose, Früchte, nicht mitrechnen) mit; die App-Seite davon ist nicht Teil dieses Pakets.
+- App `neu/bibliothek.mjs` (angepasste Kopie: „Getränke“, Fenster über `Z.fenster`, Ersetzen über `ersetzeSammlung`, Dazunehmen über `einspielenDatei`),
+  lädt erst beim Aufklappen oder wenn ein Buch offen ist (`E.buch`, `E.bibFolge`). Eintrag in `.nav` (breit; die eingeklappte Leiste geht beim Aufklappen
+  auf) und in der fliegenden Leiste. Ein Tipp fragt jedes Mal: Wechseln · Dazunehmen · Abbrechen. Erste Schritte bieten ein Buch an (`h.bibAngebot`).
+- ⚠ **Eigener Fund:** bei offener Leiste zeichnete der erste Tipp ins Fenster „Neues Buch“ die App neu, bevor der Knopf lief – der Name war weg. Die
+  Bibliothek schließt die Leiste, wenn sie ein Fenster öffnet.
+- Proben: `tests/getraenke/kern-bibliothek.test.mjs` (8, aus dem Rezeptbuch), `npm test` 246 grün, `tests/smoke_neu_bibliothek.mjs` **40 grün** (OPFS,
+  frisches Gerät, Handy-Browser, Seitenleiste, APK gestellt), Gegenprobe `tests/gegenprobe_bibliothek.mjs` **21 gefangen · 0 durchgerutscht · 0 aus falschem
+  Grund · 0 tote Anker**. Nachbarn grün: tresorordner 46 (auf fünf umgestellt, benannt), erste 19, menue 62. `tools/sprach-schluessel.mjs` liest jetzt
+  auch `neu/bibliothek.mjs`; sechs Tabellen vollständig.
+- ⚠ **Benannte Grenzen:** am Gerät und unter Windows nicht gemessen (die Windows-Hülle hier hat keinen eigenen Bibliotheks-Teil) · Lighthouse hier nicht
+  gemessen · Dateien groß, solange Bilder in der JSON stecken · die alte App ist nicht angefasst.
