@@ -998,6 +998,53 @@ h1,h2,h3,p{margin:0}
 .mx .sym.akz{background:linear-gradient(120deg,var(--kn1),var(--kn2));color:var(--knt);border-color:transparent}
 .mx .sym.akz .ico,.mx .sym.akz small{color:inherit}.mx .sym.akz small{font-weight:650}
 .mx .portion.kompakt{flex-direction:column;align-items:center;justify-content:center;gap:2px;margin:0;padding:4px 8px}
+/* Quanto costa? (Klaus 01.12./07.12.2026, wie Mein Rezeptbuch 0.28.0): Rechner-Knopf ohne Text, der Wert am Getränk, das Fenster je Getränk, die Zuordnung von Einkauf und Bon */
+.mx .sym.rechner{min-width:48px}
+.mx .sym.rechner .ico{width:26px;height:26px}
+.mx .kosten-zeile{margin:4px 0 6px;font-size:13.5px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.mx .w-kosten{display:block;font-weight:600;color:var(--akz);font-variant-numeric:tabular-nums}
+.mx .w-kosten-woche{margin:12px 0 0;font-size:14px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.mx .ko-kopf{display:flex;align-items:center;gap:10px}
+.mx .ko-kopf .ico{width:30px;height:30px;color:var(--akz);flex:none}
+.mx .ko-kopf small{display:block;font-size:13px;font-weight:500;color:var(--muted)}
+.mx .ko-port{margin:4px 0 10px;display:inline-flex}
+.mx .ko-tab{display:grid;gap:6px;margin-bottom:10px}
+.mx .ko-z{display:grid;grid-template-columns:minmax(0,1fr) 76px 64px 72px;gap:6px;align-items:center;font-size:13.5px;color:var(--ink)}
+.mx .ko-z .feld{padding:6px 7px;font-size:13.5px;min-height:0}
+.mx .ko-z .feld[aria-invalid=true]{border-color:var(--rot)}
+.mx .ko-name{min-width:0;overflow-wrap:anywhere}
+.mx .ko-ohne{font-size:12px;color:var(--muted);text-align:center}
+.mx .ko-betrag{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.mx .ko-frag{font-size:11.5px;font-weight:600;color:var(--warn)}
+.mx .ko-letzt{grid-column:1/-1;justify-self:start;font-size:12px;padding:4px 10px}
+.mx .ko-summe{color:var(--ink);font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;border-top:1px solid var(--linie);padding-top:8px;margin:6px 0}
+.mx .ko-h{font-size:15px;margin:14px 0 6px;color:var(--ink)}
+.mx .ko-ein{display:flex;gap:6px;align-items:flex-start;margin-bottom:8px}
+.mx .ko-ein textarea{flex:1;resize:vertical;min-width:0}
+.mx .ko-zu{border:1px solid var(--linie);border-radius:14px;padding:10px;margin:10px 0;background:var(--fl2);color:var(--ink)}
+.mx .ko-zu h3{font-size:15px;margin:0 0 6px}
+.mx .ko-p{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,46%);gap:6px;align-items:center;padding:6px 0;border-top:1px solid var(--linie)}
+.mx .ko-p.pruefen{background:var(--warnsoft);border-radius:8px;padding:6px}
+.mx .ko-pn{min-width:0;overflow-wrap:anywhere;font-size:13.5px;font-weight:600}
+.mx .ko-pn small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.mx .ko-chips{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
+.mx .ko-vor{font-size:12.5px}
+.mx .ko-vor.ki{border-style:dashed}
+.mx .ko-neben,.mx .ko-unklar{font-size:12.5px;color:var(--muted)}
+.mx .ko-unklar ul{margin:4px 0 8px;padding-left:18px}
+.mx .ko-unklar code{font-size:12px;white-space:pre-wrap}
+.mx .ko-verlauf{margin:10px 0;color:var(--ink)}
+.mx .ko-verlauf summary{cursor:pointer;font-weight:600}
+.mx .ko-verlauf ul{list-style:none;padding:0;margin:6px 0}
+.mx .ko-verlauf li{display:flex;gap:8px;align-items:baseline;font-size:13px;padding:3px 0;font-variant-numeric:tabular-nums}
+.mx .ko-verlauf li b{margin-left:auto}
+.mx .ko-verlauf li small{color:var(--muted)}
+.mx .ko-verlauf h4{font-size:13.5px;margin:8px 0 2px}
+.mx .ko-schalter{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0;font-size:13.5px;color:var(--ink)}
+.mx .ko-schalter label{display:flex;gap:6px;align-items:center}
+.mx .ko-sym{display:grid;place-items:center;background:var(--fl2)}
+.mx .ko-sym .ico{width:28px;height:28px;color:var(--akz)}
+@media (max-width:420px){.mx .ko-z{grid-template-columns:minmax(0,1fr) 64px 56px 62px;gap:4px}}
 .mx .portion.kompakt small{display:block;font-size:11.5px;color:var(--muted);line-height:1.1}
 .mx .portion.kompakt small b{font-size:11.5px;font-weight:600}
 .mx .portion.kompakt .stepper{gap:2px}

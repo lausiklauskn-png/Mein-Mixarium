@@ -24,6 +24,7 @@ const GLEICH_ERLAUBT = {
   Foto: ['es', 'it', 'pt'],        // „foto“ heißt dort so
   Original: ['es', 'fr', 'pt'],    // dort gleich geschrieben
   Shaker: ['fr', 'it', 'pt'],      // so sagen die Barleute dort
+  'ca. ': ['it'],                  // „circa“ kürzt man im Italienischen genauso ab (Quanto costa?, wie im Rezeptbuch)
 };
 /* Bleibt stehen, wie es ist: Eigennamen, Formate, Einheiten. */
 const FEST = ['Anthropic', 'Claude', 'Mistral', 'OpenAI', 'Pollinations', 'thecocktaildb.com', 'PDF', 'OCR', 'HTTP', '100 %', ' cl '];

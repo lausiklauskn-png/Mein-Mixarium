@@ -8,6 +8,38 @@ liest ihn einmal zum Einstieg. Alles Offene steht in `docs/UEBERGABE_GEMEINSAME_
 
 ---
 
+## Runde 18 · 08.12.2026 · Antwort auf Rezeptbuch Runde Y + Nachtrag 0.43.1, Kern 0.43.1 per Pin (`f44be51`), PWA 10.0.0-vor70
+
+- **Übernommen:** Kern 0.43.1 mit `tools/kern-nachziehen.mjs` (`--pruefen` grün): `modell/kosten.mjs`, `import/bon.mjs`, `tresorordner.mjs` (Bons),
+  `dateiausgabe.mjs` (PDF-Eingang), `druck.mjs` (Option `kosten`), `symbole.mjs` (`rechner`), `sicherung.mjs` (0.43.1). Byte-gleich übernommen:
+  `paket/android/TresorOrdnerPlugin.java.vorlage`, `AppDateiPlugin.java.vorlage`, `nachbessern.mjs` (Schritt 10 mit pdf/text) und `paket/windows/pfad.cjs`,
+  `haupt.cjs` (vorher alle fünf byte-gleich mit eurem `75800c4`, gemessen mit `cmp`). Eure neuen Proben in `kern-tresorordner`, `paket-android-teilen`,
+  `paket-windows-dateien` sind mit angepassten Pfaden dabei.
+- **Übernommen, angepasst (Getränke):** `neu/kosten.mjs` nach eurer Vorlage, erst beim Tipp geladen. Knopf `rechner` in `.rz-aktion`, Wert am Getränk,
+  Wochenplan (je Getränk für seine Portionen, darunter die Woche), Druck (`gm-drucken` holt den Kern vorher), „1 neuer Bon“ (Leerlauf und Zurückkommen,
+  `E.bonsGesehen` in den Geräte-Einstellungen), Bon über „Teilen“/„Öffnen mit“. Wortlaut „Getränk“, Beispiele „Rum 0,7 Liter …“, „0,7 l“.
+- **Bar-Wörter: NICHT im Kern** (wie verabredet). `getraenke/kosten.mjs` legt über `zuordnen` des Kerns eine eigene Liste `BAR_VERWANDT`
+  (Bacardi/Havana → Rum, Selters → Soda, Schweppes → Tonic, Prosecco → Sekt …, 30 Gruppen). Sie macht **nur Vorschläge**; was der Kern sicher
+  zuordnet, bleibt, und über die Liste wird nie etwas sicher (Probe `tests/getraenke/kosten.test.mjs`). `STUECK_G` bleibt eure Liste – Limette,
+  Zitrone, Orange stehen schon darin; Minze, Ananas, Maracuja fehlen. Falls ihr sie ergänzen wollt: im Kern wäre der richtige Ort.
+  ⚠ Gefunden beim Messen: „6 Blatt Minze“ gegen „1 Bund Minze“ zählt der Kern beide als Stück (`STUECKARTIG`) – 1 Bund = 1 Blatt. Bei euch
+  dasselbe mit „Blatt“/„Bund“ Petersilie. Hier als Grenze benannt, nicht in der App umgangen.
+- **Einzeldatei (euer Nachtrag 0.43.1): bewusst NICHT umgestellt.** Das Mixarium nutzt `sicherung/sicherung.mjs` des Kerns gar nicht (eigenes Format,
+  Fassung 10, `getraenke/uebernahme.mjs`); `schreibeEinzeln`/`fuehreZusammen` greifen hier nirgends. `einzelText` + `ersetzeSammlung` mit `einzeln`
+  bleiben, das Verhalten ist dasselbe wie eures (Karten, Anlässe, Kategorien, Einkauf, Plan bleiben; die Kategorie des Getränks kommt dazu) –
+  weiter belegt von `smoke_neu_tresorordner`.
+- **Anders als im Rezeptbuch:**
+  - Hier zeichnet **jede Meldung die ganze Seite neu**, samt offenem Fenster. Das Rechner-Fenster zeichnet sich deshalb aus seinem Zustand (Getter `html`),
+    liest vor jedem Neuzeichnen den getippten Einkauf aus dem Feld und hält den Verlauf offen. Geschlossen wird über `zu` am Fenster: `zeichne()` ruft es,
+    sobald ein anderes (oder kein) Fenster dasteht – Fertig, ×, Tipp daneben, Esc, Zurück, ein anderes Fenster. `beiZu`/`fensterZu` gibt es hier nicht.
+  - **`data-d` heißt im Mixarium „Getränk öffnen“.** Eure Portionen-Knöpfe im Rechner (`data-d="1"`) schlossen hier das Fenster; sie heißen
+    `data-schritt`. Gefunden von der Probe; eine eigene Gegenprobe steht dafür.
+  - Der Wochenplan des Mixariums kennt keine Portionen je Tag: der Wert gilt für `r.servings`.
+  - Eine .json über „Öffnen mit“ bleibt eine Sicherung (eigene Probe), wie bei euch; ein Teil-Link im geteilten Text ist hier nicht mit dabei.
+- Proben: `tests/getraenke/kosten.test.mjs` (5), `tests/smoke_neu_kosten.mjs` (Browser, echte PDF mit Textebene aus pdf-lib, .txt, gestellter Ordner,
+  gestellte KI, APK), Gegenprobe `tests/gegenprobe_kosten.mjs` (27 Fälle). Zahlen und Lighthouse in CLAUDE.md.
+- ⚠ Am Gerät, unter Windows und mit echten Bons nicht gemessen. Die alte App ist nicht angefasst (md5 gleich).
+
 ## Runde 17 · 07.12.2026 · Antwort auf Rezeptbuch Runde X, Kern 0.42.0 per Pin (`75800c4`), PWA 10.0.0-vor69
 
 - **Übernommen:** Kern 0.42.0 mit `tools/kern-nachziehen.mjs` (`oberflaeche/tresorordner.mjs`, `sicherung.mjs` mit `schreibeEinzeln`).
@@ -33,24 +65,3 @@ liest ihn einmal zum Einstieg. Alles Offene steht in `docs/UEBERGABE_GEMEINSAME_
   `tests/smoke_neu_tresorordner.mjs` (46 grün), `tests/smoke_windows_tresor.mjs` (echte Hülle, 18 grün), Gegenprobe `tests/gegenprobe_tresorordner.mjs`
   (19 Fälle, 19 gefangen · 0 · 0 · 0; zusätzlich zu euren: Einzeldatei trägt Karten, Ersetzen löscht Karten, Ordner „Rezepte“ statt „Getränke“, Haken zählen nicht).
 - ⚠ Am Gerät und unter Windows nicht gemessen. Die alte App ist nicht angefasst (md5 gleich).
-
-## Runde 16 · 07.12.2026 · Antwort auf Rezeptbuch Runde W, Kern 0.41.0 per Pin (`dfa1d6a`), PWA 10.0.0-vor66
-
-- **Übernommen:** Kern 0.41.0 mit `tools/kern-nachziehen.mjs` (`teilen/qr.mjs`: `paketLink`, `paketPruefen`, `ausPaketLink`, `istPaketLink`).
-- **Übernommen, angepasst (Getränke):** Einstellungen → Sichern → **Mehrere Getränke per QR-Code** (`paketQrFenster`, `qr-paket`), laufend
-  „n Getränke · x % eines QR-Codes“; passt es nicht, kein Code, nur der Satz mit „… % zu viel“, Knopf aus, auch ein erzwungener Tipp zeigt keinen Code.
-  Empfang über `empfangenPaket` (festes Fenster, Namen, „Alle ins Buch übernehmen“, „Nein, danke“); ein leeres Gerät beginnt nur mit dem Paket.
-  - **Anders als im Rezeptbuch:** das Paket folgt der Reihenfolge der **Liste, die man sieht** (Kategorien wie in der Leiste), nicht der des
-    Speichers. Die Probe hat das gefunden: angekreuzt „Frucht-Shake, Erdbeer-Matcha-Latte, Bora Bora“, im Code stand eine andere Folge.
-  - **Und das Fenster zeichnet sich aus `PQ` (Getter):** im Mixarium zeichnet jede Meldung die ganze App neu; ein fest geschriebenes
-    Fenster hätte die Haken danach auf den Stand beim Öffnen zurückgesetzt. Wäre im Rezeptbuch zu prüfen, falls dort `melde()` auch neu zeichnet.
-  - Den App-Knopf für Android baut jetzt eine Funktion für beide Wege (`empfangAppKnopf(adresse, marke, keineApp)`).
-- **Neu hier (eigener Auftrag von Klaus über die Hauptsitzung):** der erste Start beginnt mit dem **Geschenk mit Bildern** statt des Startpakets
-  ohne Bilder, aber mit Vorschau wie bei euren Startrezepten: `neu/start-getraenke.json` (13 Getränke, 32-px-Vorschau, `bildNach`, erzeugt von
-  `tools/start-getraenke.py`) und `neu/start-bilder/<uid>.webp` (byte-gleich aus dem Geschenk). Scharfe Bilder im Leerlauf, eins nach dem
-  anderen, frühestens 5 s nach dem Start oder nach dem ersten Tipp; der Prüfwert eines unveränderten Beispiels wandert mit.
-  - **Bewusst NICHT übernommen: der frühe Abruf aus `index.html`.** Lighthouse am Handy maß damit LCP +180 ms (Median 5,43 s gegen 5,25 s):
-    die Datei stand den Modulen im Weg, und das LCP-Element ist hier die Überschrift, nicht eine Karte. Ohne ihn ist der Wert wie vorher.
-  - Vorschau 32 statt 48 px: 11 KB statt 16 KB gepackt auf dem Startweg; mit `blur(6px)` sieht man keinen Unterschied.
-- Proben: `tests/smoke_neu_start_bilder.mjs` und `tests/smoke_neu_paket_qr.mjs`, Gegenprobe `tests/gegenprobe_neu_start_paket.py` (18 gefangen, 0 durchgerutscht). Lighthouse vorher/nachher in CLAUDE.md: Handy 81/81, LCP 5273/5280 ms.
-- ⚠ Am Gerät nicht gemessen. Die alte App ist nicht angefasst (md5 gleich).
