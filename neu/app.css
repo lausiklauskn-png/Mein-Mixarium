@@ -1045,6 +1045,8 @@ h1,h2,h3,p{margin:0}
 .mx .ko-sym{display:grid;place-items:center;background:var(--fl2)}
 .mx .ko-sym .ico{width:28px;height:28px;color:var(--akz)}
 @media (max-width:420px){.mx .ko-z{grid-template-columns:minmax(0,1fr) 64px 56px 62px;gap:4px}}
+/* Mit dem Rechner stehen fünf Dinge in der Aktionszeile; R34 will EINE Zeile – am Handy etwas enger (gemessen bei 360, 390, 412 px) */
+@media (max-width:420px){.mx .rz-aktion{gap:4px}.mx .rz-aktion .sym{min-width:52px;padding:6px 5px 5px}.mx .rz-aktion .sym.rechner{min-width:40px}}
 .mx .portion.kompakt small{display:block;font-size:11.5px;color:var(--muted);line-height:1.1}
 .mx .portion.kompakt small b{font-size:11.5px;font-weight:600}
 .mx .portion.kompakt .stepper{gap:2px}

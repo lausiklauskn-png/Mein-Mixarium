@@ -144,9 +144,9 @@ export function kostenRechner(h) {
     else K.kosten = preisSetzen(K.kosten, z.name, { posten: z.name, menge: pack ? pack.menge : null, einheit: pack ? pack.einheit : null, preis, quelle: 'hand' });
     nachrechnen();
   }
-  /* Ein Zuhörer für alle Felder des Fensters (das Fenster wird bei jedem Neuzeichnen ersetzt; der Zuhörer am Dokument bleibt). */
+  /* Ein Zuhörer für alle Felder des Fensters (das Fenster wird bei jedem Neuzeichnen ersetzt; der Zuhörer am Dokument bleibt).
+     Der getippte Einkauf wird NICHT bei jeder Eingabe gemerkt, sondern einmal vor jedem Neuzeichnen (feldMerken): eine Stelle, die die Gegenprobe treffen kann. */
   document.addEventListener('change', (ev) => { if (K && ev.target && ev.target.closest && ev.target.closest('#ko')) aenderung(ev); });
-  document.addEventListener('input', (ev) => { if (K && ev.target && ev.target.id === 'ko-einkauf') K.text = ev.target.value; });
   /* Fenster zu: Berechnung mit Datum in den Verlauf (wenn sich etwas geändert hat), am Getränk nur der Wert. */
   function schliessen() {
     if (!K) return; const r = roh(), k = K; K = null; if (!r) return;
@@ -221,7 +221,7 @@ export function kostenRechner(h) {
     if (!h.SK.anthropic) { melde(L('Für die KI-Hilfe braucht es einen Anthropic-Schlüssel. Ohne geht alles von Hand.', 'The AI help needs an Anthropic key. Without one everything works by hand.')); h.schluesselFenster('anthropic'); return; }
     const offen = P.posten.map((p, k) => ({ p, k })).filter(({ p, k }) => !p.nebenbei && !(P.zu[k] || {}).sicher);
     const auftrag = kiAuftrag(offen.map(({ p }) => p), r.ings.map((z) => z.name), P.unklar);
-    const merk = { uid: K.uid, n: K.n, text: K.text }, stellen = await kiAnweisungen(auftrag + '\n' + (P.text || ''));
+    const feld = $('ko-einkauf'), merk = { uid: K.uid, n: K.n, text: feld ? feld.value : K.text }, stellen = await kiAnweisungen(auftrag + '\n' + (P.text || ''));
     if (stellen.length) {   /* Halt: einmal fragen. Die Frage ersetzt das Fenster (der Rechner speichert); danach steht er mit derselben Zuordnung wieder da. */
       const ja = await h.befehlFrage(stellen); oeffnen(merk.uid, merk.n); K.panel = P; K.text = merk.text; zeigen();
       if (!ja) { melde(L('Nichts gesendet.', 'Nothing was sent.')); return; }

@@ -39,6 +39,9 @@ test('Bar-Wörter: Marke auf dem Bon wird nur VORSCHLAG, nie sicher; was der Ker
   assert.deepEqual([bar[1].sicher, bar[1].zutat], [kern[1].sicher, kern[1].zutat], 'sicher bleibt, wie der Kern es sagt');
   assert.deepEqual(bar[4].vorschlaege, [], 'Pfand passt zu nichts');
   for (const a of bar) if (a.sicher) assert.ok(kern[a.index].sicher, 'über die Bar-Wörter wird nichts sicher');
+  /* und die Verwandten-Liste des Kerns bleibt Vorschlag: „Rahm“ ist nicht still „Sahne“ */
+  const rahm = zuordnenBar([{ name: 'RAHM 200ML' }], [{ name: 'Sahne' }])[0];
+  assert.deepEqual([rahm.sicher, rahm.vorschlaege], [false, [0]], 'Rahm → nur Vorschlag Sahne');
 });
 
 test('Bar-Wörter: ganze Wörter, keine Teilwort-Treffer („Eis“ ist nicht „Reis“, „Gin“ nicht „Ginger“); jede Gruppe hat mindestens zwei Wörter', () => {

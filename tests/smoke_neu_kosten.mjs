@@ -163,8 +163,11 @@ try {
     console.log('J · Sicherung trägt die Kosten, der QR-Code nicht');
     const sich = JSON.parse(await p.evaluate(() => window.__mixarium.sicherung()));
     ok(!!(sich.recipes.find((r) => r.uid === 'g-mojito').kosten || {}).verlauf, 'die Sicherung trägt r.kosten');
-    const qr = await p.evaluate(async () => { const m = await import('../kern/teilen/qr.mjs'); const r = window.__mixarium.sammlung.getraenke.find((x) => x.uid === 'g-mojito'); const l = await m.teilLink(r, 'https://x/'); return JSON.stringify(await m.ausTeilLink(l)); });
-    ok(!/kosten|preise|verlauf/.test(qr), 'der QR-Code trägt keine Kosten', qr.slice(0, 120));
+    /* der Link selbst, entpackt – nicht erst, was die Gegenseite daraus liest (die überläse ein fremdes Feld still) */
+    const qr = await p.evaluate(async () => { const m = await import('../kern/teilen/qr.mjs'); const r = window.__mixarium.sammlung.getraenke.find((x) => x.uid === 'g-mojito'); const l = await m.teilLink(r, 'https://x/'); const t = l.split('#share=')[1];
+      const b = Uint8Array.from(atob(t.replace(/^z/, '')), (c) => c.charCodeAt(0)); if (!t.startsWith('z')) return new TextDecoder().decode(b);
+      return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text(); });
+    ok(/Mojito Probe/.test(qr) && !/preise|verlauf|kosten|"k":/.test(qr), 'der QR-Code trägt keine Kosten (Link entpackt)', qr.slice(0, 160));
     await k.close();
   }
 
@@ -288,9 +291,10 @@ try {
     ok((await toast(p)).includes('3 Preise übernommen'), 'übernommen (geteilt: kein Ordner, nichts zu verschieben)', await toast(p));
     await k.close();
   }
-  { const sich = JSON.stringify({ version: 10, recipes: [{ ...LIMO, uid: 'g-neu', name: 'Aus WhatsApp' }], folders: [], menu: [] });
-    const { p, k } = await seite({ apk: { name: 'sicherung.json', typ: 'application/json', text: sich }, breit: false });
-    ok(await bis(p, () => document.querySelector('#datei-inhalt'), null, 15000) && await p.locator('[data-a=ko-bon-getraenk]').count() === 0, 'eine .json über „Öffnen mit“ bleibt eine Sicherung (kein Bon)');
+  { /* WhatsApp und Mail reichen eine Sicherung oft als text/plain mit .txt weiter – der Inhalt entscheidet, nicht der Name */
+    const sich = JSON.stringify({ version: 10, recipes: [{ ...LIMO, uid: 'g-neu', name: 'Aus WhatsApp' }], folders: [], menu: [] });
+    const { p, k } = await seite({ apk: { name: 'Sicherung.txt', typ: 'text/plain', text: sich }, breit: false });
+    ok(await bis(p, () => document.querySelector('#datei-inhalt'), null, 15000) && await p.locator('[data-a=ko-bon-getraenk]').count() === 0, 'eine Sicherung über „Öffnen mit“ bleibt eine Sicherung, auch als text/plain (kein Bon)');
     await k.close();
   }
   ok(fehler.length === 0, 'keine Fehler in der Konsole', fehler.slice(0, 3).join(' | '));
