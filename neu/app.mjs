@@ -58,7 +58,7 @@ const lager = speicher('KuechenKern-mixarium'), tr = tresor(lager);
 const S = schluesselLager(lager, { altNamen: { anthropic: ['mxkey9m'], openai: ['mxoaiimg9m'], mistral: ['mxmistralkey9m'] } }), SK = { anthropic: '', openai: '', mistral: '', pollinations: '' };
 async function schlLaden() { for (const a of Object.keys(SK)) SK[a] = await S.hol(a).catch(() => ''); }
 
-export const FASSUNG = '10.0.0-vor79';
+export const FASSUNG = '10.0.0-vor80';
 const $ = (s, w = document) => w.querySelector(s);
 const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -588,7 +588,7 @@ function vMehr() {
       z(I('lang'), L('Sprache', 'Language'), E.sprache ? SPRACHEN.find((x) => x[0] === E.sprache)[1] : L('wie das Gerät', 'same as device'), 'data-a="menue" data-m="sprache"') + z(I('drop'), L('Einheiten', 'Units'), { auto: L('automatisch', 'automatic'), orig: L('wie notiert', 'as written'), ml: 'ml', cl: 'cl', oz: 'oz' }[E.einheit], 'data-a="einheit"') + z(I('aa'), L('Schriftgröße', 'Text size'), E.schrift + ' %', 'data-a="menue" data-m="schrift"') + z('<span class="fleck farbknopf"></span>', L('Farbe, hell und dunkel', 'Colour, light and dark'), farbName(E.farbe) + ' · ' + { hell: L('hell', 'light'), dunkel: L('dunkel', 'dark') }[E.ton], 'data-a="menue" data-m="farbe"') + z(I('kontrast'), L('Hoher Kontrast', 'High contrast'), E.kontrast ? L('an', 'on') : L('aus', 'off'), `data-a="kontrast" aria-pressed="${!!E.kontrast}"`) + z(I('info'), L('Hinweis-Blasen', 'Tooltips'), E.hinweiseAus ? L('aus', 'off') : L('an', 'on'), `data-a="hinweise" aria-pressed="${!E.hinweiseAus}"`)],
     ['ordnung', 'folder', WF.gelb, L('Ordnung', 'Order'), '',
       z(I('box'), L('Kategorien', 'Categories'), String(kats().length), 'data-a="kategorien"') + z(I('folder'), ordMehr(), String(A.ordner.length), 'data-a="ordner"') + z(I('image'), L('Bilder', 'Pictures'), String(bilder), 'data-go="bilder"') + z(I('noalc'), L('Ohne Alkohol', 'Alcohol-free'), ohneAlk() ? L('an', 'on') : L('aus', 'off'), `data-a="alk" aria-pressed="${ohneAlk()}"`)],
-    ['sichern', 'safe', WF.gruen, L('Sichern', 'Backup'), L('Die Getränke liegen nur in diesem Gerät. Eine Sicherung als Datei schützt sie und bringt sie auf ein anderes Gerät; beim Einspielen werden Doppelte erkannt. Der Tresor hält dazu mehrere Stände im Gerät und hilft, wenn etwas falsch gelöscht wurde. Mit einem Tresor-Ordner liegen alle Sicherungen an einem Ort, den alle Apps teilen: von Hand gespeicherte, einmal am Tag eine automatische (die letzten fünf bleiben), einzelne Getränke und die Getränkebücher der Bibliothek. KI-Schlüssel kommen nie in eine Sicherung.', 'The drinks are stored on this device only. A backup file protects them and takes them to another device; duplicates are detected when restoring. The vault additionally keeps several states on the device and helps when something was deleted by mistake. With a vault folder all backups are in one place that all apps share: those saved by hand, one automatic backup a day (the last five stay), single drinks and the drink books of the library. AI keys never go into a backup.'),
+    ['sichern', 'safe', WF.gruen, L('Sichern', 'Backup'), L('Die Getränke liegen nur in diesem Gerät. Eine Sicherung als Datei schützt sie und bringt sie auf ein anderes Gerät; beim Einspielen werden Doppelte erkannt. Der Tresor hält dazu mehrere Stände im Gerät und hilft, wenn etwas falsch gelöscht wurde. Mit einem Tresor-Ordner liegen alle Sicherungen an einem Ort, den alle Apps teilen: von Hand gespeicherte, einmal am Tag eine automatische (die letzten fünf bleiben), einzelne Getränke und die Getränkebücher der Bibliothek (von jedem Buch bleiben die fünf neuesten Sicherheitskopien). KI-Schlüssel kommen nie in eine Sicherung.', 'The drinks are stored on this device only. A backup file protects them and takes them to another device; duplicates are detected when restoring. The vault additionally keeps several states on the device and helps when something was deleted by mistake. With a vault folder all backups are in one place that all apps share: those saved by hand, one automatic backup a day (the last five stay), single drinks and the drink books of the library (the five newest safety copies of each book stay). AI keys never go into a backup.'),
       z(I('download'), toBereit() ? L('Sicherung in den Tresor-Ordner', 'Backup to the vault folder') : L('Sicherung speichern', 'Save a backup'), `${alle}`, 'data-a="sichern"') + toZeilen(z) + (kannTeilen() ? z(I('share'), L('Sicherung teilen', 'Share backup'), L('Quick Share, Bluetooth, E-Mail …', 'Quick Share, Bluetooth, email …'), 'data-a="sicherung-teilen"') : '') + z(I('upload'), L('Sicherung einspielen', 'Restore a backup'), '', 'data-a="einspielen"') + z(I('qr'), L('Mehrere Getränke per QR-Code', 'Several drinks by QR code'), L('ohne Bilder, etwa 4 bis 8 je Code', 'without pictures, about 4 to 8 per code'), 'data-a="qr-paket"') + z(I('safe'), L('Tresor', 'Vault'), '', 'data-a="tresor"') + ZU.buchZeilen(z) + z(I('back'), L('Aus der bisherigen App übernehmen', 'Take over from the previous app'), '', 'data-a="uebernehmen"')],
     ['ki', 'sparkle', WF.violett, L('KI-Schlüssel', 'AI keys'), L('KI läuft nur mit deinem eigenen Schlüssel und nur, wenn du es auslöst. Anthropic (Claude) arbeitet im Labor und liest Fotos und Webseiten, OpenAI malt Bilder, Mistral liest Text (EU). Ein Schlüssel bleibt in diesem Gerät und kommt in keine Sicherung; die Kosten rechnet der Anbieter direkt mit dir ab.', 'AI runs only with your own key and only when you start it. Anthropic (Claude) works in the lab and reads photos and web pages, OpenAI draws pictures, Mistral reads text (EU). A key stays on this device and is in no backup; the provider bills you directly.'),
       `<div id="schl-liste">${Object.keys(ANBIETER).map((a) => z(I('schluessel'), ANBIETER[a].name, SK[a] ? L('gespeichert', 'saved') : L('noch keiner', 'none yet'), `data-a="schluessel" data-anbieter="${a}"`)).join('')}</div>` + z(I('uebersetzen'), L('Alle übersetzen', 'Translate all'), '', 'data-a="alle-ueb"')],
@@ -1101,16 +1101,21 @@ async function tresorHolen(id) {
 /* Ersetzen (Datei und „Zurückholen“ im Tresor, ein Weg): Getränke, Ordner, Karten und Anlässe kommen aus der Sicherung,
    Einkauf, Kategorien, Läden und Plan, wenn sie welche trägt (Einkauf: E1, Klaus 25.11., wie im Rezeptbuch). Einstellungen, Knoten und Schlüssel bleiben. Den Tresor legt der Aufrufer an. */
 function ersetzeSammlung(s) {
+  A = sammlungAus(s, A);
+  sichern(); Z.fenster = null; Z.view = 'start'; Z.uid = null; Z.kat = 'all';
+}
+/* Die Sammlung, die „Ersetzen“ aus einer Sicherung `s` macht – ohne sie anzuwenden (Paket J: ein Buch aus einer Datei, das offene bleibt). */
+function sammlungAus(s, A) {
   const g = G.sicherungLesen(s, { knoten: A.knoten });
   const ein = !!s.einzeln;   /* ein einzelnes Getränk aus dem Tresor-Ordner: Karten, Anlässe und Kategorien bleiben, sonst löschte die Einzeldatei sie */
   A = { ...G.leereSammlung(A), getraenke: g.getraenke, ordner: g.ordner, karten: ein ? A.karten : g.karten, einkauf: Array.isArray(s.einkauf) ? s.einkauf : A.einkauf, anlaesse: Array.isArray(s.anlaesse) ? s.anlaesse : ein ? A.anlaesse : [], kategorien: A.kategorien, einstellungen: A.einstellungen, knoten: A.knoten };
   if (ein) { const f = G.katZustandZuKern({ ...(s.kategorienZustand || {}), neu: g.kategorien }), k = A.kategorien; A.kategorien = { ...k, eigene: [...k.eigene, ...f.eigene.filter((c) => !k.eigene.some((x) => x.id === c.id))], namen: { ...f.namen, ...k.namen } }; }
   else A.kategorien = G.katZustandZuKern({ ...(s.kategorienZustand || A.kategorien), neu: g.kategorien }); if (s.einkaufLaeden) A.einkaufLaeden = s.einkaufLaeden; if (s.plan && typeof s.plan === 'object') A.plan = s.plan;
-  sichern(); Z.fenster = null; Z.view = 'start'; Z.uid = null; Z.kat = 'all';
+  return A;
 }
 
 /* ── Sicherung ── Format wie die alte App (version 10), damit beide Richtungen gehen. */
-function sicherungText() { return JSON.stringify({ version: G.SICHERUNG_VERSION, exported: new Date().toISOString(), app: 'Mein Mixarium ' + FASSUNG, knoten: A.knoten || undefined, recipes: A.getraenke, folders: A.ordner, menu: A.karten || [], kategorien: G.katListeFuerSicherung(A.kategorien), kategorienZustand: A.kategorien, einkauf: A.einkauf, einkaufLaeden: A.einkaufLaeden, plan: A.plan, anlaesse: A.anlaesse || [] }); }   // kategorienZustand/einkaufLaeden: neu, die bisherige App übergeht sie
+function sicherungText(S = A) { return JSON.stringify({ version: G.SICHERUNG_VERSION, exported: new Date().toISOString(), app: 'Mein Mixarium ' + FASSUNG, knoten: S.knoten || undefined, recipes: S.getraenke, folders: S.ordner, menu: S.karten || [], kategorien: G.katListeFuerSicherung(S.kategorien), kategorienZustand: S.kategorien, einkauf: S.einkauf, einkaufLaeden: S.einkaufLaeden, plan: S.plan, anlaesse: S.anlaesse || [] }); }   // kategorienZustand/einkaufLaeden: neu, die bisherige App übergeht sie
 /* Eine Datei hinausgeben (Klaus 07.12.2026, wie Mein Rezeptbuch 0.24.0). Im Browser ein Download wie bisher; in der APK Androids
    Speichern-Dialog (Plugin AppDatei). „gespeichert“ steht nur da, wenn eine Datei liegt – vorher meldete die APK es auch ohne Datei. */
 async function dateiGeben(name, inhalt, typ, gut) {
@@ -1143,7 +1148,7 @@ const toBereit = () => !!(TT && TT.istBereit());
 const BIB = { ui: null, laedt: null, uhr: 0 };
 function bibUi() {
   return (BIB.laedt = BIB.laedt || tresorTeilLaden().then((tt) => tt.bereit()).then(() => import('./bibliothek.mjs')).then((m) => {
-    BIB.ui = m.bibliothek({ L, esc, ic: I, s: Z, E: () => E, t: () => TT.t(), m: () => TT.m(), tresor: () => TT.bereit(), bereit: toBereit, stand: () => TT.stand(), klar: (w) => TT.klar(w), waehlen: () => TT.waehlen(), satz: () => TT.satz(),
+    BIB.ui = m.bibliothek({ L, esc, ic: I, s: Z, mik: mikro, E: () => E, t: () => TT.t(), m: () => TT.m(), tresor: () => TT.bereit(), bereit: toBereit, stand: () => TT.stand(), klar: (w) => TT.klar(w), waehlen: () => TT.waehlen(), satz: () => TT.satz(),
       navNeu: () => zeichne(), fenster: (kopf, html) => { Z.flAuf = false; Z.fenster = { titel: L('Bibliothek', 'Library'), kopfHtml: kopf, html }; zeichne(); }   /* Leiste zu: sonst zeichnet der erste Tipp ins Fenster alles neu, und der getippte Name wäre weg */, fensterZu: () => { Z.fenster = null; zeichne(); }, melde, sichern: () => einstSichern(), W,
       groesse: (b) => (b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'), text: () => sicherungText(), leerText: bibLeerText,
       lies: (text) => G.sicherungLesen(JSON.parse(text), { knoten: A.knoten }), ersetzeBuch: (text) => { ersetzeSammlung(JSON.parse(text)); zeichne(true); },
@@ -1196,13 +1201,22 @@ async function bonsPruefen() {
     if (neu.length) melde(neu.length === 1 ? L('1 neuer Bon', '1 new receipt') : fuelle(L('{0} neue Bons', '{0} new receipts'), neu.length), L('Ansehen', 'View'), () => kostenUi().then((k) => k.bonsFenster()).catch(() => {}));
   } catch (e) { /* nächstes Mal */ }
 }
-/* Klaus 24.11.: nach dem Wählen einer Datei die Wahl „Hinzufügen“ (wie bisher, vorne) oder „Ersetzen“. Beispielpakete fragen nicht. */
-let dateiWahl = null;
-async function dateiGewaehlt(datei, herkunft = '') {
+/* Klaus 24.11.: nach dem Wählen einer Datei die Wahl „Hinzufügen“ (wie bisher, vorne) oder „Ersetzen“. Beispielpakete fragen nicht.
+   Paket J (Klaus 21.12.2026, wie Mein Rezeptbuch 0.36.0/0.37.0): eine Komplett-Sicherung kommt herein (Dateiwahl, „Öffnen mit“, Tresor-Liste) und ein
+   Tresor-Ordner ist gewählt → zuerst „In die Bibliothek übernehmen“ (ein eigenes Buch, das offene bleibt, wie es ist) oder „Zu <Buch> dazunehmen“.
+   „Ersetzen“ steht nur als kleiner Textlink darunter und führt in eine Rückfrage. Einzelne Getränke (`einzeln`), eine Datei ohne Getränke, Geräte
+   ohne Tresor-Ordner und „Aus dem Tresor holen“ in den Ersten Schritten (`alt`) gehen den bisherigen Weg. Nirgends steht ein Dateiname mit „.json“. */
+let dateiWahl = null, einEingang = null;
+const ohneJson = (n) => String(n || '').replace(/\.json$/i, '');
+async function dateiGewaehlt(datei, herkunft = '', alt = false) {
   let text, roh, n;
   try { text = await datei.text(); roh = JSON.parse(text); n = G.sicherungLesen(roh, { knoten: A.knoten }).getraenke.filter(G.istSichtbar).length; } catch (err) { return melde(L('Diese Datei ist keine Sicherung, die ich lesen kann.', 'This file is not a backup I can read.')); }
+  if (!alt && !roh.einzeln && n && tresorMoeglich()) {   /* der Ordner-Baustein lädt erst hier, nie auf dem Startweg */
+    let ja = false; try { const t = await tresorTeilLaden().then((x) => x.bereit()), st = await t.stand(); ja = !!(t.kann && st && st.gewaehlt); } catch (f) { ja = false; }
+    if (ja) return einleseFenster({ text, roh, n }, herkunft || datei.name || '');
+  }
   dateiWahl = { text, roh, n };
-  Z.fenster = { titel: L('Datei einspielen', 'Restore a file'), html: `${herkunft ? `<p class="ftext" id="datei-name">${esc(herkunft)}</p>` : ''}<p class="ftext" id="datei-inhalt">${n === 1 ? L('1 Getränk in der Datei', '1 drink in the file') : fuelle(L('{0} Getränke in der Datei', '{0} drinks in the file'), n)}</p><div class="reihe"><button class="knopf" data-a="datei-dazu">${L('Hinzufügen', 'Add')}</button><button class="knopf hell" data-a="datei-ersetzen">${L('Ersetzen', 'Replace')}</button><button class="knopf hell" data-a="fenster-zu">${L('Abbrechen', 'Cancel')}</button></div>` };
+  Z.fenster = { titel: L('Datei einspielen', 'Restore a file'), html: `${herkunft ? `<p class="ftext" id="datei-name">${esc(ohneJson(herkunft))}</p>` : ''}<p class="ftext" id="datei-inhalt">${n === 1 ? L('1 Getränk in der Datei', '1 drink in the file') : fuelle(L('{0} Getränke in der Datei', '{0} drinks in the file'), n)}</p><div class="reihe"><button class="knopf" data-a="datei-dazu">${L('Hinzufügen', 'Add')}</button><button class="knopf hell" data-a="datei-ersetzen">${L('Ersetzen', 'Replace')}</button><button class="knopf hell" data-a="fenster-zu">${L('Abbrechen', 'Cancel')}</button></div>` };
 }
 async function dateiErsetzen() {
   const w = dateiWahl; dateiWahl = null; Z.fenster = null; if (!w) return;
@@ -1210,6 +1224,43 @@ async function dateiErsetzen() {
   await tresorAuto(L('vor dem Ersetzen', 'before replacing')); const vorher = A;
   ersetzeSammlung(w.roh);
   melde(fuelle(L('Ersetzt: {0} Getränke', 'Replaced: {0} drinks'), A.getraenke.filter(G.istSichtbar).length), L('Rückgängig', 'Undo'), () => { A = vorher; sichern(); zeichne(true); });
+}
+async function einleseFenster(w, datei) {
+  let buecher = []; try { if (toBereit()) buecher = await TT.t().bibliothekListe(); } catch (f) { buecher = []; }
+  const M = TT.m(), wunsch = M.buchNameAusDatei(datei || '', L('Buch', 'Book')), name = M.freierBuchName(wunsch, buecher), n = w.n, offen = E.buch?.name || '';
+  einEingang = { ...w, name };
+  const nT = n === 1 ? L('1 Getränk', '1 drink') : fuelle(L('{0} Getränke', '{0} drinks'), n);
+  /* Kopf in EINER Zeile, ohne Dateinamen (Klaus 21.12.2026: nirgends „.json“, nur der Buchname; keine zusätzlichen Zeilen) */
+  Z.flAuf = false;
+  Z.fenster = { titel: L('Bibliothek', 'Library'), kopfHtml: `<h2 class="mit-frag bib-fkopf" id="ein-titel">${I('bibliothek')}<span><span class="bib-vor">${L('Bibliothek', 'Library')} · </span>${esc(fuelle(L('„{0}“ einlesen – {1}', 'Read in “{0}” – {1}'), wunsch, nT))}</span></h2>`,
+    html: `${name !== wunsch ? `<p class="ftext" id="ein-da">${esc(fuelle(L('„{0}“ gibt es schon in der Bibliothek. Das neue Buch heißt „{1}“, nichts wird überschrieben.', '“{0}” already exists in the library. The new book is called “{1}”, nothing is overwritten.'), wunsch, name))}</p>` : ''}
+   <div class="ein-wahl">
+    <button class="knopf gross" data-a="ein-bib" id="ein-bib">${I('bibliothek')}<span>${L('In die Bibliothek übernehmen', 'Add to the library')}</span><small id="ein-bib-hin">${esc(offen ? fuelle(L('Wird ein eigenes Buch „{0}“. „{1}“ bleibt, wie es ist.', 'Becomes a book of its own, “{0}”. “{1}” stays as it is.'), name, offen) : fuelle(L('Wird ein eigenes Buch „{0}“. Deine Getränke bleiben, wie sie sind.', 'Becomes a book of its own, “{0}”. Your drinks stay as they are.'), name))}</small></button>
+    <button class="knopf hell gross" data-a="ein-dazu" id="ein-dazu">${I('plus')}<span>${esc(offen ? fuelle(L('Zu „{0}“ dazunehmen', 'Add to “{0}”'), offen) : L('Zu meinen Getränken dazunehmen', 'Add to my drinks'))}</span><small id="ein-dazu-hin">${esc(n === 1 ? L('Das Getränk kommt zu deinen dazu.', 'The drink is added to yours.') : fuelle(L('Die {0} Getränke kommen zu deinen dazu.', 'The {0} drinks are added to yours.'), n))}</small></button>
+    <button class="knopf hell" data-a="fenster-zu" id="ein-ab">${L('Abbrechen', 'Cancel')}</button>
+   </div>
+   <p class="ein-ersetzen"><button type="button" class="textlink" data-a="ein-ersetzen" id="ein-ersetzen">${L('Stattdessen ersetzen …', 'Replace instead …')}</button></p>` };
+  zeichne();
+}
+async function einBib() {
+  const w = einEingang; einEingang = null; Z.fenster = null; if (!w) return;
+  if (!(await TT.klar(false))) return;
+  const text = sicherungText(sammlungAus(w.roh, { ...G.leereSammlung(A), kategorien: A.kategorien, einstellungen: A.einstellungen, knoten: A.knoten }));
+  let name = w.name, r;
+  try {
+    for (let i = 0; i < 3; i++) { r = await W.mit(L('Buch wird angelegt …', 'Creating the book …'), () => TT.t().buchNeu(name, text)); if (r.art !== 'da') break; name = TT.m().freierBuchName(name, await TT.t().bibliothekListe()); }
+  } catch (f) { melde(fuelle(L('Das Buch ließ sich nicht anlegen: {0}', 'The book could not be created: {0}'), String(f?.message || f))); return; }
+  if (r?.art === 'da') { melde(fuelle(L('„{0}“ gibt es schon', '“{0}” already exists'), r.name)); return; }
+  Z.bibAuf = true; if (E.navZu && breit()) { E.navZu = false; einstSichern(); }
+  bibUi().then((u) => u.neu()).catch(() => {});
+  melde(fuelle(L('„{0}“ liegt jetzt in der Bibliothek · {1} Getränke', '“{0}” is now in the library · {1} drinks'), r.name, w.n), L('Öffnen', 'Open'), () => bibUi().then((u) => u.A['bib-buch']({ dataset: { buch: r.name } })).catch(() => {}));
+}
+async function einErsetzen() {
+  const w = einEingang; if (!w) return;
+  const jetzt = A.getraenke.filter(G.istSichtbar).length, offen = E.buch?.name || '';
+  const ja = await frageP(L('Wirklich ersetzen?', 'Really replace?'), `<p class="ftext" id="ein-rueckfrage">${esc(fuelle(offen ? L('Die {0} Getränke in „{2}“ werden durch die {1} aus der Datei ersetzt. Vorher kommt ein Stand in den Tresor der App; „Rückgängig“ holt ihn zurück.', 'The {0} drinks in “{2}” are replaced by the {1} from the file. A state goes into the app vault first; “Undo” brings it back.') : L('Die {0} Getränke, die jetzt da sind, werden durch die {1} aus der Datei ersetzt. Vorher kommt ein Stand in den Tresor der App; „Rückgängig“ holt ihn zurück.', 'The {0} drinks here now are replaced by the {1} from the file. A state goes into the app vault first; “Undo” brings it back.'), jetzt, w.n, offen))}</p>`, L('Ersetzen', 'Replace'));
+  einEingang = null; if (!ja) return;
+  dateiWahl = w; await dateiErsetzen(); zeichne(true);
 }
 async function einspielenDatei(text) {
   try {
@@ -1830,6 +1881,9 @@ const TUN = {
   'erste-tresor'() { tresorTeilLaden().then((t) => t.wiederherstellen()); return false; },
   'datei-dazu'() { const w = dateiWahl; dateiWahl = null; Z.fenster = null; if (w) W.mit(L('Datei wird eingelesen …', 'Reading the file …'), () => einspielenDatei(w.text)).then(() => zeichne(true)); },
   'datei-ersetzen'() { dateiErsetzen().then(() => zeichne(true)); },
+  'ein-bib'() { einBib(); },
+  'ein-dazu'() { const w = einEingang; einEingang = null; Z.fenster = null; if (w) W.mit(L('Datei wird eingelesen …', 'Reading the file …'), () => einspielenDatei(w.text)).then(() => zeichne(true)); },
+  'ein-ersetzen'() { einErsetzen(); return false; },
   'druck-auf'() { Z.druckAuf = !Z.druckAuf; if (Z.druckAuf && E.navZu && breit()) { E.navZu = false; einstSichern(); } },
   'ek-drucken'() { ekZiehen().then((m) => { const z = [], mehr = ladenListe(A.einkaufLaeden).length > 1; for (const { laden, gruppen } of m.offenJeLaden()) for (const { g, posten } of gruppen) for (const p of posten) z.push({ text: p.name, menge: mengeVon(p), gruppe: g ? gruppeName(g) : '', ...(mehr ? { abschnitt: laden } : {}) });   /* Paket K: je Laden unter seiner eigenen Überschrift */
     if (!z.length) { melde(L('Auf der Liste steht nichts Offenes', 'Nothing open on the list')); return; }
@@ -1978,7 +2032,7 @@ document.addEventListener('change', async (ev) => {
   if (ev.target.id === 'edfoto' && ev.target.files[0]) { try { Z.fenster.img = await W.mit(L('Foto wird aufbereitet …', 'Preparing the photo …'), () => bildAusDatei(ev.target.files[0])); $('#edbild').innerHTML = `<img class="foto" src="${Z.fenster.img}" alt="">`; } catch (e) { melde(L('Dieses Bild ließ sich nicht lesen.', 'This picture could not be read.')); } }
   if (ev.target.id === 'bbdatei' && ev.target.files[0]) { try { bildSetzen(await W.mit(L('Foto wird aufbereitet …', 'Preparing the photo …'), () => bildAusDatei(ev.target.files[0])), Z.zs ? Z.zs.uid : Z.uid); Z.fenster = null; if (Z.zs) zsOeffnen(Z.zs.uid); const uidB = Z.zs ? Z.zs.uid : Z.uid; melde(L('Bild gespeichert.', 'Picture saved.'), L('Gerade ziehen', 'Straighten'), () => { if (Z.zs) history.back(); blattOeffnen(uidB); }); } catch (e) { melde(L('Dieses Bild ließ sich nicht lesen.', 'This picture could not be read.')); } }
   if ((ev.target.id === 'datei-scan' || ev.target.id === 'datei-kamera') && ev.target.files.length) { const d = [...ev.target.files]; ev.target.value = ''; return scanGewaehlt(d); }
-  if (ev.target.id === 'datei' && ev.target.files[0]) { await W.mit(L('Datei wird eingelesen …', 'Reading the file …'), () => dateiGewaehlt(ev.target.files[0])); ev.target.value = ''; zeichne(true); }
+  if (ev.target.id === 'datei' && ev.target.files[0]) { await W.mit(L('Datei wird eingelesen …', 'Reading the file …'), () => dateiGewaehlt(ev.target.files[0], '', false)); ev.target.value = ''; zeichne(true); }
 });
 document.addEventListener('keydown', (ev) => {
   if (ev.key === 'Escape') { if (Z.bildVoll) return history.back(); if (Z.fenster || Z.menue) return zurueck(); if (Z.view === 'mix') return history.back(); if (Z.flAuf) { Z.flAuf = false; Z.flPos = false; return zeichne(); } }
@@ -2109,7 +2163,7 @@ async function start() {
     /* Quanto costa? (Klaus 07.12.2026): ein Bon vom Scanner über „Teilen“/„Öffnen mit“ – PDF oder Text, keine Sicherung */
     const text = typeof e.text === 'string' ? e.text : '';
     if (e.bytes || (text && !/^\s*[{[]/.test(text) && (/\.txt$/i.test(e.name || '') || /^text\/plain/.test(e.typ || '')))) { kostenUi().then((k) => k.bonEingang(e)).catch(() => melde(L('Der Bon konnte nicht gelesen werden.', 'The receipt could not be read.'))); return; }
-    await dateiGewaehlt({ text: async () => text }); zeichne(true); });
+    await dateiGewaehlt({ text: async () => text, name: e.name || '' }); zeichne(true); });
   ZU.altTresor().catch(() => {});   /* Tresor-Stände der bisherigen App, einmal; dort wird nur gelesen */
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('./sw.js').catch(() => {});
   (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => ausgabeLaden().then((a) => katalogHolen(a)).then((k) => { katalog = katalog || k; if (Z.view === 'start') zeichne(); }).catch(() => {}));   /* für die Leiste „Erste Schritte“: die Größe des Geschenks */

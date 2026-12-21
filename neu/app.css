@@ -1310,3 +1310,15 @@ body.nav-breit-zieht{cursor:col-resize;-webkit-user-select:none;user-select:none
 /* Paket G: Erste Schritte – kein Text über den Kachelrand, nichts abgeschnitten, in keiner Sprache */
 .mx .erste-k{min-width:0;white-space:normal;overflow:visible}
 .mx .erste-k span,.mx .erste-k strong,.mx .erste-k small{min-width:0;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto}
+/* Paket J (Klaus 21.12.2026, wie Mein Rezeptbuch 0.36.0/0.37.0): Einlese-Fenster – zwei große Wege, „Ersetzen“ nur als kleiner Textlink */
+.mx .ein-wahl{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.mx .ein-wahl .knopf.gross{flex:0 0 auto;min-height:56px;height:auto;white-space:normal;text-align:center;flex-wrap:wrap;justify-content:center;padding-top:8px;padding-bottom:8px}
+.mx .ein-wahl .knopf.gross small{flex-basis:100%;font-weight:400;font-size:12.5px;opacity:.9;overflow-wrap:anywhere}
+.mx .ein-ersetzen{margin:10px 0 0;text-align:center}
+.mx .textlink{background:none;border:0;padding:6px 4px;font:inherit;font-size:13px;color:var(--mut,inherit);text-decoration:underline;cursor:pointer;opacity:.85}
+/* Paket J+: Fenster der Bibliothek straffen – Kopf in einer Zeile, Namensfeld ohne Beschriftung, volle Breite, Mikrofon im Feld (senkrecht mittig) */
+.mx .bib-fkopf>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:479px){.mx .bib-vor{display:none}}
+.mx .bib-feld{position:relative;display:block;width:100%;margin:10px 0 2px}
+.mx .bib-feld input.feld{display:block;width:100%;padding:10px 44px 10px 12px;font-size:15px}
+.mx .bib-feld .mikro{position:absolute;right:6px;top:50%;transform:translateY(-50%)}

@@ -5,7 +5,7 @@
 //    andere an seiner Stelle) · „Dazunehmen“ (die Getränke kommen zum offenen Buch, Doppel nur einmal) · „Abbrechen“.
 //  - Das offene Buch wird automatisch in SEINE Datei geschrieben – überschrieben, nie „ (2)“ und nie „(1)“ –, gebündelt im Leerlauf
 //    und beim Verlassen der App. Sicherheitskopien macht der Kern (vor der ersten Änderung nach dem Öffnen, dann höchstens alle 30 min,
-//    die 5 neuesten bleiben).
+//    je Buch bleiben die 5 neuesten – Klaus 21.12.2026, Kern 0.51.0; vorher 5 über alle Bücher).
 //  - Ziehen sortiert um (am Griff sofort, an der Zeile nach langem Drücken); die Folge steht in E.bibFolge (app-eigener Speicher).
 // Unterschied zum Rezeptbuch: Fenster über Z.fenster (app.fenster(kopf, inhalt)), Knöpfe im Mixarium-Stil, Ersetzen und Dazunehmen über die
 // Wege dieser App (ersetzeSammlung, einspielenDatei) mit dem Text der Datei.
@@ -22,6 +22,11 @@ export function bibliothek(app) {
   let liste = null, gelesen = false, kette = Promise.resolve(), gezogenZeit = 0;
   /* Alle Arbeiten an Buch-Dateien laufen nacheinander: ein Wechsel wartet, bis ein Speichern fertig ist. */
   const reihe = (f) => (kette = kette.then(f, f));
+  /* Paket J+ (Klaus 21.12.2026, wie Mein Rezeptbuch 0.37.0: „keine zusätzlichen Zeilen erfinden“): Kopf der Fenster in EINER Zeile,
+     „Bibliothek · …“; am Handy nur „…“ (CSS .bib-vor). */
+  const kopf = (sym, text) => `<h2 class="mit-frag bib-fkopf">${ic(sym)}<span><span class="bib-vor">${L('Bibliothek', 'Library')} · </span>${text}</span></h2>`;
+  /* Namensfeld ohne Beschriftung davor, volle Breite, mit Mikrofon wie das Suchfeld (Spracheingabe des Geräts, Google oder Whisper). */
+  const namensFeld = (id, wert, platzhalter = '') => `<span class="bib-feld"><input class="feld" id="${id}" maxlength="80" value="${esc(wert)}"${platzhalter ? ` placeholder="${esc(platzhalter)}"` : ''} aria-label="${L('Name des Buches', 'Name of the book')}" autocomplete="off">${app.mik ? app.mik('#' + id) : ''}</span>`;
 
   async function neuLesen() {
     try { const t = await app.tresor(); liste = t.kann && app.bereit() ? await t.bibliothekListe() : null; }
@@ -52,11 +57,11 @@ export function bibliothek(app) {
     if (Date.now() - gezogenZeit < 400) return;   /* das Loslassen nach dem Ziehen ist kein Tipp */
     const offen = E().buch?.name || '';
     if (offen === name) {   /* das offene Buch: nichts zu wechseln, aber umbenennen (Paket H) */
-      app.fenster(`<h2 class="mit-frag">${ic('bibliothek')}<span>${esc(name)}<small>${L('Bibliothek', 'Library')}</small></span></h2>`, `<p class="ftext" id="bib-frage">${esc(fuelle(L('„{0}“ ist schon offen', '“{0}” is already open'), name))}</p>
+      app.fenster(kopf('bibliothek', esc(name)), `<p class="ftext" id="bib-frage">${esc(fuelle(L('„{0}“ ist schon offen', '“{0}” is already open'), name))}</p>
        <div class="reihe ende"><button class="knopf hell" data-a="fenster-zu">${L('Schließen', 'Close')}</button><button class="knopf" data-a="bib-umbenennen" data-buch="${esc(name)}">${ic('pencil')}${L('Umbenennen', 'Rename')}</button></div>`);
       return;
     }
-    app.fenster(`<h2 class="mit-frag">${ic('bibliothek')}<span>${esc(name)}<small>${L('Bibliothek', 'Library')}</small></span></h2>`, `<p class="ftext" id="bib-frage">${esc(offen
+    app.fenster(kopf('bibliothek', esc(name)), `<p class="ftext" id="bib-frage">${esc(offen
       ? fuelle(L('Offen ist „{0}“. Wechseln: „{0}“ wird in seine Datei gespeichert, dann öffnet „{1}“ an seiner Stelle. Dazunehmen: die Getränke aus „{1}“ kommen zu „{0}“ dazu, doppelte nur einmal.', '“{0}” is open. Switch: “{0}” is saved to its file, then “{1}” opens in its place. Add: the drinks from “{1}” are added to “{0}”, duplicates only once.'), offen, name)
       : fuelle(L('Die Getränke, die jetzt da sind, gehören zu keinem Buch. Öffnen: „{0}“ tritt an ihre Stelle (vorher kommt ein Stand in den Tresor der App). Dazunehmen: die Getränke aus „{0}“ kommen dazu, doppelte nur einmal.', 'The drinks here now belong to no book. Open: “{0}” takes their place (a state goes into the app’s vault first). Add: the drinks from “{0}” are added, duplicates only once.'), name))}</p>
      <div class="reihe ende"><button class="knopf hell" data-a="fenster-zu">${L('Abbrechen', 'Cancel')}</button><button class="knopf hell" data-a="bib-umbenennen" data-buch="${esc(name)}">${ic('pencil')}${L('Umbenennen', 'Rename')}</button><button class="knopf hell" data-a="bib-dazu" data-buch="${esc(name)}">${L('Dazunehmen', 'Add')}</button><button class="knopf" data-a="bib-wechseln" data-buch="${esc(name)}">${offen ? L('Wechseln', 'Switch') : L('Öffnen', 'Open')}</button></div>`);
@@ -67,7 +72,7 @@ export function bibliothek(app) {
      Langdruck mit dem Finger bleibt Ziehen. Die Datei wird verschoben, nicht neu geschrieben; Folge und Merker des offenen Buchs ziehen mit;
      ein vergebener Name wird nie überschrieben. Wie Mein Rezeptbuch 0.32 (Paket H). ---------- */
   function umbenennenFenster(name, vorschlag = name) {
-    app.fenster(`<h2 class="mit-frag">${ic('pencil')}<span>${L('Buch umbenennen', 'Rename book')}<small>${esc(name)}</small></span></h2>`, `<div class="felder"><label>${L('Neuer Name', 'New name')}<input class="feld" id="bib-umname" maxlength="80" value="${esc(vorschlag)}"></label></div>
+    app.fenster(kopf('pencil', esc(fuelle(L('„{0}“ umbenennen', 'Rename “{0}”'), name))), `${namensFeld('bib-umname', vorschlag)}
      <div class="reihe ende"><button class="knopf hell" data-a="fenster-zu">${L('Abbrechen', 'Cancel')}</button><button class="knopf" data-a="bib-umbenennen-los" data-buch="${esc(name)}">${L('Umbenennen', 'Rename')}</button></div>`);
     setTimeout(() => { const f = $('bib-umname'); if (f) { f.focus(); f.select(); } }, 30);
   }
@@ -120,7 +125,7 @@ export function bibliothek(app) {
   /* ---------- neues Buch ---------- */
   function neuFenster(vorschlag = '') {
     const n = app.anzahl();
-    app.fenster(`<h2 class="mit-frag">${ic('bibliothek')}<span>${L('Neues Buch', 'New book')}<small>${L('Bibliothek', 'Library')}</small></span></h2>`, `<div class="felder"><label>${L('Name', 'Name')}<input class="feld" id="bib-name" maxlength="80" value="${esc(vorschlag)}" placeholder="${L('zum Beispiel: Cocktails & Longdrinks', 'for example: Cocktails & long drinks')}"></label></div>
+    app.fenster(kopf('bibliothek', L('Neues Buch', 'New book')), `${namensFeld('bib-name', vorschlag, L('zum Beispiel: Cocktails & Longdrinks', 'for example: Cocktails & long drinks'))}
      <div class="eliste"><label class="ezeile"><input type="radio" name="bib-inhalt" value="jetzt" checked><span><b>${L('mit den Getränken, die jetzt da sind', 'with the drinks that are here now')}</b><small>${esc(n === 1 ? L('1 Getränk', '1 drink') : fuelle(L('{0} Getränke', '{0} drinks'), n))}</small></span></label>
      <label class="ezeile"><input type="radio" name="bib-inhalt" value="leer"><span><b>${L('leer', 'empty')}</b><small>${L('das offene Buch wird vorher gespeichert', 'the open book is saved first')}</small></span></label></div>
      <div class="reihe ende"><button class="knopf hell" data-a="fenster-zu">${L('Abbrechen', 'Cancel')}</button><button class="knopf" data-a="bib-neu-los">${L('Anlegen', 'Create')}</button></div>`);
