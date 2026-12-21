@@ -53,9 +53,9 @@ export function tresorTeil(h) {
       html: `${teil(L('Sicherungen', 'Backups'), 'sicherungen', l.sicherungen, L('Noch keine Sicherung im Tresor-Ordner.', 'No backup in the vault folder yet.'))}${teil(L('Einzelne Getränke', 'Single drinks'), 'rezepte', l.rezepte, L('Noch keine einzelnen Getränke im Tresor-Ordner.', 'No single drinks in the vault folder yet.'))}<div class="reihe ende" style="margin-top:12px"><button class="knopf hell" data-a="einspielen-datei">${I('upload')}${L('Andere Datei wählen …', 'Choose another file …')}</button></div>` };
     zeichne();
   }
-  async function toLesen(art, name) {
+  async function toLesen(art, name, alt = false) {   /* alt (Erste Schritte, „Aus dem Tresor holen“): ausdrücklich gewollt, also die bisherige Frage (Paket J) */
     let text; try { text = await W.mit(L('Datei wird eingelesen …', 'Reading the file …'), () => TO.t.lies(art, name)); } catch (f) { melde(L('Die Datei konnte nicht gelesen werden.', 'The file could not be read.')); return; }
-    await dateiGewaehlt({ text: async () => text }, name); zeichne(true);
+    await dateiGewaehlt({ text: async () => text, name }, name, alt); zeichne(true);
   }
   /* Komplett-Sicherung von Hand in den Ordner. Ohne Ordner (oder ohne Tür) wie bisher als Datei. */
   async function toSichern() {
@@ -109,7 +109,7 @@ export function tresorTeil(h) {
     let l; try { l = await TO.t.liste(); } catch (e) { l = { sicherungen: [] }; }
     const neu = l.sicherungen.find((x) => x.groesse > 0);   /* eine leere Datei (Schreiben unterbrochen) ist keine Sicherung */
     if (!neu) { melde(fuelle(L('Im Tresor-Ordner liegt noch keine Sicherung von {0}.', 'There is no backup of {0} in the vault folder yet.'), TO.t.ordner.app)); return toListeFenster(); }
-    await toLesen('sicherungen', neu.name);
+    await toLesen('sicherungen', neu.name, true);
   }
   return { bereit: () => tresorOrdnerBereit(), istBereit: toBereit, t: () => TO.t, m: () => TO.m, stand: () => TO.stand, satz: toSatz, zeilen: toZeilen, waehlen: toWaehlen, klar: toKlar, liste: toListeFenster, lesen: toLesen, sichern: toSichern,
     getraenke: toGetraenkeFenster, getraenkeLos: toGetraenkeLos, autoPlanen: tresorAutoPlanen, auto: tresorAutoOrdner, wiederherstellen: toWiederherstellen, einzelText,

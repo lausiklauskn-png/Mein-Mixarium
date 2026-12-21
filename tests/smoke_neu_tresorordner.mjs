@@ -126,7 +126,7 @@ try {
     ok(await p.locator('[data-teil=rezepte] [data-a=to-lesen]').count() === 3, 'einzelne Getränke getrennt darunter', String(await p.locator('[data-teil=rezepte] [data-a=to-lesen]').count()));
     ok(await p.locator('.fenster [data-a=einspielen-datei]').count() === 1, 'der Dateiwähler bleibt als zweiter Weg');
     await p.locator(`[data-teil=rezepte] [data-name="${namen[1]}.json"]`).click(); await p.waitForSelector('#datei-inhalt', { timeout: 5000 }).catch(() => {});
-    ok((await p.locator('#datei-inhalt').innerText().catch(() => '')) === '1 Getränk in der Datei' && (await p.locator('#datei-name').innerText().catch(() => '')) === namen[1] + '.json', 'ein Tipp liest die Datei: Frage Hinzufügen/Ersetzen mit Dateinamen');
+    ok((await p.locator('#datei-inhalt').innerText().catch(() => '')) === '1 Getränk in der Datei' && (await p.locator('#datei-name').innerText().catch(() => '')) === namen[1], 'ein Tipp liest die Datei: Frage Hinzufügen/Ersetzen mit Dateinamen (ohne „.json“, Paket J 21.12.2026: nirgends „json“)');
     await p.click('[data-a=datei-dazu]'); await warte(600); ok((await toast(p)).includes('schon da'), 'Hinzufügen erkennt das vorhandene Getränk', await toast(p));
 
     console.log('   Ersetzen mit einem einzelnen Getränk');
@@ -151,7 +151,7 @@ try {
     ok(await p.locator('#erste [data-a=erste-tresor]').count() === 1, '„Tresor-Ordner wählen und wiederherstellen“ steht in den ersten Schritten');
     await p.click('#erste [data-a=erste-tresor]'); await p.waitForSelector('#to-satz', { timeout: 5000 }).catch(() => {}); await p.click('.fenster [data-a=fenster-ja]');
     await p.waitForSelector('#datei-inhalt', { timeout: 8000 }).catch(() => {});
-    ok((await p.locator('#datei-name').innerText().catch(() => '')) === 'Mein Mixarium 2026-12-07 09-00.json', 'die neueste Komplett-Sicherung wird gelesen', await p.locator('#datei-name').innerText().catch(() => '—'));
+    ok((await p.locator('#datei-name').innerText().catch(() => '')) === 'Mein Mixarium 2026-12-07 09-00', 'die neueste Komplett-Sicherung wird gelesen (Name ohne „.json“, Paket J)', await p.locator('#datei-name').innerText().catch(() => '—'));
     await p.click('[data-a=datei-ersetzen]'); await warte(900);
     ok((await toast(p)).includes(`Ersetzt: ${n} Getränke`), 'Ersetzen: alle Getränke der Sicherung sind da', await toast(p));
     await k.close(); }
