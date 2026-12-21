@@ -1893,3 +1893,32 @@ nicht umbenennen. Wie Mein Rezeptbuch 0.34.0 (dort steht die ganze Begründung).
   Grund · 0 tote Anker** · Nachbarn grün: teilen 19, datei 14, tresorordner 46, menue 62, erste 19.
 - ⚠ **Benannte Grenzen:** am Gerät nicht gemessen, Gradle erst im Release · eine ältere APK teilt weiter über die Zwischenablage (sagt es jetzt) · die
   Windows-Hülle kennt kein Teilen · Lighthouse misst die Hauptsitzung · alte App (`index.html`/QC) nicht angefasst, md5 gleich.
+
+## 🛒 Einkaufsliste: Läden als eigene Listen, Ziehen über Läden und Gruppen, Mitscrollen (Klaus 21.12.2026, Paket K, PWA 10.0.0-vor79, Kern 0.52.0 per Pin)
+
+Wie Mein Rezeptbuch 0.38.0 (dort steht die ganze Begründung). Klaus: beim Ziehen scrollte die Liste nicht mit; und *„einzelne Zutaten per Drag and Drop
+herauslösen … in den neuen Laden … auch die Reihenfolge … containerübergreifend.“*
+- **Vorher** war ein Laden nur eine Reihenfolge der Warengruppen (Chips oben, immer einer sichtbar). **Jetzt** gehört jeder Posten einem Laden (Vorgabe:
+  der erste). Breit (`breit()`, ≥ 1000 px) stehen die Läden als Spalten nebeneinander (je ≥ 290 px, mehr → waagrecht scrollen, Spalten über volle Höhe),
+  schmal untereinander. „＋ Laden“, ✎ Umbenennen/Löschen (Rückfrage, Posten gehen in den ersten Laden, „Rückgängig“).
+- **Neu hier:** jede Laden-Liste hat ihr Feld „Noch etwas, z. B. Eiswürfel“ mit Mikrofon (das gab es im Mixarium vorher nicht); der Posten landet in genau
+  diesem Laden, ohne „für …“ steht „selbst notiert“.
+- **Kern** (Pin 0.52.0): `modell/laeden.mjs` über `ladenMit({ gruppen: G.GETRAENKE_WARENGRUPPEN })`, in `einkauf.mjs` nur `ladenListe` und
+  `zuordnungAufraeumen` (Startweg). Daten in `A.einkaufLaeden`: `zuLaden`, `zuGruppe`, `reihen`, Schlüssel = `String(p.id)`. ⚠ Der Pin bringt auch die
+  Kern-Teile der Rezeptbuch-Pakete L und J mit; deren App-Seite ist hier nicht nachgezogen (geprüft: nichts bricht).
+- **Laden bei Bedarf:** Liste (`html(br)`), Ziehen, Mitscrollen, Laden-Fenster, Formulare, „offen je Laden“ für Teilen und Drucken stehen in
+  `neu/einkauf-ziehen.mjs`, das CSS in `neu/einkauf.css`; beides lädt erst mit der Einkaufsliste oder beim ersten Gruppen-Ziehen. Lighthouse (Handy, je
+  5 Läufe abwechselnd, Median): **FCP 3,04 → 3,05 s, LCP 8,86 → 8,85 s**, gleichauf.
+- **Ziehen:** Maus sofort (ab 6 px), Finger nach 350 ms Langdruck; ein kurzer Tipp hakt weiter ab. Ziel: ein Posten (Strich), eine Gruppe (dort gilt die
+  neue Gruppe), ein Laden (Rahmen). **Mitscrollen** (`randScroll`): 64-px-Streifen am Rand dessen, was scrollt – hier `.haupt`, das unter der Kopfleiste
+  beginnt; ein Zeiger über der Kopfleiste zählt als Rand (zuerst wurde er übergangen – gefunden von der Probe). Gilt auch fürs Gruppen-Ziehen (Warengruppen,
+  Kategorien); die gezogene Gruppe bleibt unter dem Zeiger.
+- Teilen und Druck nach Läden gegliedert (`abschnitt`); die Sicherung trägt `einkaufLaeden` mit.
+- Proben: `tests/smoke_neu_einkauf_laeden.mjs` **35 grün · 0 ROT** (A 1280 px Maus, B Mitscrollen im kurzen Fenster, C 360 px Finger über CDP; `NUR=A,B,C`),
+  auf main **3 grün · 5 ROT** (u. a. „am oberen Rand scrollt die Liste mit — 2308 → 2308“) · Gegenprobe `tests/gegenprobe_einkauf_laeden.mjs` (App-Fälle; der
+  Kern ist im Rezeptbuch gegengeprüft) **19 gefangen · 0 durchgerutscht · 0 aus falschem Grund · 0 tote Anker** · `npm test` **253 · 0** ·
+  `smoke_neu_kategorien` benannt nachgezogen (Laden-Wahl oben → Laden als Liste; 78 grün) · Nachbarn grün: navi 55, menue 62, doppel 40, pwa 101,
+  sprachen 88, bibliothek 60, tresorordner 46, datei 14, text_teilen 14. `tools/sprach-schluessel.mjs` liest `neu/einkauf-ziehen.mjs` mit.
+- ⚠ **Benannte Grenzen:** am Gerät nicht gemessen · kein Gericht-Kärtchen auf einen Laden (hier keine Kärtchen über der Liste) · „Bewegung vor dem Langdruck
+  bricht ab“ ohne Gegenprobe-Fall (Chromium schickt beim Rollen `pointercancel`) · `smoke_neu_spracherkennung` nicht gelaufen (braucht Whisper-Ablage) ·
+  die alte App (`index.html`/QC) ist nicht angefasst.
