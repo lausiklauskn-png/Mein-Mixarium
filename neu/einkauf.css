@@ -1,0 +1,20 @@
+/* Mein Mixarium · Einkaufsliste: Läden als eigene Listen (Paket K, Klaus 21.12.2026, wie Mein Rezeptbuch). Lädt mit neu/einkauf-ziehen.mjs,
+   nicht beim Start (app.css blockiert den ersten Anstrich). */
+.mx .ek-laeden{display:flex;flex-direction:column;gap:16px;margin-top:12px}
+.mx .ek-laeden.breit{flex-direction:row;align-items:stretch;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}
+.mx .ek-laeden.breit .ek-laden{flex:1 0 290px;max-width:440px;scroll-snap-align:start}
+.mx .ek-laden{min-width:0;border-radius:16px;transition:box-shadow .12s}
+.mx .ek-laden-kopf{display:flex;align-items:center;gap:8px;padding:0 2px}
+.mx .ek-laden-kopf h3{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:700;margin:0;min-width:0}
+.mx .ek-laden-kopf h3 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mx .ek-laden-kopf h3 .ico{width:18px;height:18px;flex:none;color:var(--akz)}
+.mx .ek-laden-kopf small{color:var(--muted);font-size:12px;margin-right:auto}
+.mx .ek-laden-leer{border:2px dashed var(--linie);border-radius:14px;padding:16px 12px;color:var(--muted);font-size:13px;text-align:center;margin-top:12px}
+.mx .ek-eigen{width:100%;margin-top:10px}
+.mx .ek-laden.ek-ziel-in,.mx .gruppe-e.ek-ziel-in{box-shadow:0 0 0 3px var(--akz)}
+.mx .posten.ek-ziel-vor{box-shadow:inset 0 3px 0 0 var(--akz)}
+.mx .posten.ek-ziel-nach{box-shadow:inset 0 -3px 0 0 var(--akz)}
+.mx .posten.zieht{opacity:.35}
+.mx .ek-laden .posten{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+@media (hover:hover){.mx .ek-laden .posten{cursor:grab}}
+.mx .ek-geist{background:var(--fl);border-radius:12px;box-shadow:0 14px 30px rgba(0,0,0,.28);opacity:.96}

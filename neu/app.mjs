@@ -19,7 +19,7 @@ import { weiterNachStart } from '../kern/oberflaeche/modellablage.mjs';
 import { kategorienMit, beschriftung as katBeschr, anzahl as katZahl, anlegen as katAnlegen, umbenennen as katUmbenennen, KATEGORIEN_FEST, katBild, bildWaehlen } from '../kern/modell/kategorien.mjs';
 import { katVonRezept, ordnerVonRezept, KAT_OHNE, istInhalt } from '../kern/modell/rezept.mjs';
 import { anlegen as ordAnlegen, umbenennen as ordUmbenennen, loeschen as ordLoeschen, legeIn, umsortieren as ordUmsortieren, uebersicht as ordUebersicht, findeOrdner, ordnerName } from '../kern/modell/ordner.mjs';
-import { einkaufMit } from '../kern/modell/einkauf.mjs';
+import { einkaufMit, zuordnungAufraeumen, ladenListe } from '../kern/modell/einkauf.mjs';
 import { rezeptAusText } from '../kern/import/text.mjs';
 import { woche, tagIso, planen, entplanen, ausAltemMenu, planAufraeumen } from '../kern/modell/plan.mjs';
 import { ladeBausteine, korpus as semKorpus, sucheBedeutung, passage as semPassage } from '../kern/suche/bedeutung.mjs';
@@ -58,7 +58,7 @@ const lager = speicher('KuechenKern-mixarium'), tr = tresor(lager);
 const S = schluesselLager(lager, { altNamen: { anthropic: ['mxkey9m'], openai: ['mxoaiimg9m'], mistral: ['mxmistralkey9m'] } }), SK = { anthropic: '', openai: '', mistral: '', pollinations: '' };
 async function schlLaden() { for (const a of Object.keys(SK)) SK[a] = await S.hol(a).catch(() => ''); }
 
-export const FASSUNG = '10.0.0-vor78';
+export const FASSUNG = '10.0.0-vor79';
 const $ = (s, w = document) => w.querySelector(s);
 const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -183,6 +183,7 @@ function inForm() {
      dass es einen Plan gibt: beim ersten Start zeichnet die App, bevor sie die alten Daten gelesen hat. */
   if (!A.planUebernommen && (A.karten || []).length && (A.getraenke || []).length) { const alt = ausAltemMenu(A.karten, A.getraenke); for (const [tag, l] of Object.entries(alt)) for (const u of l) A.plan = planen(A.plan, tag, u); A.planUebernommen = true; }
   A.einkaufLaeden = A.einkaufLaeden && A.einkaufLaeden.laeden ? A.einkaufLaeden : { laeden: { [L('Supermarkt', 'Supermarket')]: [] }, laden: L('Supermarkt', 'Supermarket') };
+  ekAufraeumen();
 }
 
 /* ── Bausteine ── */
@@ -398,7 +399,21 @@ function vMix(br) {
 /* Warengruppen aus getraenke/warengruppen.mjs, zugeordnet vom Kern; jeder Laden merkt sich seine Reihenfolge der Gruppen. */
 const gruppeVon = (name) => EK.warengruppe(name);
 const gruppeName = (g) => g[sprache()] || g.en || g.de;
-const ladenFolge = () => EK.gruppenFolge(A.einkaufLaeden.laeden[A.einkaufLaeden.laden] || []);
+/* Läden als eigene Listen (Paket K, Klaus 21.12.2026, wie Mein Rezeptbuch 0.35): jeder Posten gehört einem Laden (Vorgabe: der erste), kann in eine
+   andere Warengruppe und an eine eigene Stelle gezogen werden. Die Zuordnung führt der Kern (EK.aufteilen, EK.zeileVerschieben …) in A.einkaufLaeden
+   (zuLaden, zuGruppe, reihen) und nennt Posten nur bei ihrer Kennung (String(p.id)). */
+const ekZeilen = () => A.einkauf.map((p) => ({ schluessel: String(p.id), gruppe: gruppeVon(p.name), p }));
+function ekAufraeumen() { if (A.einkaufLaeden) A.einkaufLaeden = zuordnungAufraeumen(A.einkaufLaeden, new Set((A.einkauf || []).map((p) => String(p.id)))); }
+const mengeVon = (p) => (p.wert !== null ? zahl(G.zahlFormatieren(p.wert)) + (p.unit ? ' ' + p.unit : '') : [p.text, p.unit].filter(Boolean).join(' '));
+/* Die Einkaufsliste (Läden als Spalten), Ziehen, Mitscrollen und die Laden-Fenster laden erst mit der Liste oder beim ersten Gruppen-Ziehen:
+   neu/einkauf-ziehen.mjs und neu/einkauf.css (wie Mein Rezeptbuch; Lighthouse: auf dem Startweg liegt davon nichts). */
+const EKZ = { m: null, laedt: null };
+const ekZiehen = () => (EKZ.laedt ||= import('./einkauf-ziehen.mjs').then((m) => m.stilLaden(FASSUNG).then(() => (EKZ.m = m.einkaufZiehen({ A: () => A, Z, TUN, EK, gruppen: G.GETRAENKE_WARENGRUPPEN, L, esc, I, fuelle, mikro, frag, gruppeVon, gruppeName, mengeVon, ekZeilen, zeichne, sichern, melde, frage, fZu, $ })))));
+function vEinkauf(br) {
+  if (EKZ.m) return EKZ.m.html(br);
+  ekZiehen().then(() => zeichne());
+  return `<div class="innen-p"><h2 class="titel">${L('Einkaufsliste', 'Shopping list')}</h2></div>`;
+}
 function einkaufDazu(r, portionen, wofuer) {
   for (const z of G.portionenSkalieren(r.ings || [], r.servings, portionen)) {
     if (!String(z.name).trim()) continue;
@@ -406,15 +421,6 @@ function einkaufDazu(r, portionen, wofuer) {
     const da = wert !== null && A.einkauf.find((p) => !p.ok && p.wert !== null && p.name.toLowerCase() === name.toLowerCase() && p.unit === unit);
     if (da) { da.wert += wert; if (!da.fuer.includes(wofuer)) da.fuer.push(wofuer); } else A.einkauf.push({ id: Date.now() + Math.random(), name, unit, wert, text: wert === null ? String(z.amt || '') : '', fuer: [wofuer], ok: false });
   }
-}
-function vEinkauf(br) {
-  const ps = A.einkauf, offen = ps.filter((p) => !p.ok).length;
-  const posten = (p) => `<button class="posten ${Z.pop === p.id ? 'pop' : ''}" role="checkbox" aria-checked="${!!p.ok}" data-h="${p.id}"><span class="kasten">${p.ok ? I('check') : ''}</span><span class="was">${esc(p.name)}<small>${L('für', 'for')} ${esc(p.fuer.join(', '))}</small></span><span class="wieviel">${esc(p.wert !== null ? zahl(G.zahlFormatieren(p.wert)) + (p.unit ? ' ' + p.unit : '') : [p.text, p.unit].filter(Boolean).join(' '))}</span></button>`;
-  const gruppen = ladenFolge().map((gid) => { const g = EK.GRUPPEN.find((x) => x.id === gid), l = ps.filter((p) => gruppeVon(p.name) === gid); return l.length ? `<div class="gruppe-e" data-g="${gid}"><h3 title="${L('Lange drücken und ziehen, um die Reihenfolge zu ändern', 'Long-press and drag to reorder')}">${I('griff', 'griffz')}${I(g.symbol)}${esc(gruppeName(g))}</h3>${l.map(posten).join('')}</div>` : ''; }).join('');
-  const lae = A.einkaufLaeden, laeden = ps.length ? `<div class="laeden" role="group" aria-label="${L('Laden', 'Shop')}">${Object.keys(lae.laeden).map((n) => `<button class="chip" data-a="ek-laden" data-l="${esc(n)}" aria-pressed="${n === lae.laden}">${I('markt')}${esc(n)}</button>`).join('')}<button class="chip" data-a="ek-laden-neu">${I('plus')}${L('Laden', 'Shop')}</button>${frag(L('Jeder Laden merkt sich seine Reihenfolge der Gruppen. Eine Gruppe an der Überschrift lange drücken oder mit der Maus ziehen.', 'Each shop keeps its own order of groups. Long-press a group heading or drag it with the mouse.'))}</div>` : '';
-  const kopfz = `<h2 class="titel">${L('Einkaufsliste', 'Shopping list')}</h2><p class="unter">${ps.length ? fuelle(L('{0} von {1} offen', '{0} of {1} open'), offen, ps.length) : L('Noch leer. Im Getränk oder in einer Getränkekarte auf „Auf die Einkaufsliste“ tippen.', 'Empty. Tap “Add to shopping list” in a drink or a drinks list.')}</p>`;
-  const werk = ps.length ? `<div class="reihe" style="margin-top:10px"><button class="knopf hell" data-a="einkauf-teilen">${I('share')}${L('Teilen', 'Share')}</button><button class="knopf hell" data-a="einkauf-erledigt">${I('check')}${L('Erledigtes entfernen', 'Remove done')}</button><button class="knopf hell" data-a="einkauf-leeren">${I('trash')}${L('Liste leeren', 'Clear list')}</button></div>` : '';
-  return `<div class="innen-p">${kopfz}${werk}${laeden}${br ? `<div class="einkauf-breit" id="ek-liste">${gruppen}</div>` : `<div id="ek-liste">${gruppen}</div>`}</div>`;
 }
 
 /* ── Getränkekarte (Anlässe) ── */
@@ -1721,7 +1727,6 @@ const TUN = {
   'kat-bild-setzen'(b) { A.kategorien = bildWaehlen(A.kategorien, b.dataset.kid, b.dataset.uid || null); sichern(); katFenster(); },
   'kat-emoji-setzen'(b) { const id = b.dataset.kid, e = b.dataset.em, namen = { ...A.kategorien.namen }, v = { ...(namen[id] || {}) }; if (e) v.emoji = e; else delete v.emoji; if (Object.keys(v).length) namen[id] = v; else delete namen[id];
     A.kategorien = { ...A.kategorien, namen, eigene: A.kategorien.eigene.map((c) => (c.id === id && !e ? (({ emoji, ...rest }) => rest)(c) : c)) }; sichern(); katFenster(); },
-  'ek-laden'(b) { A.einkaufLaeden = { ...A.einkaufLaeden, laden: b.dataset.l }; sichern(); },
   'ek-laden-neu'() { Z.fenster = { titel: L('Neuer Laden', 'New shop'), html: `<form id="ladenform" class="felder" autocomplete="off"><label>${L('Name', 'Name')}<input class="feld" name="n" required placeholder="${L('z. B. Getränkemarkt', 'e.g. drinks store')}"></label><div class="reihe ende"><button type="button" class="knopf hell" data-a="fenster-zu">${L('Abbrechen', 'Cancel')}</button><button class="knopf" type="submit">${I('check')}${L('Anlegen', 'Create')}</button></div></form>` }; },
   alk() { A.einstellungen.ohneAlkohol = !ohneAlk(); const r = getr(Z.uid); if (ohneAlk() && r && G.hatAlkohol(r)) { Z.view = 'start'; Z.uid = null; } if (!ordWahl() && !kats().some((x) => x.c.id === Z.kat)) Z.kat = 'all'; sichern(); },
   kopf() { Z.kopfAuf = !Z.kopfAuf; Z.menue = null; },
@@ -1796,9 +1801,10 @@ const TUN = {
     melde(fuelle(L('{0} Bilder neu gespeichert · {1} MB gespart', '{0} pictures re-saved · {1} MB saved'), n, ((vor - nach) / 1048576).toFixed(1)), L('Rückgängig', 'Undo'), () => { A.getraenke = vorher; sichern(); zeichne(); }); })(); return false; },
   'ed-doppel'(b) { const f = $('#ed'); if (!f || !Z.fenster) return false; editorSpeichern(f, b.dataset.w); return false; }, 'fenster-ja'() { const f = Z.fenster; if (f && f.ja) f.ja(); return false; },
   'einkauf-dazu'() { const r = zeig(getr(Z.uid)); einkaufDazu(r, Z.port, r.name); sichern(); melde(L('Zutaten stehen auf der Einkaufsliste.', 'Ingredients are on the shopping list.')); return false; },
-  'einkauf-erledigt'() { A.einkauf = A.einkauf.filter((p) => !p.ok); sichern(); },
-  'einkauf-leeren'() { frage(L('Liste leeren', 'Clear list'), L('Alle Posten werden entfernt.', 'All items will be removed.'), L('Leeren', 'Clear'), () => { A.einkauf = []; sichern(); fZu(); }, true); return false; },
-  'einkauf-teilen'() { teilen(L('Einkaufsliste', 'Shopping list'), ladenFolge().map((g) => { const l = A.einkauf.filter((p) => !p.ok && gruppeVon(p.name) === g); return l.length ? gruppeName(EK.GRUPPEN.find((x) => x.id === g)) + '\n' + l.map((p) => '– ' + (p.wert !== null ? zahl(G.zahlFormatieren(p.wert)) + (p.unit ? ' ' + p.unit : '') : [p.text, p.unit].filter(Boolean).join(' ')) + ' ' + p.name).join('\n') : ''; }).filter(Boolean).join('\n\n')); return false; },
+  'einkauf-erledigt'() { A.einkauf = A.einkauf.filter((p) => !p.ok); ekAufraeumen(); sichern(); },
+  'einkauf-leeren'() { frage(L('Liste leeren', 'Clear list'), L('Alle Posten werden entfernt.', 'All items will be removed.'), L('Leeren', 'Clear'), () => { A.einkauf = []; ekAufraeumen(); sichern(); fZu(); }, true); return false; },
+  'einkauf-teilen'() { ekZiehen().then((m) => { const je = m.offenJeLaden(), mehr = ladenListe(A.einkaufLaeden).length > 1;
+    teilen(L('Einkaufsliste', 'Shopping list'), je.map(({ laden, gruppen }) => (mehr ? '== ' + laden + ' ==\n' : '') + gruppen.map(({ g, posten }) => gruppeName(g) + '\n' + posten.map((p) => '– ' + (mengeVon(p) ? mengeVon(p) + ' ' : '') + p.name).join('\n')).join('\n\n')).join('\n\n')); }); return false; },
   teilen() { const r = zeig(getr(Z.uid)); teilen(r.name, r.name + '\n\n' + zutatenVon(r).map((z) => '– ' + [mengeText(z), z.name].filter(Boolean).join(' ')).join('\n') + '\n\n' + (r.steps || []).map((s, i) => `${i + 1}. ${s.txt}`).join('\n')); return false; },
   bildvoll() { Z.fenster = null; Z.bildVoll = true; history.pushState({ v: 'bild' }, ''); },
   'bildvoll-zu'() { history.back(); return false; },
@@ -1825,9 +1831,9 @@ const TUN = {
   'datei-dazu'() { const w = dateiWahl; dateiWahl = null; Z.fenster = null; if (w) W.mit(L('Datei wird eingelesen …', 'Reading the file …'), () => einspielenDatei(w.text)).then(() => zeichne(true)); },
   'datei-ersetzen'() { dateiErsetzen().then(() => zeichne(true)); },
   'druck-auf'() { Z.druckAuf = !Z.druckAuf; if (Z.druckAuf && E.navZu && breit()) { E.navZu = false; einstSichern(); } },
-  'ek-drucken'() { const z = []; for (const g of ladenFolge()) { const gr = EK.GRUPPEN.find((x) => x.id === g); for (const p of A.einkauf.filter((x) => !x.ok && gruppeVon(x.name) === g)) z.push({ text: p.name, menge: p.wert !== null ? zahl(G.zahlFormatieren(p.wert)) + (p.unit ? ' ' + p.unit : '') : [p.text, p.unit].filter(Boolean).join(' '), gruppe: gr ? gruppeName(gr) : '' }); }
-    if (!z.length) { melde(L('Auf der Liste steht nichts Offenes', 'Nothing open on the list')); return false; }
-    drucke(druckListe(L('Einkaufsliste', 'Shopping list'), z, { sprache: sprache(), fuss: 'Mein Mixarium' }), { sprache: sprache() }).catch((f) => melde(f.message)); return false; },
+  'ek-drucken'() { ekZiehen().then((m) => { const z = [], mehr = ladenListe(A.einkaufLaeden).length > 1; for (const { laden, gruppen } of m.offenJeLaden()) for (const { g, posten } of gruppen) for (const p of posten) z.push({ text: p.name, menge: mengeVon(p), gruppe: g ? gruppeName(g) : '', ...(mehr ? { abschnitt: laden } : {}) });   /* Paket K: je Laden unter seiner eigenen Überschrift */
+    if (!z.length) { melde(L('Auf der Liste steht nichts Offenes', 'Nothing open on the list')); return; }
+    drucke(druckListe(L('Einkaufsliste', 'Shopping list'), z, { sprache: sprache(), fuss: 'Mein Mixarium' }), { sprache: sprache() }).catch((f) => melde(f.message)); }); return false; },
   'karte-drucken'(b) { const an = (A.anlaesse || []).find((x) => String(x.id) === b.dataset.k); if (!an) return false;
     const gaenge = ABSCHNITTE.map(([de, en], ai) => ({ titel: L(de, en), gerichte: an.posten.filter((p) => p.abschnitt === ai && getr(p.uid)).map((p) => ({ name: zeig(getr(p.uid)).name })) })).filter((g) => g.gerichte.length);
     drucke(druckMenuekarte({ titel: an.titel, datum: an.datum || '', gaenge }, { sprache: sprache(), fuss: 'Mein Mixarium' }), { sprache: sprache() }).catch((f) => melde(f.message)); return false; },
@@ -1953,7 +1959,6 @@ document.addEventListener('submit', (ev) => {
     Z.fenster = null; sichern();
     melde(r.labStatus === 'accepted' && vor !== 'accepted' ? L('Angenommen · im Buch', 'Accepted · in the book') : r.labStatus === 'warning' && vor !== 'warning' ? L('Unter Beobachtung', 'Under watch') : r.labStatus === 'removed' ? L('Verworfen', 'Discarded') : L('Bewertet · ', 'Rated · ') + zahl(r.labScore.toFixed(1)));
     if (f.ueberarbeiten) labUeberarbeiten(r); return zeichne(); }
-  if (ev.target.id === 'ladenform') { const n = String(new FormData(ev.target).get('n') || '').trim(); if (!n) return; const lae = A.einkaufLaeden; A.einkaufLaeden = { laeden: { ...lae.laeden, [n]: lae.laeden[n] || [...(lae.laeden[lae.laden] || [])] }, laden: n }; sichern(); Z.fenster = null; return zeichne(); }
   if (ev.target.id === 'trform') { tr.ablegen(sicherungObjekt(), 'benannt', String(new FormData(ev.target).get('name') || '').trim()).then(tresorFenster); return; }
   if (ev.target.id === 'anform') { const d = new FormData(ev.target), titel = String(d.get('titel') || '').trim(); if (!titel) return; A.anlaesse = A.anlaesse || []; let an = A.anlaesse.find((x) => x.id === Z.fenster.anlass); if (!an) { an = { id: Date.now(), posten: [] }; A.anlaesse.unshift(an); } Object.assign(an, { titel, datum: String(d.get('datum') || '').trim(), gaeste: Number(d.get('gaeste')) || 0 }); Z.anlass = an.id; Z.fenster = null; sichern(); zeichne(true); }
 });
@@ -1998,19 +2003,24 @@ const flLos = () => { if (!flZug) return; const w = flZug.weit; clearTimeout(flZ
 document.addEventListener('pointerup', flLos); document.addEventListener('pointercancel', flLos);
 document.addEventListener('contextmenu', (ev) => { if (ev.target.closest && ev.target.closest('.fl-griff')) ev.preventDefault(); });
 
-/* Kategorie oder Warengruppe verschieben: lange drücken (350 ms) oder mit der Maus ziehen. Übernommen aus Mein Rezeptbuch. */
+/* Kategorie oder Warengruppe verschieben: lange drücken (350 ms) oder mit der Maus ziehen. Übernommen aus Mein Rezeptbuch; die Reihenfolge gilt
+   für den Laden, in dem die Gruppe steht. */
 let gz = null;
-const gzAn = () => { if (!gz || gz.weit) return; gz.weit = true; gz.gr.classList.add('zieht'); };
-document.addEventListener('pointerdown', (ev) => { const h = ev.target.closest && ev.target.closest('.gruppe-e h3, .kat-zeile .griff'); if (!h) return; const gr = h.closest('.gruppe-e, .kat-zeile'); gz = { gr, art: gr.classList.contains('ord-zeile') ? 'ord' : gr.classList.contains('kat-zeile') ? 'kat' : 'ek', y: ev.clientY, weit: false, ziel: null, uhr: setTimeout(gzAn, 350) }; try { h.setPointerCapture(ev.pointerId); } catch (e) { /* geht auch ohne */ } });
-document.addEventListener('pointermove', (ev) => { if (!gz) return; if (!gz.weit && Math.abs(ev.clientY - gz.y) < 8) return; gzAn(); gz.gr.style.transform = `translateY(${ev.clientY - gz.y}px)`;
-  const andere = [...document.querySelectorAll(gz.art === 'ek' ? '.gruppe-e' : '.kat-zeile')].filter((g) => g !== gz.gr); andere.forEach((g) => g.classList.remove('ziel-vor', 'ziel-nach')); let ziel = null, vor = true;
-  for (const g of andere) { const r = g.getBoundingClientRect(); ziel = g; if (ev.clientY < r.top + r.height / 2) { vor = true; break; } vor = false; }
-  if (ziel) { ziel.classList.add(vor ? 'ziel-vor' : 'ziel-nach'); gz.ziel = { id: ziel.dataset.g || ziel.dataset.kid || ziel.dataset.oid, vor, nach: ziel.nextElementSibling === gz.gr ? ziel.nextElementSibling && ziel.nextElementSibling.nextElementSibling : ziel.nextElementSibling }; } });
-const gzLos = () => { if (!gz) return; const g = gz; gz = null; clearTimeout(g.uhr); if (!g.weit) return;
+const gzRahmenTop = () => { let t = 0; for (let e = gz.gr.parentElement; e && e !== document.body; e = e.parentElement) t += e.scrollTop || 0; return t + (document.scrollingElement || document.documentElement).scrollTop; };
+const gzAn = () => { if (!gz || gz.weit) return; gz.weit = true; gz.gr.classList.add('zieht'); const lauf = () => { if (!gz || !gz.weit) return; if (EKZ.m && EKZ.m.randScroll(gz.x, gz.cy, gz.gr)) gzZiel(); gz.raf = requestAnimationFrame(lauf); }; gz.raf = requestAnimationFrame(lauf); };
+function gzZiel() {
+  gz.gr.style.transform = `translateY(${gz.cy - gz.y + gzRahmenTop() - gz.s0}px)`;
+  const andere = [...(gz.art === 'ek' ? (gz.gr.closest('.ek-laden') || document).querySelectorAll('.gruppe-e') : document.querySelectorAll('.kat-zeile'))].filter((g) => g !== gz.gr); andere.forEach((g) => g.classList.remove('ziel-vor', 'ziel-nach')); let ziel = null, vor = true;
+  for (const g of andere) { const r = g.getBoundingClientRect(); ziel = g; if (gz.cy < r.top + r.height / 2) { vor = true; break; } vor = false; }
+  if (ziel) { ziel.classList.add(vor ? 'ziel-vor' : 'ziel-nach'); gz.ziel = { id: ziel.dataset.g || ziel.dataset.kid || ziel.dataset.oid, vor, nach: ziel.nextElementSibling === gz.gr ? ziel.nextElementSibling && ziel.nextElementSibling.nextElementSibling : ziel.nextElementSibling }; }
+}
+document.addEventListener('pointerdown', (ev) => { const h = ev.target.closest && ev.target.closest('.gruppe-e h3, .kat-zeile .griff'); if (!h) return; ekZiehen(); const gr = h.closest('.gruppe-e, .kat-zeile'); gz = { gr, art: gr.classList.contains('ord-zeile') ? 'ord' : gr.classList.contains('kat-zeile') ? 'kat' : 'ek', y: ev.clientY, cy: ev.clientY, x: ev.clientX, weit: false, ziel: null, uhr: setTimeout(gzAn, 350) }; gz.s0 = gzRahmenTop(); try { h.setPointerCapture(ev.pointerId); } catch (e) { /* geht auch ohne */ } });
+document.addEventListener('pointermove', (ev) => { if (!gz) return; gz.cy = ev.clientY; gz.x = ev.clientX; if (!gz.weit && Math.abs(ev.clientY - gz.y) < 8) return; gzAn(); gzZiel(); });
+const gzLos = () => { if (!gz) return; const g = gz; gz = null; clearTimeout(g.uhr); cancelAnimationFrame(g.raf); if (!g.weit) return;
   if (g.ziel) { const vorId = g.ziel.vor ? g.ziel.id : ((g.ziel.nach && (g.ziel.nach.dataset.g || g.ziel.nach.dataset.kid || g.ziel.nach.dataset.oid)) || null);
     if (g.art === 'ord') { A.ordner = ordUmsortieren(A.ordner, g.gr.dataset.oid, vorId); ordnerFenster(); } else
     if (g.art === 'kat') { A.kategorien = K.umsortieren(A.getraenke, A.kategorien, g.gr.dataset.kid, vorId); katFenster(); }
-    else { const lae = A.einkaufLaeden; A.einkaufLaeden = { ...lae, laeden: { ...lae.laeden, [lae.laden]: EK.gruppeVerschieben(lae.laeden[lae.laden] || [], g.gr.dataset.g, vorId) } }; }
+    else { const lae = A.einkaufLaeden, l = (g.gr.closest('.ek-laden') && g.gr.closest('.ek-laden').dataset.l) || ladenListe(lae)[0]; A.einkaufLaeden = { ...lae, laeden: { ...lae.laeden, [l]: EK.gruppeVerschieben(lae.laeden[l] || [], g.gr.dataset.g, vorId) } }; }
     sichern(); }
   zeichne(); };
 document.addEventListener('pointerup', gzLos); document.addEventListener('pointercancel', gzLos);

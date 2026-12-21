@@ -129,18 +129,20 @@ await p.click('.nav [data-go=einkauf]'); await ruhe(p);
 const gruppen = () => p.locator('.gruppe-e').evaluateAll((l) => l.map((g) => g.dataset.g));
 pruefe('Warengruppen kommen aus dem Kern mit den Getränke-Gruppen', (await gruppen()).join() === 'saft,wasser,spirituosen,obst', (await gruppen()).join());
 pruefe('Rum steht unter Spirituosen, Limettensaft unter Säften', (await p.locator('.gruppe-e[data-g=spirituosen]').innerText()).includes('Rum') && (await p.locator('.gruppe-e[data-g=saft]').innerText()).includes('Limettensaft'));
-pruefe('es gibt einen Laden, und man kann einen anlegen', await p.locator('[data-a=ek-laden]').count() === 1 && await p.locator('[data-a=ek-laden-neu]').count() === 1);
+/* Paket K (21.12.2026): ein Laden ist eine eigene Liste, keine Wahl oben mehr – die drei Zusicherungen dazu sind benannt ersetzt */
+pruefe('es gibt einen Laden als Liste, und man kann einen anlegen', await p.locator('.ek-laden').count() === 1 && await p.locator('[data-a=ek-laden-neu]').count() === 1);
 await zug('.gruppe-e[data-g=obst] h3', '.gruppe-e[data-g=saft]', false);
 pruefe('eine Gruppe an der Überschrift ziehen ändert die Reihenfolge im Laden', (await gruppen()).join() === 'obst,saft,wasser,spirituosen', (await gruppen()).join());
 await p.click('[data-a=ek-laden-neu]'); await p.fill('#ladenform [name=n]', 'Getränkemarkt'); await p.click('#ladenform [type=submit]'); await ruhe(p);
-pruefe('ein neuer Laden übernimmt die Reihenfolge des gewählten und ist ausgewählt', await p.locator('[data-a=ek-laden][aria-pressed=true]').innerText() === 'Getränkemarkt' && (await gruppen()).join() === 'obst,saft,wasser,spirituosen');
-await zug('.gruppe-e[data-g=spirituosen] h3', '.gruppe-e[data-g=obst]', false);
-pruefe('im neuen Laden eine eigene Reihenfolge', (await gruppen()).join() === 'spirituosen,obst,saft,wasser', (await gruppen()).join());
-await p.click('[data-a=ek-laden][data-l=Supermarkt]'); await ruhe(p);
-pruefe('der erste Laden behält seine Reihenfolge', (await gruppen()).join() === 'obst,saft,wasser,spirituosen', (await gruppen()).join());
+const gruppenIn = (l) => p.locator(`.ek-laden[data-l="${l}"] .gruppe-e`).evaluateAll((x) => x.map((g) => g.dataset.g));
+pruefe('ein neuer Laden steht als eigene Liste daneben und übernimmt die Reihenfolge des ersten', await p.locator('.ek-laden[data-l="Getränkemarkt"]').count() === 1 && await Zs(p, () => __mixarium.sammlung.einkaufLaeden.laeden['Getränkemarkt'].slice(0, 4).join()) === 'obst,saft,wasser,spirituosen');
+await Zs(p, () => { const A = __mixarium.sammlung, zu = {}; for (const x of A.einkauf) zu[String(x.id)] = 'Getränkemarkt'; A.einkaufLaeden = { ...A.einkaufLaeden, zuLaden: zu }; __mixarium.zeichne(); }); await ruhe(p);
+await zug('.ek-laden[data-l="Getränkemarkt"] .gruppe-e[data-g=spirituosen] h3', '.ek-laden[data-l="Getränkemarkt"] .gruppe-e[data-g=obst]', false);
+pruefe('im neuen Laden eine eigene Reihenfolge', (await gruppenIn('Getränkemarkt')).join() === 'spirituosen,obst,saft,wasser', (await gruppenIn('Getränkemarkt')).join());
+pruefe('der erste Laden behält seine Reihenfolge', await Zs(p, () => __mixarium.sammlung.einkaufLaeden.laeden.Supermarkt.slice(0, 4).join()) === 'obst,saft,wasser,spirituosen');
 pruefe('kein Querlaufen', await Zs(p, () => document.documentElement.scrollWidth <= innerWidth));
 await p.reload(); await p.waitForSelector('.mx'); await ruhe(p); await p.click('.nav [data-go=einkauf]'); await ruhe(p);
-pruefe('nach dem Neuladen: Läden und Kategorien sind gespeichert', (await gruppen()).join() === 'obst,saft,wasser,spirituosen' && await p.locator('[data-a=ek-laden]').count() === 2 && await Zs(p, () => __mixarium.sammlung.kategorien.namen.limo?.name === 'Limos'));
+pruefe('nach dem Neuladen: Läden und Kategorien sind gespeichert', (await gruppenIn('Getränkemarkt')).join() === 'spirituosen,obst,saft,wasser' && await p.locator('.ek-laden').count() === 2 && await Zs(p, () => __mixarium.sammlung.kategorien.namen.limo?.name === 'Limos'));
 await p.context().close();
 
 console.log('Handy 390 px: Kategorien mit dem Finger ziehen');
