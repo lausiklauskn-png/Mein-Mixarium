@@ -1922,3 +1922,34 @@ herauslösen … in den neuen Laden … auch die Reihenfolge … containerüberg
 - ⚠ **Benannte Grenzen:** am Gerät nicht gemessen · kein Gericht-Kärtchen auf einen Laden (hier keine Kärtchen über der Liste) · „Bewegung vor dem Langdruck
   bricht ab“ ohne Gegenprobe-Fall (Chromium schickt beim Rollen `pointercancel`) · `smoke_neu_spracherkennung` nicht gelaufen (braucht Whisper-Ablage) ·
   die alte App (`index.html`/QC) ist nicht angefasst.
+
+## 🎙 Spracheingabe des Geräts · 📚 Einlese-Fenster der Bibliothek (Klaus 21.12.2026, Pakete L und J, PWA 10.0.0-vor80, Kern 0.52.0 unverändert)
+
+Wie Mein Rezeptbuch 0.35.0 (L) und 0.36.0/0.37.0 (J mit Nachtrag); die Kern-Teile kamen schon mit dem Pin 0.52.0. Abgleich Runde 29.
+- **L · Android:** `paket/android/SprachePlugin.java.vorlage` und `nachbessern.mjs` byte-gleich (Schritt 12: Plugin, `registerPlugin`, `<queries>`
+  RecognitionService). Probe `tests/getraenke/paket-android-sprache.test.mjs` (auf main 8 rot), Kern `tests/getraenke/kern-diktat-geraet.test.mjs`.
+- **L · App** (`neu/spracherkennung.mjs`): Wege `system` (nur APK mit Plugin, Vorgabe, „Spracheingabe des Geräts (empfohlen)“), `geraet` = „Auf dem Gerät
+  (Whisper)“, `google` nur im Browser. Eine alte Wahl „Google“ fällt in der APK aufs Gerät; Testfeld mit Knopf „Gerät“. ⚠ Der Hinweis „keine Spracheingabe
+  eingerichtet, Whisper hört zu“ geht über `leise` (= `meldeLeise`): `melde` zeichnet hier die Seite neu, das Diktat schriebe sonst in ein ersetztes Feld.
+- **J · Einlese-Fenster** (`dateiGewaehlt(datei, herkunft, alt)` in `neu/app.mjs`): Komplett-Sicherung + gewählter Tresor-Ordner → „In die Bibliothek
+  übernehmen“ / „Zu „<Buch>“ dazunehmen“, „Stattdessen ersetzen …“ nur als Textlink mit Rückfrage. Gilt für Dateiwahl, „Öffnen mit“, Tresor-Liste;
+  Einzeldateien, Geräte ohne Ordner und „Aus dem Tresor holen“ (`alt`) bleiben beim alten Fenster. Das neue Buch geht über `sammlungAus()` (die Rechnung
+  aus `ersetzeSammlung`) und `sicherungText(S)` – im Format dieser App, nicht als rohe Datei. Nirgends steht ein Dateiname mit „.json“ (auch nicht im alten Fenster).
+- **J · Bibliothek** (`neu/bibliothek.mjs`): `kopf()` einzeilig („Bibliothek · …“, bis 479 px ohne), `namensFeld()` ohne Beschriftung, aria-label „Name des
+  Buches“, volle Breite, Mikrofon (`mik: mikro`) im Feld. Hilfetext „Sichern“: fünf Sicherheitskopien je Buch. Navi-Zahlen unberührt (seit Paket G richtig).
+- **Neustart:** dasselbe Buch offen, dieselben Getränke, kein leeres Buch von selbst – jetzt mit Probe gesichert.
+- Proben: `tests/smoke_neu_sprache_geraet.mjs` **28 grün** (auf main 9 grün · 2 ROT), Gegenprobe `tests/gegenprobe_sprache_geraet.mjs` **19 gefangen · 0 · 0 · 0** ·
+  `tests/smoke_neu_einlesen.mjs` **59 grün** (auf main 2 grün · 8 ROT), Gegenprobe `tests/gegenprobe_einlesen.mjs` **27 gefangen · 0 · 0 · 0** · `npm test` **272 · 0** ·
+  Sprach-Schlüssel 0 fehlen. Nachbarn grün: bibliothek 60, datei 14, erste 19, pwa 101, sprachen 88, spracherkennung 22 (ohne Modell), navi 55, menue 62,
+  text_teilen 14, teilen 19, kategorien 78, einkauf_laeden 35. **Benannt ersetzt:** `smoke_neu_tresorordner` erwartete den Dateinamen mit „.json“ (jetzt 46 grün).
+  `gegenprobe_bibliothek`: zwei Anker waren schon auf main tot (Paket H, Kern-Pin) und sind nachgezogen; der Fall „Rotation nimmt Handsicherungen“ ist gestrichen
+  (seit `kopienWeg` je Buch ist jede Handsicherung ihre eigene Gruppe – keine Sabotage am Filter kann sie löschen).
+  Volle Gegenproben danach: Bibliothek **20 gefangen · 0 · 0 · 0**, Tresor-Ordner **17 · 0 · 0 · 0** (2 ohne Electron übersprungen).
+- **Lighthouse** (lokaler gzip-Server ohne Cache-Kopfzeilen, `/Mein-Mixarium/neu/index.html`, je 5 Läufe abwechselnd, Median; vorher = `origin/main` 74c7eb2):
+  Handy **80 → 80**, LCP 5360 → 5363 ms (Spannen 5286–5377 und 5231–5445 überlappen), FCP 1505 → 1507 ms, TBT 71 → 60 ms, CLS 0; Computer **98 → 98**,
+  LCP 1192 → 1183 ms; Barrierefreiheit 100/100; 569 → 573 KiB (Einlese-Fenster und Spracheingabe stehen in `app.mjs`/`spracherkennung.mjs` auf dem Startweg).
+- Bilder: `docs/bilder/einlesen-360.png`, `einlesen-1280.png`, `neues-buch-360.png`, `neues-buch-1280.png` (`BILDER=docs/bilder node tests/smoke_neu_einlesen.mjs`).
+- ⚠ **Benannte Grenzen:** am Gerät und unter Windows nicht gemessen, Gradle erst im Release · der einzeilige Kopf schneidet bei 360 px ab („„Klassiker“
+  einlesen – 3 Ge…“; die Zahl steht auch im zweiten Knopf) · die APK kennt das Plugin erst nach dem Neubau (eine ältere APK:
+  kein Gerät, kein Google, ohne Whisper-Stufe kein Mikrofon) · `.mikro` im Namensfeld nur, wo es einen Weg gibt (`SR.moeglich()`) · die alte App
+  (`index.html`/QC) ist nicht angefasst, `md5sum` beider gleich.

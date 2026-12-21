@@ -66,7 +66,7 @@ const doppelZu = async (p) => { await warte(900); const f = p.locator('.fenster[
 /* Sichtbarer Text eines Bereichs: innerText (was ein Mensch liest) plus title/aria-label/placeholder. */
 const sichtbar = (p, sel) => p.evaluate((sel) => [...document.querySelectorAll(sel)].map((e) => e.innerText + ' ' + [...e.querySelectorAll('[title],[aria-label],[placeholder]')].map((x) => [x.title, x.getAttribute('aria-label'), x.placeholder].join(' ')).join(' ')).join(' '), sel);
 const ohneJson = async (p, sel, t) => { const x = await sichtbar(p, sel); ok(x.trim() && !/json/i.test(x), t, (x.match(/.{0,30}json.{0,10}/i) || [x.slice(0, 60)])[0]); };
-const bild = async (p, name) => { if (!BILDER) return; await warte(900); await mkdir(BILDER, { recursive: true }); await p.screenshot({ path: join(BILDER, name) }); };
+const bild = async (p, name) => { if (!BILDER) return; await warte(900); await bis(p, () => !document.querySelector('.mxtoast'), null, 5000);   /* eine Meldung von vorher verdeckte sonst den Textlink */ await mkdir(BILDER, { recursive: true }); await p.screenshot({ path: join(BILDER, name) }); };
 const quer = (p) => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
 async function sichernAuf(p) {
   if (await p.locator('.nav [data-go=mehr]').count()) await p.click('.nav [data-go=mehr]'); else { await leisteAuf(p); await p.click('.fl-knoepfe [data-go=mehr]'); }
