@@ -1389,3 +1389,16 @@ body.nav-zieht{cursor:grabbing;-webkit-user-select:none;user-select:none}
 .mx .nav-ziel.u{left:4px;right:4px;bottom:4px;height:62px}
 /* Ist neben der Leiste wenig Platz (halbe Leiste, große Schrift), wird die Liste schmaler statt das Getränk zu quetschen */
 .mx .md:not(.fokus){grid-template-columns:min(340px,40%) minmax(0,1fr)}
+/* Griff wie in der Familienakte (Klaus 22.12.2026, Runde 4b): Maus oder Stift nah (data-nah) bzw. ein Finger fasst zu (data-fasst) → ≈ 1,5× größer, über
+   Breite und Höhe (nicht scale: das skalierte die Verschiebung mit); nach dem Loslassen zurück. Ziehen am Griff verschiebt ihn am Rand entlang. */
+.mx .fl-griff{transition:width .12s ease,height .12s ease;cursor:grab}
+.mx .fl-griff[data-nah],.mx .fl-griff[data-fasst]{width:18px;height:96px}
+.mx .fl-griff[data-nah] span,.mx .fl-griff[data-fasst] span{width:4.5px;height:39px;opacity:.85}
+.mx .fl-leiste.unten .fl-griff[data-nah],.mx .fl-leiste.unten .fl-griff[data-fasst]{width:96px;height:18px}
+.mx .fl-leiste.unten .fl-griff[data-nah] span,.mx .fl-leiste.unten .fl-griff[data-fasst] span{width:39px;height:4.5px}
+.mx .fl-leiste.zieht .fl-griff[data-fasst]{width:44px;height:44px}
+/* eingeklappte Seitenleiste am breiten Schirm: Maus nah oder Finger drauf → die Symbole wachsen, die Spalte bleibt gleich breit */
+.mx.breit .nav.zu :is(button[data-go],.bib-kopf,.dr-kopf,.navgriff,.nav-seite)>.ico{transition:transform .12s ease}
+.mx.breit .nav.zu:is([data-nah],[data-fasst]) :is(button[data-go],.bib-kopf,.dr-kopf,.navgriff,.nav-seite)>.ico{transform:scale(1.25)}
+.mx.breit .nav.zu:is([data-nah],[data-fasst]) button[data-go] .nzahl{bottom:calc(50% + 14px)}
+@media (prefers-reduced-motion:reduce){.mx .fl-griff,.mx.breit .nav.zu .ico{transition:none}}

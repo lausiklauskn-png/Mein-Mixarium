@@ -108,7 +108,7 @@ try {
     await p.route(/^https?:\/\/(?!localhost)/, (r) => r.abort()); p.on('pageerror', (e) => fehler.push(e.message));
     await p.goto(ORT + '?leer'); await p.waitForSelector('.mx .titel'); await p.waitForTimeout(4600);
     const z = await p.evaluate(() => { const n = document.querySelector('.name'), q = n && n.querySelector('.pro-zeile'); return { zeile: q ? q.innerText.replace(/\s+/g, ' ').trim() : '', zweite: !!q && q.getBoundingClientRect().top > n.firstChild.parentElement.getBoundingClientRect().top + 8, schild: !!document.querySelector('.upd-schild'), farbe: document.querySelector('.upd-schild') ? getComputedStyle(document.querySelector('.upd-schild')).backgroundColor : '' }; });
-    ok(/^Pro 10\.0\.0-vor\d+/.test(z.zeile) && z.zweite, `Hülle (${name}): Zeile 2 „Pro“ + Versionsnummer`, JSON.stringify(z));
+    ok(/^Pro \d+\.\d+\.\d+(?![-.\w])/.test(z.zeile) && z.zweite, `Hülle (${name}): Zeile 2 „Pro“ + Versionsnummer X.Y.Z (seit 10.0.83 ohne „-vor“, Klaus 22.12.2026)`, JSON.stringify(z));
     ok(neuDa ? z.schild && z.farbe === 'rgb(198, 40, 40)' && /Update$/.test(z.zeile) : !z.schild, neuDa ? 'Hülle mit Update: rotes Schild „Update“ hinter der Versionsnummer' : 'Hülle ohne Update: kein Schild', JSON.stringify(z));
     if (neuDa) { await p.click('.upd-schild'); await p.waitForTimeout(300); ok(await p.evaluate(() => window.__inst) === 1, 'ein Tipp aufs Schild startet die Installation über die Hülle'); }
     await c.close();

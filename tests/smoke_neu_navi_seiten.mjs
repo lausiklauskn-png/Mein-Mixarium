@@ -263,21 +263,80 @@ try {
     await u.context().close();
     }
 
-    /* 7 · Drüberstreichen öffnet (Klaus 22.12.2026): unter 1000 px öffnet ein Streichen über den Griff oder ein Wisch vom Rand herein die
-       fliegende Leiste ohne Tipp; Tippen geht weiter, der Langdruck verschiebt weiter; Scrollen daneben und am Rand entlang öffnet nicht. */
+    /* 7 · Griff wie in der Familienakte (Klaus 22.12.2026, Runde 4b; ersetzt „ein Strich über den Griff öffnet“ aus vor82): unter 1000 px öffnet ein Tipp,
+       Ziehen ab 6 px verschiebt den Griff am Rand entlang (gemerkt, angedockt am Werksplatz), Maus-Nähe und Berührung machen ihn ≈ 1,5× größer, eine
+       Fangzone von 44 px greift nur, wo nichts Bedienbares liegt; der Wisch vom Rand herein öffnet weiter, Scrollen daneben nicht, Langdruck setzt frei. */
     if (teil('SG')) for (const [b, h] of [[412, 860], [800, 1000]]) {
       const g = await seite({ breite: b, hoehe: h, finger: true }); const c = await g.context().newCDPSession(g);
-      const zug = async (pkte, halt = 0) => { await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pkte[0]] }); if (halt) await warte(halt);
+      const zug = async (pkte, halt = 0, nachher = 700) => { await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pkte[0]] }); if (halt) await warte(halt);
         for (const q of pkte.slice(1)) { await c.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [q] }); await warte(16); }
-        await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await warte(700); };
+        await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await warte(nachher); };
       const linie = (x0, y0, x1, y1, n = 10) => Array.from({ length: n + 1 }, (_, i) => ({ x: Math.round(x0 + (x1 - x0) * i / n), y: Math.round(y0 + (y1 - y0) * i / n) }));
-      const griff = () => g.evaluate(() => { const e = document.querySelector('.mx .fl-griff'); if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2), h: r.height }; });
+      const griff = () => g.evaluate(() => { const e = document.querySelector('.mx .fl-griff'); if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2), l: Math.round(r.left), w: r.width, h: r.height }; });
       const auf = () => g.evaluate(() => !!document.querySelector('.mx .fl-knoepfe'));
-      const zu = async () => { await setze(g, '(E, Z) => { Z.flAuf = false; Z.flPos = false; E.fl = { seite: "r", oben: 50 }; }'); await warte(300); };
-      await zu(); let q = await griff();
+      const zu = async (oben = 64) => { await setze(g, `(E, Z) => { Z.flAuf = false; Z.flPos = false; E.fl = { seite: "r", oben: ${oben} }; Z.view = "start"; Z.uid = null; }`); await warte(300); };
+      await zu(); let q = await griff(); const basis = q;
       ok(q && !(await auf()), `SG · ${b} px: Selbst-Riegel – die fliegende Leiste steht als Griff am rechten Rand`, JSON.stringify(q));
-      await zug(linie(q.x, q.y - 30, q.x, q.y + 30));
-      ok(await auf(), `SG · ${b} px: senkrecht über den Griff streichen öffnet die Leiste`);
+      /* Ziehen verschiebt am Rand entlang, öffnet nicht */
+      /* nach drei Schritten (unter 400 ms, vor dem Langdruck) muss der Griff schon gleiten – sonst fängt der Langdruck-Weg einen langsamen Zug auf und
+         ein Fehler am Gleiten bliebe grün (Fund der Rezeptbuch-Sitzung) */
+      { const l = linie(q.x, q.y, q.x, q.y - 150, 12), t0 = Date.now(); await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [l[0]] });
+        for (const p of l.slice(1, 4)) await c.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [p] });
+        const mitte = await g.evaluate(() => { const e = document.querySelector('.mx .fl-griff'); if (!e) return { y: null, frei: false, weg: true }; return { y: Math.round(e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2), frei: !!document.querySelector('.mx .fl-leiste.zieht') }; }), dt = Date.now() - t0;
+        ok(dt < 400 && !mitte.weg && !mitte.frei && q.y - mitte.y >= 20, `SG · ${b} px: der Griff gleitet sofort mit (nach drei Schritten, ${dt} ms, nicht im Langdruck-Weg)`, `${q.y} → ${mitte.y}${mitte.frei ? ' frei' : ''}${mitte.weg ? ' (kein Griff mehr – die Leiste ging auf)' : ''}`);
+        for (const p of l.slice(4)) { await c.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [p] }); await warte(16); }
+        await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await warte(700); }
+      let n = await griff();
+      ok(n && Math.abs((q.y - n.y) - 150) <= 12 && Math.abs(n.x - q.x) <= 2 && !(await auf()), `SG · ${b} px: mit dem Finger nach oben ziehen verschiebt den Griff am Rand entlang (öffnet nicht)`, `${q.y} → ${n?.y}`);
+      const gemerkt = await g.evaluate(() => window.__mixarium.einstellungen.fl.oben);
+      await warte(300); await g.reload(); await g.waitForSelector('.karte'); await warte(700); const nr = await griff();
+      ok(nr && Math.abs(nr.y - n.y) <= 2, `SG · ${b} px: nach dem Neuladen steht der Griff am neuen Platz`, `${n.y} → ${nr?.y} (oben ${gemerkt} %)`);
+      /* angedockt: nah an den Werksplatz zurück */
+      await zug(linie(nr.x, nr.y, nr.x, basis.y - 15, 12)); n = await griff();
+      const werk = await g.evaluate(() => window.__mixarium.einstellungen.fl.oben);
+      ok(werk === 64 && Math.abs(n.y - basis.y) <= 2, `SG · ${b} px: knapp neben dem Werksplatz losgelassen → angedockt (genau dort)`, `oben ${werk}, ${basis.y} / ${n.y}`);
+      /* Maus nimmt denselben Weg */
+      await zu(); q = await griff();
+      await g.mouse.move(q.x, q.y); await g.mouse.down(); for (let i = 1; i <= 10; i++) { await g.mouse.move(q.x, q.y + 12 * i); await warte(16); } await g.mouse.up(); await warte(500); n = await griff();
+      ok(n && Math.abs((n.y - q.y) - 120) <= 12 && !(await auf()), `SG · ${b} px: mit der Maus ziehen verschiebt den Griff ebenso`, `${q.y} → ${n?.y}`);
+      /* Tipp öffnet */
+      await zu(); q = await griff(); await zug([{ x: q.x, y: q.y }]);
+      ok(await auf(), `SG · ${b} px: ein Tipp auf den Griff öffnet die Leiste`);
+      /* Berührung macht größer, Loslassen kleiner */
+      await zu(); q = await griff();
+      await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: q.x, y: q.y }] }); await warte(250);
+      const gefasst = await g.evaluate(() => { const e = document.querySelector('.mx .fl-griff'); return { fasst: e.dataset.fasst, w: e.getBoundingClientRect().width, h: e.getBoundingClientRect().height }; });
+      /* abgebrochen statt losgelassen: dann zeichnet die App nicht neu, und nur das Aufräumen am Griff macht ihn wieder klein */
+      await c.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] }); await warte(300);
+      const losgelassen = await g.evaluate(() => { const e = document.querySelector('.mx .fl-griff'); return { fasst: e.dataset.fasst || null, w: e.getBoundingClientRect().width, h: e.getBoundingClientRect().height }; });
+      ok(gefasst.w >= basis.w * 1.4 && gefasst.h >= basis.h * 1.4, `SG · ${b} px: der Finger auf dem Griff macht ihn ≈ 1,5× größer`, `${basis.w}×${basis.h} → ${gefasst.w}×${gefasst.h}`);
+      ok(!losgelassen.fasst && Math.abs(losgelassen.w - basis.w) < 1 && Math.abs(losgelassen.h - basis.h) < 1, `SG · ${b} px: nach dem Loslassen (hier: Abbruch) wieder klein`, JSON.stringify(losgelassen));
+      /* Maus in der Nähe macht größer, weit weg wieder klein */
+      q = await griff(); await g.mouse.move(q.l - 30, q.y); await warte(300);
+      const nah = await g.evaluate(() => { const e = document.querySelector('.mx .fl-griff'); return { nah: e.dataset.nah, w: e.getBoundingClientRect().width, h: e.getBoundingClientRect().height }; });
+      await g.mouse.move(Math.round(b / 2) - 100, 300); await warte(300);
+      const weit = await g.evaluate(() => { const e = document.querySelector('.mx .fl-griff'); return { nah: e.dataset.nah || null, w: e.getBoundingClientRect().width }; });
+      ok(nah.nah === 'ja' && nah.w >= basis.w * 1.4 && nah.h >= basis.h * 1.4, `SG · ${b} px: Maus auf 30 px heran → der Griff wird ≈ 1,5× größer`, JSON.stringify(nah));
+      ok(!weit.nah && Math.abs(weit.w - basis.w) < 1, `SG · ${b} px: Maus weit weg → wieder klein`, JSON.stringify(weit));
+      /* Fangzone: an einer freien Stelle neben dem Griff greift sie; liegt ein Knopf daneben, geht der Tipp an ihn */
+      await zu(36); q = await griff(); const fx = q.l - 14;
+      const frei = await g.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); return e ? { frei: !e.closest('button, a[href], input, textarea, select, summary, label, [role=button], [tabindex]:not([tabindex="-1"])'), in: !!e.closest('.haupt'), was: e.className.toString().slice(0, 20) } : null; }, [fx, q.y]);
+      ok(frei && frei.frei && frei.in, `SG · ${b} px: Selbst-Riegel – neben dem Griff liegt hier nichts Bedienbares (Inhalt der Seite)`, JSON.stringify(frei));
+      await zug([{ x: fx, y: q.y }]);
+      ok(await auf(), `SG · ${b} px: Tipp in die Fangzone neben dem Griff öffnet`);
+      await zu(36); q = await griff(); const roll0 = await g.evaluate(() => document.querySelector('.mx .haupt').scrollTop);
+      await zug(linie(fx, q.y, fx, q.y + 120, 12)); n = await griff(); const roll1 = await g.evaluate(() => document.querySelector('.mx .haupt').scrollTop);
+      ok(n && n.y - q.y >= 100 && roll1 === roll0 && !(await auf()), `SG · ${b} px: Ziehen aus der Fangzone verschiebt den Griff, die Seite scrollt dabei nicht`, `Griff ${q.y} → ${n?.y}, Seite ${roll0} → ${roll1}`);
+      await zu(64); q = await griff();
+      const knY = await g.evaluate(([x, h]) => { const B = 'button, a[href], input, textarea, select, summary, label, [role=button], [tabindex]:not([tabindex="-1"])';
+        for (let y = 200; y < h - 120; y += 6) { const e = document.elementFromPoint(x, y), k = e && e.closest(B); if (k && !k.closest('.fl-leiste') && k.getBoundingClientRect().height >= 40) return Math.round(y); } return null; }, [q.l - 14, h]);
+      if (knY) { await zu(Math.round(knY / h * 1000) / 10); q = await griff(); }
+      const kn = await g.evaluate(([x, y0, hh]) => { const B = 'button, a[href], input, textarea, select, summary, label, [role=button], [tabindex]:not([tabindex="-1"])';
+        for (let y = y0 - hh / 2 + 4; y < y0 + hh / 2 - 4; y += 4) { const e = document.elementFromPoint(x, y), k = e && e.closest(B); if (k && !k.closest('.fl-leiste')) { window.__getippt = null; k.addEventListener('click', (ev) => { window.__getippt = true; ev.preventDefault(); ev.stopImmediatePropagation(); }, { capture: true, once: true }); return { y: Math.round(y), was: (k.className || k.tagName).toString().slice(0, 24) }; } } return null; }, [q.l - 14, q.y, q.h]);
+      ok(!!kn, `SG · ${b} px: Selbst-Riegel – neben dem Griff liegt hier etwas Bedienbares`, JSON.stringify(kn));
+      if (kn) { await zug([{ x: q.l - 14, y: kn.y }]); const getippt = await g.evaluate(() => window.__getippt);
+        ok(!(await auf()) && getippt === true, `SG · ${b} px: was neben dem Griff liegt, bleibt tippbar (die Fangzone verdeckt es nicht)`, `${kn.was}: ${getippt}`); }
+      /* Rand-Wisch, Scrollen, waagrechter Wisch, Langdruck */
       await zu(); q = await griff();
       const randY = Math.round(q.y + q.h / 2 + 40);
       ok(await g.evaluate(([x, y]) => !document.elementFromPoint(x, y)?.closest('.fl-griff'), [b - 4, randY]), `SG · ${b} px: Selbst-Riegel – der Rand-Wisch beginnt neben dem Griff, nicht auf ihm`);
@@ -288,23 +347,31 @@ try {
       await zug(linie(Math.round(b / 2), h - 200, Math.round(b / 2), 200, 14));
       const nach = await g.evaluate(() => document.querySelector('.mx .haupt').scrollTop);
       ok(!(await auf()) && nach > vor, `SG · ${b} px: senkrecht scrollen in der Mitte öffnet nicht, die Seite scrollt`, `${vor} → ${nach}`);
+      await zu(); q = await griff();
       const ly = await g.evaluate(() => { const r = document.querySelector('.mx .leiste').getBoundingClientRect(); return Math.round(r.top + r.height / 2); });
       await zug(linie(Math.round(b / 2) + 70, ly, Math.round(b / 2) - 70, ly));
       ok(!(await auf()), `SG · ${b} px: waagrecht wischen in der Mitte (über die Kategorien) öffnet nicht`);
       await zug(linie(b - 6, q.y + q.h / 2 + 30, b - 6, q.y + q.h / 2 + 150, 10));
       ok(!(await auf()), `SG · ${b} px: am Rand entlang (unter dem Griff) streichen öffnet nicht`);
-      await zug([{ x: q.x, y: q.y }]);
-      ok(await auf(), `SG · ${b} px: ein Tipp auf den Griff öffnet weiter`);
       await zu(); q = await griff();
       await zug([{ x: q.x, y: q.y }, ...linie(q.x, q.y, 20, Math.round(h / 2), 12)], 600);
       const fl = await g.evaluate(() => window.__mixarium.einstellungen.fl.seite);
-      ok(fl === 'l' && !(await auf()), `SG · ${b} px: Langdruck und Ziehen verschiebt den Griff weiter (nach links), ohne zu öffnen`, fl);
-      await zu(); q = await griff();
-      await g.mouse.move(q.x, q.y); await g.mouse.down(); for (let i = 1; i <= 10; i++) { await g.mouse.move(q.x + (20 - q.x) * i / 10, q.y); await warte(16); } await g.mouse.up(); await warte(500);
-      const flm = await g.evaluate(() => window.__mixarium.einstellungen.fl.seite);
-      ok(flm === 'l' && !(await auf()), `SG · ${b} px: mit der Maus zieht der Griff weiter, statt zu öffnen`, flm);
+      ok(fl === 'l' && !(await auf()), `SG · ${b} px: Langdruck und Ziehen setzt die Leiste frei auf die andere Seite (links), ohne zu öffnen`, fl);
       ok(!g.fehler.length, `SG · ${b} px: keine Fehler auf der Seite`, g.fehler.join(' | '));
       await g.context().close();
+    }
+    /* 7b · eingeklappte Seitenleiste am breiten Schirm: Maus nah oder Finger drauf → die Symbole wachsen sichtbar, die Spalte bleibt gleich breit */
+    if (teil('SG')) {
+      const w = await seite({ breite: 1280, hoehe: 800 });
+      await setze(w, '(E) => { E.navZu = true; E.navSeite = "l"; }');
+      const mass = () => w.evaluate(() => { const n = document.querySelector('.mx .nav'), i = n.querySelector('button[data-go="einkauf"] .ico'); return { nah: n.dataset.nah || null, sym: Math.round(i.getBoundingClientRect().width * 10) / 10, spalte: Math.round(n.getBoundingClientRect().width) }; });
+      await w.mouse.move(900, 400); await warte(250); const fern = await mass();
+      await w.mouse.move(100, 400); await warte(300); const nahe = await mass();
+      await w.mouse.move(900, 400); await warte(300); const wieder = await mass();
+      ok(nahe.nah === 'ja' && nahe.sym >= fern.sym * 1.2 && nahe.spalte === fern.spalte, 'SG · 1280 px, eingeklappt: Maus nah → die Symbole wachsen, die Spalte bleibt gleich breit', `${JSON.stringify(fern)} → ${JSON.stringify(nahe)}`);
+      ok(!wieder.nah && Math.abs(wieder.sym - fern.sym) < 0.5, 'SG · 1280 px, eingeklappt: Maus weg → wieder normal', JSON.stringify(wieder));
+      ok(!w.fehler.length, 'SG · 1280 px: keine Fehler auf der Seite', w.fehler.join(' | '));
+      await w.context().close();
     }
 
     /* 6 · unter 1000 px (Tablet-Teilansicht, Handy): fliegende Leiste, keine Seitenleiste – auch wenn „unten“ gemerkt ist */
