@@ -13,7 +13,7 @@ const FAELLE = [
     { datei: CSS, alt: '.mx .erste-k span,.mx .erste-k strong,.mx .erste-k small{min-width:0;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto}', neu: '' },
     { datei: APP, alt: "L('Aus dem Tresor holen', 'Restore from vault')", neu: "L('Tresor-Ordner wählen und wiederherstellen', 'Choose vault folder and restore')" }], rot: 'kein Kacheltext breiter' },
   // 2 · Breite ziehen
-  { teil: '2', name: 'kein Griff', datei: APP, alt: "${zu ? '' : `<div class=\"nav-breite\"", neu: "${true ? '' : `<div class=\"nav-breite\"", rot: 'Griff am Rand der Seitenleiste vorhanden' },
+  { teil: '2', name: 'kein Griff', datei: APP, alt: "${zu || seite === 'u' ? '' : `<div class=\"nav-breite\"", neu: "${true ? '' : `<div class=\"nav-breite\"", rot: 'Griff am Rand der Seitenleiste vorhanden' },
   { teil: '2', name: 'Breite nicht gemerkt', datei: APP, alt: 'else E.navBreite = Math.max(NAV_MIN, z.jetzt);', neu: 'else navBreiteSetzen(Math.max(NAV_MIN, z.jetzt));', rot: 'nach dem Neuladen gleich breit' },
   { teil: '2', name: 'keine Obergrenze (JS und CSS decken einander)', stellen: [
     { datei: APP, alt: 'const navMax = () => Math.max(NAV_MIN, Math.round(innerWidth / 2));', neu: 'const navMax = () => 5000;' },
@@ -24,9 +24,9 @@ const FAELLE = [
   { teil: '2', name: 'Browser zieht selbst mit', datei: APP, alt: 'ev.button > 0) return; ev.preventDefault();', neu: 'ev.button > 0) return;', rot: 'unter 120 px gezogen' },
   { teil: '2', name: 'Tastatur tut nichts', datei: APP, alt: "['ArrowLeft', 'ArrowRight', 'Home'].includes(ev.key)", neu: '[].includes(ev.key)', rot: 'Tastatur' },
   // 3 · Zahl-Pillen
-  { teil: '3', name: 'offen: Zahl wieder auf dem Symbol', datei: CSS, alt: '.mx.breit .nav:not(.zu)>button[data-go] .nzahl,.mx .fl-knoepfe button .nzahl{', neu: '.mx .fl-knoepfe button .nzahl{', rot: 'offen: keine Zahl liegt auf ihrem Symbol' },
-  { teil: '3', name: 'eingeklappt: Zahl wieder auf dem Symbol', datei: CSS, alt: '.mx .nav.zu>button[data-go] .nzahl{left:auto;right:-7px;top:-3px;', neu: '.mx .nav.zu>button[data-go] .nzahl-weg{left:auto;right:-7px;top:-3px;', rot: 'eingeklappt: keine Zahl liegt auf ihrem Symbol' },
-  { teil: '3', name: 'fliegende Leiste: Zahl wieder auf dem Symbol', datei: CSS, alt: '.mx.breit .nav:not(.zu)>button[data-go] .nzahl,.mx .fl-knoepfe button .nzahl{', neu: '.mx.breit .nav:not(.zu)>button[data-go] .nzahl{', rot: 'fliegende Leiste: keine Zahl liegt' },
+  { teil: '3', name: 'offen: Zahl wieder auf dem Symbol', datei: CSS, alt: '.mx.breit .nav:not(.zu) button[data-go] .nzahl,.mx .fl-knoepfe button .nzahl{', neu: '.mx .fl-knoepfe button .nzahl{', rot: 'offen: keine Zahl liegt auf ihrem Symbol' },
+  { teil: '3', name: 'eingeklappt: Zahl wieder auf dem Symbol', datei: CSS, alt: ';top:auto;right:auto;bottom:calc(50% + 11px);left:calc(50% + 1px)}', neu: ';top:auto;right:auto;bottom:calc(50% - 11px);left:calc(50% - 11px)}', rot: 'eingeklappt: keine Zahl liegt auf ihrem Symbol' },
+  { teil: '3', name: 'fliegende Leiste: Zahl wieder auf dem Symbol', datei: CSS, alt: '.mx.breit .nav:not(.zu) button[data-go] .nzahl,.mx .fl-knoepfe button .nzahl{', neu: '.mx.breit .nav:not(.zu) button[data-go] .nzahl{', rot: 'fliegende Leiste: keine Zahl liegt' },
   // 4 · Drucken
   { teil: '4', name: 'kein Drucken in der Seitenleiste', datei: APP, alt: "${druckNavi('rail')}${bibNavi('rail')}", neu: "${bibNavi('rail')}", rot: 'Seitenleiste: Eintrag „Drucken“ vorhanden' },
   { teil: '4', name: 'kein Drucken in der fliegenden Leiste', datei: APP, alt: "${druckNavi('fl')}${bibNavi('fl')}", neu: "${bibNavi('fl')}", rot: 'fliegende Leiste: Eintrag vorhanden' },

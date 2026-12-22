@@ -182,10 +182,10 @@ try {
   { const { p, c } = await seite([D(1, 'Apfel-Limo', { cat: 'limo' })], 1280);
     await p.locator('.karte', { hasText: 'Apfel-Limo' }).first().click(); await p.waitForSelector('.detail-kopf .held.ganz');
     const m = await p.evaluate(() => { const h = document.querySelector('.detail-kopf .held.ganz'), b = h.querySelector(':scope>:is(.foto,svg.platzbild)'), s = document.querySelector('.detail-kopf .seite'), cs = getComputedStyle(b), rb = b.getBoundingClientRect(), rs = s.getBoundingClientRect();
-      return { maske: String(cs.maskImage || cs.webkitMaskImage || ''), randlos: getComputedStyle(h).backgroundColor, ueber: rs.left < rb.right - 20, linie: getComputedStyle(document.querySelector('.detail-kopf')).borderBottomWidth }; });
+      return { maske: String(cs.maskImage || cs.webkitMaskImage || ''), randlos: getComputedStyle(h).backgroundColor, neben: rs.left >= rb.right - 1, linie: getComputedStyle(document.querySelector('.detail-kopf')).borderBottomWidth }; });
     ok((m.maske.match(/linear-gradient/g) || []).length === 2, 'alle vier Ränder des Bildes laufen weich aus (zwei Verläufe als Maske)', m.maske.slice(0, 80));
     ok(/rgba\(0, 0, 0, 0\)|transparent/.test(m.randlos) && m.linie === '0px', 'keine Fläche und keine Linie um das Bild (keine Briefmarke)', m.randlos + ' · ' + m.linie);
-    ok(m.ueber, 'Name und Angaben beginnen schon im auslaufenden Bild', JSON.stringify(m));
+    ok(m.neben, 'Name und Angaben beginnen neben dem Bild, nicht darin (Klaus 22.12.2026; ersetzt „beginnen schon im auslaufenden Bild“ vom 26.11.)', JSON.stringify(m));
     await c.close(); }
   { /* Klaus 28.11.: Name im Kopfbild am Handy zu groß, lange Namen aus Foto/KI-Scan liefen über viele Zeilen oder aus dem Bild */
     const lang = 'Frühlingskartoffelsuppengetränk mit Spargel und Bärlauch und noch viel mehr Text aus dem KI-Scan';
