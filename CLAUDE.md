@@ -2053,3 +2053,35 @@ Sinn-Suche tot bis zum Neustart; im Vollbild blieb am Handy Bedienzeug stehen.
 - ⚠ **Benannte Grenzen:** am Gerät nicht gemessen; das echte Modell läuft in der Probe nicht im Browser (gestellt mit gemessenen Werten) ·
   `smoke_neu_bibliothek` (Bücher ziehen in der fliegenden Leiste, 420 px) wackelt auf beiden Ständen (main 1 von 3 rot, Zweig 4 von 7) · die alte App
   (`index.html`/QC) ist nicht angefasst, `md5sum` beider gleich.
+
+## 📖 Handbuch neu: Einleitung, Stichpunkte, Vorschaubild mit rotem Kreis, „Zeigen“ (Klaus 22.12.2026, PWA 10.0.85, Kern unverändert)
+
+Klaus: *„Wenig Text, stichpunktartig, was kann das Mixarium und welche Funktion mit den entsprechenden Buttons dazu. Was kann man wo einstellen? Wenn es
+geht, die entsprechende Seite mit aufrufen. Wenn ich mit der Maus auf den Punkt gehe, sehe ich als Vorschau ein Bild davon, und die Stelle ist rot
+eingekreist.“* · *„Vorher eine Zusammenfassung in der Einleitung, was die App alles kann.“* Gleiche Bauart wie Mein Rezeptbuch (parallel gebaut).
+- **`neu/handbuch.mjs`** (lädt erst beim Öffnen, nicht mehr auf dem Startweg): `einleitung(L)` (11 Stichpunkte), `handbuch(L)` = 19 Themen mit
+  87 Punkten „Tipp auf X → Y“, davon **72 mit Kennung**; `ZIELE[kennung] = [weg, selektor, art]` (art `b` nur breit, `h` nur Handy, `''` beides).
+- **Zeigen** (`hbZeige` in `neu/app.mjs`): schließt das Handbuch, schlägt die Seite über `HB_WEG` auf (`start`, `kopf`, `getraenk`, `werk`, `gmenue`,
+  `mix`, `neu`, `navoffen`, `einkauf`, `karte`, `plan`, `labor`, `einst:<thema>`), wartet bis 2 s auf nachgeladene Seiten (die Einkaufsliste lädt ihren
+  Baustein bei Bedarf – ohne Warten traf die Wache dort nichts) und legt `.hb-ring` (rot, pulsierend, bei „weniger Bewegung“ ruhig) um die Stelle; ein
+  Tipp irgendwohin nimmt ihn weg. Fehlt die Stelle auf diesem Schirm: ehrliche Meldung. `navoffen` klappt die Leiste nur fürs Zeigen auf (nicht gespeichert).
+- **Vorschau** (`#hb-vor`, außerhalb der App, `pointer-events:none`): Hover über den Punkt (Maus), Fokus (Tastatur) oder Tipp aufs Bild-Symbol (hält fest;
+  noch ein Tipp schließt). Neben dem Fenster, sonst über/unter dem Punkt; verschiebt nichts. ⚠ Am Handy öffnet schon der Fokus des Tipps die Vorschau –
+  das Bild-Symbol schaltet sie nur fest und wieder zu.
+- **Bilder:** `tools/handbuch-bilder.mjs` (Playwright, derselbe Weg wie „Zeigen“, Ausschnitt 16:10 um die Stelle, roter Kreis, WebP 480 × 300, Ziel ≤ 22 KB)
+  → `neu/handbuch-bilder/<kennung>.webp`, **72 Bilder, zusammen 573 KB**, größtes 22 KB. Geladen erst bei Hover/Fokus/Tipp, nicht im Start-Vorrat des SW
+  (der SW legt sie beim ersten Abruf in den Cache). **Ändert sich ein Knopf oder ein Punkt: Bilder neu bauen.**
+- **Sprachen:** Deutsch und Englisch im Code; es/fr/it/pt/ru/zh **maschinell** übersetzt (114 Texte je Sprache, Fachwörter wie in den bestehenden Tabellen:
+  „Ajustes → Organización …“). `tools/sprach-schluessel.mjs --pruefe` 0 fehlen.
+- Proben: `tests/smoke_neu_handbuch.mjs` (Teile 1–5: Aufbau und Startweg, **Wache** – jeder Selektor trifft auf seiner Seite genau ein sichtbares Element,
+  1280 px 70 Punkte, 412 px 57 –, Vorschau, Zeigen, Sprachen); auf main 12 grün · 7 ROT · Absturz. Gegenprobe `tests/gegenprobe_handbuch.mjs` **20 gefangen · 0 durchgerutscht · 0 aus falschem Grund · 0 tote Anker**; die Probe selbst **38 grün · 0 ROT**. `npm test` 276 · Nachbarn grün (pwa 101, zusatz 92, sprachen 88, menue 62, erste 19, navi 55, navi_seiten 321, sinn_vollbild 28, leiste_scroll 18, bibliothek 60, einkauf_laeden 35; ansicht wie main 2 ROT).
+  `smoke_neu_zusatz` Teil 21 **benannt ersetzt**: zählte `#handbuch p` – mit Stichpunkten wären Englisch und Spanisch bei 0 = 0 still grün gewesen; jetzt `.hb-t`.
+- **Lighthouse** (lokaler gzip-Server ohne Cache-Kopfzeilen, `/Mein-Mixarium/neu/index.html`, abwechselnd, Median; vorher = `origin/main` c45dafc): Handy
+  (5 Läufe) **80 → 80**, LCP 5236 → 5225 ms (Spannen 5213–5524 / 5214–5350), TBT 30 → 26 ms, CLS 0, **582 → 580 KiB** – `handbuch.mjs` lädt beim Start nicht
+  mehr; Computer (5 Läufe) **98 → 98**, LCP 1190 → 1185 ms; Barrierefreiheit 100/100. FCP am Handy streut auf dem Zweig stark (906–1657 ms, main 1505–1509).
+- ⚠ **Eigene Funde in der Probe:** (1) „Vorschau bleibt nach dem Schließen stehen“ rutschte zuerst durch – Esc verschiebt den Fokus, und der Fokus-Weg räumt
+  eine nicht festgehaltene Vorschau ohnehin weg; gemessen wird jetzt mit festgehaltener Vorschau und ×. (2) Der Fall „Tipp aufs Bild-Symbol öffnet nichts“
+  war falsch benannt (siehe oben) und heißt jetzt „schaltet nicht um“.
+- ⚠ **Benannte Grenzen:** am Gerät nicht gemessen · Bilder zeigen die Startgetränke an 1280 bzw. 412 px, nicht Klaus' eigene Sammlung · Punkte ohne Kennung
+  (15, z. B. „Weniger passend“, Ziehen im Einkauf, Bons) haben kein Bild, weil die Stelle erst mit Daten oder Netz entsteht · die Übersetzungen der sechs
+  Sprachen sind maschinell · die alte App (`index.html`/QC) ist nicht angefasst, `md5sum` beider gleich.
