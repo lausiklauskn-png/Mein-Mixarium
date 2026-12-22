@@ -2085,3 +2085,24 @@ eingekreist.“* · *„Vorher eine Zusammenfassung in der Einleitung, was die A
 - ⚠ **Benannte Grenzen:** am Gerät nicht gemessen · Bilder zeigen die Startgetränke an 1280 bzw. 412 px, nicht Klaus' eigene Sammlung · Punkte ohne Kennung
   (15, z. B. „Weniger passend“, Ziehen im Einkauf, Bons) haben kein Bild, weil die Stelle erst mit Daten oder Netz entsteht · die Übersetzungen der sechs
   Sprachen sind maschinell · die alte App (`index.html`/QC) ist nicht angefasst, `md5sum` beider gleich.
+
+### 🔗 Nachtrag 10.0.86: Fenster, Suche, Vorschau und Ring aus dem Kern 0.55.0 (22.12.2026)
+
+Mit Mein Rezeptbuch #603 abgestimmt; Kern per Pin `944dac9` (`node tools/kern-nachziehen.mjs ../Mein-Rezeptbuch`). App-eigen bleiben **Inhalt**
+(`neu/handbuch.mjs`, `ZIELE`), **Wege** (`HB_WEG`/`hbWeg`) und **Bilder** (`tools/handbuch-bilder.mjs`, `neu/handbuch-bilder/`).
+- `hbOeffnen` baut den Inhalt in die Form des Kerns (`{ titel, einleitung, themen }`, Punkte über `punkt(text).zeig(weg, wahl, kennung)` plus `art`, das
+  der Kern übergeht) und ruft `handbuchStil`, `handbuchHtml(h, { sprache, ic, esc })`, `handbuchBinden(…, { h, bildPfad, zeigen })`. Neu dadurch: **Suchfeld**
+  `#hb-suche`. Punkte heißen jetzt `li[data-hb="<thema>.<punkt>"]`; die Kennung liefert `__mixarium.handbuch.kennung(s)`, umgekehrt `stelle(kennung)`.
+- `hbWeg` wartet mit `warteAuf` des Kerns und meldet `{ roh, da }`: **die Wache verlangt jetzt genau ein sichtbares Element, das auch obenauf liegt**
+  (`elementFromPoint`) – strenger als vorher, alle 70 bzw. 57 Punkte bestehen. `hbZeige` legt den Ring mit `zeigeRing` (rot `#e0302a`, Ellipse).
+- Übernommen damit: der **400-ms-Riegel** am 🖼 (ein Tipp öffnet am Handy oft schon über Fokus oder Zeiger) und **Fokus nur bei `:focus-visible`**.
+  Die eigene Vorschau `#hb-vor`, der eigene Ring und deren CSS sind raus; app-seitig bleibt nur `.mx{--line:var(--linie);--mut:var(--muted)}`.
+- Sprachen: „Zeigen“, „Vorschau …“ kommen aus den Kern-Tabellen; die drei app-eigenen Fassungen sind aus `neu/sprachen/*.mjs` entfernt.
+- Proben: `smoke_neu_handbuch` **40 grün · 0 ROT** (neu: Kern-Stil und Suchfeld, Suche „Laden“, Fokus per Tab statt `focus()`, Tipp-Abstand 500 ms);
+  Gegenprobe neu geschnitten auf das, was die App beiträgt (Fälle zum Kern-Verhalten selbst sind im Rezeptbuch gegengeprüft).
+- Gemessen: Gegenprobe **19 gefangen · 0 durchgerutscht · 0 aus falschem Grund · 0 tote Anker** (erster Lauf 18 · 0 · 1: der Fall „Startweg“ suchte noch
+  den alten Wortlaut „lädt“, die Probe sagt jetzt „laden“, weil sie auch den Kern-Baustein prüft). Auf main (10.0.85) ist die neue Probe rot (4 grün · 2 ROT).
+  `npm test` 276 · Kern-Pin geprüft · Sprach-Schlüssel 0 fehlen, 0 überzählig · Nachbarn grün (pwa 101, zusatz 92, sprachen 88, menue 62, erste 19, navi 55,
+  sinn_vollbild 28, leiste_scroll 18, einkauf_laeden 35, bibliothek 60). Bilder neu gebaut (72, 573 KB; 34 Dateien geändert, u. a. die Fassung im Kopf).
+- **Lighthouse** (gzip lokal, je 5 Läufe abwechselnd, Median, vorher `origin/main` b60f7c9): Handy **80 → 80**, LCP 5365 → 5367 ms, 580 → 579 KiB; Computer
+  **98 → 98**, LCP 1181 → 1181 ms; Barrierefreiheit 100; kein Handbuch-Baustein beim Start. ⚠ Am Gerät nicht gemessen. Alte App nicht angefasst, md5 gleich.

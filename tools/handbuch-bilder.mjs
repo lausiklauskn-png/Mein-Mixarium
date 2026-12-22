@@ -30,7 +30,7 @@ for (const [art, breite, hoehe] of [['b', 1280, 800], ['h', 412, 860]]) {
   for (const id of ids) {
     const [, wahl] = ZIELE[id];
     const t = await p.evaluate((id) => window.__mixarium.handbuch.weg(id), id);
-    if (t !== 1) { fehlt.push(`${id} (${t} Treffer)`); continue; }
+    if (!t || t.roh !== 1 || !t.da) { fehlt.push(`${id} (${t ? t.roh : 0} Treffer${t && !t.da ? ', verdeckt' : ''})`); continue; }
     await p.waitForTimeout(250);
     const r = await p.evaluate((wahl) => { const e = [...document.querySelectorAll(wahl)].find((x) => x.getClientRects().length); e.scrollIntoView({ block: 'center', inline: 'nearest' }); const b = e.getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width, h: b.height }; }, wahl);
     /* Ausschnitt 16:10 um die Stelle: groß genug für Umgebung (Faktor 2,6), mindestens 360 px breit, höchstens der ganze Schirm. */

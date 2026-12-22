@@ -1,4 +1,4 @@
-// Gegenprobe zu tests/smoke_neu_handbuch.mjs (Handbuch neu, Klaus 22.12.2026, PWA 10.0.85). Je Fall eine Wegwerf-Kopie, eine Sabotage, dann der
+// Gegenprobe zu tests/smoke_neu_handbuch.mjs (Handbuch neu, Klaus 22.12.2026, PWA 10.0.85, seit 10.0.86 mit dem Handbuch-Kern). Je Fall eine Wegwerf-Kopie, eine Sabotage, dann der
 // betroffene Teil der Probe im Browser. Jeder Fall muss ROT werden, mit dem Namen seiner Zusicherung.
 //   node tests/gegenprobe_handbuch.mjs · NUR_ANKER=1 … (nur die Anker) · NUR_FALL=<name> … · PARALLEL=3
 import { cpSync, mkdtempSync, readFileSync, writeFileSync, rmSync, existsSync, unlinkSync } from 'node:fs';
@@ -7,25 +7,27 @@ import { spawn } from 'node:child_process';
 const WURZEL = process.cwd();
 const APP = 'neu/app.mjs', HB = 'neu/handbuch.mjs', SW = 'neu/sw.js', ES = 'neu/sprachen/es.mjs';
 const FAELLE = [
-  { teil: '1', name: 'Handbuch wieder auf dem Startweg', datei: APP, alt: "import { zusatz } from './zusatz.mjs';", neu: "import { zusatz } from './zusatz.mjs';\nimport './handbuch.mjs';", rot: 'lädt beim Start nicht' },
-  { teil: '1', name: 'Einleitung zu kurz', datei: HB, alt: "export const einleitung = (L) => [", neu: "export const einleitung = (L) => [].slice.call([", stellen: [{ datei: HB, alt: "export const einleitung = (L) => [", neu: "export const einleitung = (L) => ([" }, { datei: HB, alt: "  L('Acht Sprachen, Farben, Schriftgröße, Leiste links, rechts oder unten.', 'Eight languages, colours, text size, bar on the left, right or bottom.'),\n];", neu: "  L('Acht Sprachen, Farben, Schriftgröße, Leiste links, rechts oder unten.', 'Eight languages, colours, text size, bar on the left, right or bottom.'),\n]).slice(0, 5);" }], rot: '8–12 Stichpunkten' },
-  { teil: '1', name: 'Einleitung hinten statt vorne', datei: APP, alt: "<div class=\"handbuch\" id=\"handbuch\"><section class=\"hb-einl\"", neu: "<div class=\"handbuch\" id=\"handbuch\"><p>.</p><section class=\"hb-einl\"", rot: 'vorne „Was das Mixarium kann“' },
-  { teil: '1', name: 'Punkt ohne „Zeigen“', datei: APP, alt: "<button class=\"hb-zeig\" data-a=\"hb-zeigen\"", neu: "<button class=\"hb-zeig\" data-a=\"hb-zeigen-x\"", rot: 'Vorschau-Knopf und „Zeigen“' },
+  /* Seit 10.0.86 kommen Fenster, Suche, Vorschau und Ring aus dem Kern (kern/oberflaeche/handbuch.mjs, per Pin, nie von Hand geändert). Dessen eigenes
+     Verhalten (Fokus nur :focus-visible, 400 ms am 🖼, Lage der Vorschau, Ring ohne Puls bei weniger Bewegung) ist im Rezeptbuch gegengeprüft; hier wird
+     sabotiert, was die App beiträgt: Inhalt, Verdrahtung, Wege, Bilder, Übersetzung. */
+  { teil: '1', name: 'Handbuch wieder auf dem Startweg', datei: APP, alt: "import { zusatz } from './zusatz.mjs';", neu: "import { zusatz } from './zusatz.mjs';\nimport './handbuch.mjs';", rot: 'laden beim Start nicht' },
+  { teil: '1', name: 'Einleitung zu kurz', stellen: [{ datei: HB, alt: "export const einleitung = (L) => [", neu: "export const einleitung = (L) => ([" }, { datei: HB, alt: "  L('Acht Sprachen, Farben, Schriftgröße, Leiste links, rechts oder unten.', 'Eight languages, colours, text size, bar on the left, right or bottom.'),\n];", neu: "  L('Acht Sprachen, Farben, Schriftgröße, Leiste links, rechts oder unten.', 'Eight languages, colours, text size, bar on the left, right or bottom.'),\n]).slice(0, 5);" }], rot: '8–12 Stichpunkten' },
+  { teil: '1', name: 'Stil des Kerns nicht eingesetzt', datei: APP, alt: 'HBk.handbuchStil(); ', neu: '', rot: 'aus dem Kern' },
+  { teil: '1', name: 'Punkte ohne Ziel (kein Zeigen, keine Vorschau)', datei: APP, alt: 'return { ...HBk.punkt(text).zeig(weg, wahl, id), art };', neu: 'return { ...HBk.punkt(text), bild: id, art };', rot: 'mindestens 25 Punkte' },
   { teil: '1', name: 'Vorschaubild fehlt', loesche: 'neu/handbuch-bilder/kosten.webp', rot: 'liegt ein Vorschaubild' },
   { teil: '1', name: 'Vorschaubild zu groß', gross: 'neu/handbuch-bilder/sinn.webp', rot: 'höchstens 25 KB' },
   { teil: '1', name: 'Bilder im Start-Vorrat des Service Workers', datei: SW, alt: "'./handbuch.mjs',", neu: "'./handbuch.mjs', './handbuch-bilder/kosten.webp',", rot: 'Start-Vorrat' },
   { teil: '1', name: 'Ziel ohne Punkt (Waise)', datei: HB, alt: "  handbuch: ['einst:ueber', '[data-a=handbuch]', ''],", neu: "  handbuch: ['einst:ueber', '[data-a=handbuch]', ''],\n  waise: ['start', '#suche', ''],", rot: 'keine Waisen' },
+  { teil: '1', name: 'Suche nicht verdrahtet (Binden fehlt)', datei: APP, alt: 'if (w) HBk.handbuchBinden(w.parentElement,', neu: 'if (false) HBk.handbuchBinden(w.parentElement,', rot: 'Suchfeld „Laden“' },
   { teil: '2', name: 'veralteter Selektor', datei: HB, alt: "kosten: ['getraenk', '[data-a=kosten]', ''],", neu: "kosten: ['getraenk', '[data-a=kosten-alt]', ''],", rot: '1280 px: ' },
   { teil: '2', name: 'Selektor trifft zwei Elemente', datei: HB, alt: "buch: ['einst:sichern', '.thema [data-a=buch][data-art=pdf]', ''],", neu: "buch: ['einst:sichern', '.thema [data-a=buch]', ''],", rot: '412 px: ' },
-  { teil: '2', name: 'Weg wartet nicht auf nachgeladene Seiten', datei: APP, alt: 'for (let i = 0; i < 40 && !hbTreffer(wahl).length; i++)', neu: 'for (let i = 0; i < 0 && !hbTreffer(wahl).length; i++)', rot: '1280 px: ' },
-  { teil: '3', name: 'kein Hover', datei: APP, alt: "document.addEventListener('pointerover', (ev) => {", neu: "document.addEventListener('pointerover-x', (ev) => {", rot: 'Hover über einen Punkt' },
-  { teil: '3', name: 'kein Fokus', datei: APP, alt: "document.addEventListener('focusin', (ev) => { const li", neu: "document.addEventListener('focusin-x', (ev) => { const li", rot: 'Fokus per Tastatur' },
-  { teil: '3', name: 'Vorschau bleibt nach dem Schließen stehen', datei: APP, alt: "  if (HBv.li && !document.getElementById('handbuch')) hbVorZu();\n", neu: '', rot: 'die festgehaltene Vorschau geht mit' },
-  { teil: '3', name: 'Bild-Symbol schaltet nicht um (geöffnet wird am Handy schon über den Fokus)', datei: APP, alt: "'hb-bild'(b) { const li = b.closest('.hb-p'); if (HBv.li === li && HBv.fest) hbVorZu(); else hbVor(li, true); return false; },", neu: "'hb-bild'() { return false; },", rot: 'schließt sie wieder' },
-  { teil: '3', name: 'Vorschau über dem Fenster statt daneben', datei: APP, alt: 'if (innerWidth - f.right >= br + 24) {', neu: 'if (false) {', rot: 'neben dem Fenster' },
-  { teil: '4', name: 'kein Ring', datei: APP, alt: '  hbRing(l[0]);\n', neu: '\n', rot: 'roter Ring genau um die Stelle' },
+  { teil: '2', name: 'Weg wartet nicht auf nachgeladene Seiten', datei: APP, alt: 'const el = await HBk.warteAuf(wahl, { frist: 2500 });', neu: 'const el = HBk.sichtbar(wahl)[0] || null;', rot: '1280 px: ' },
+  { teil: '2', name: 'Weg vergisst das Fenster zu schließen (Stelle verdeckt)', datei: APP, alt: 'Object.assign(Z, { fenster: null, menue: null,', neu: 'Object.assign(Z, { menue: null,', rot: '1280 px: ' },
+  { teil: '3', name: 'kein Hover (Binden fehlt)', datei: APP, alt: 'if (w) HBk.handbuchBinden(w.parentElement,', neu: 'if (false) HBk.handbuchBinden(w.parentElement,', rot: 'Hover über einen Punkt' },
+  { teil: '3', name: 'falscher Bildpfad', datei: APP, alt: "new URL('./handbuch-bilder/' + id + '.webp', import.meta.url)", neu: "new URL('./handbuch-bild/' + id + '.webp', import.meta.url)", rot: 'Hover über einen Punkt' },
+  { teil: '4', name: 'kein Ring', datei: APP, alt: '  HBk.zeigeRing(r.el, { dauer: 4500 });\n', neu: '\n', rot: 'roter Ring genau um die Stelle' },
+  { teil: '4', name: 'Zeigen nimmt die falsche Kennung', datei: APP, alt: 'zeigen: (x) => hbZeige(x.bild)', neu: 'zeigen: (x) => hbZeige(x.weg)', rot: 'roter Ring genau um die Stelle' },
   { teil: '4', name: 'Handbuch bleibt beim Zeigen offen', datei: APP, alt: 'Object.assign(Z, { fenster: null, menue: null,', neu: 'Object.assign(Z, { menue: null,', rot: 'Handbuch zu' },
-  { teil: '4', name: 'Ring pulsiert auch bei weniger Bewegung', datei: 'neu/app.css', alt: '@media (prefers-reduced-motion:reduce){.hb-ring{animation:none}}', neu: '', rot: 'pulsiert der Ring nicht' },
   { teil: '5', name: 'Spanisch fehlt ein Punkt', datei: ES, alt: "  'Planen → Getränk in den Wochenplan.': 'Planificar → bebida al plan semanal.',\n", neu: '', rot: 'auf Spanisch' },
 ];
 const nur = process.env.NUR_FALL || '', faelle = FAELLE.filter((f) => !nur || f.name.includes(nur));

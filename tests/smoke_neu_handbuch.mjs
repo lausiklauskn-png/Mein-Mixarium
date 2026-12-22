@@ -1,4 +1,5 @@
-// Probe im echten Browser: Handbuch neu (Klaus 22.12.2026, gleiche Bauart wie Mein Rezeptbuch, PWA 10.0.85).
+// Probe im echten Browser: Handbuch neu (Klaus 22.12.2026, gleiche Bauart wie Mein Rezeptbuch; seit PWA 10.0.86 Fenster, Suche, Vorschau und Ring aus dem
+// Kern 0.55.0, kern/oberflaeche/handbuch.mjs).
 //  1 · Aufbau: Einstellungen → Über → Handbuch zeigt zuerst „Was das Mixarium kann“ (8–12 Stichpunkte), dann Themen zum Aufklappen; mindestens 25 Punkte
 //      tragen eine Kennung mit Vorschau-Knopf und „Zeigen“; jedes Bild liegt unter neu/handbuch-bilder/, höchstens 25 KB. Das Handbuch lädt erst beim
 //      Öffnen (neu/handbuch.mjs nicht auf dem Startweg), kein Bild wird vor einem Hover geholt, kein Bild steht im Start-Vorrat des Service Workers.
@@ -35,21 +36,25 @@ async function oeffneHandbuch(p) {
   const z = p.locator('.thema[data-g=ueber] [data-a=handbuch]'); if (!(await z.count())) return false;
   await z.click(); try { await p.waitForSelector('#handbuch', { timeout: 5000 }); } catch { return false; } return true;
 }
+const kennung = (p, s) => p.evaluate((s) => window.__mixarium.handbuch.kennung(s), s);
+const stelle = (p, k) => p.evaluate((k) => window.__mixarium.handbuch.stelle(k), k);
+const VOR = `(() => { const e = document.getElementById('hb-vorschau'); return e && !e.hidden ? e : null; })()`;
 const ZIELE = async (p) => p.evaluate(() => window.__mixarium.handbuch ? window.__mixarium.handbuch.laden() : null);
 
 try {
   if (NUR.includes('1')) {
     console.log('1 · Aufbau: Einleitung, Themen, Punkte mit Bild und „Zeigen“; lädt erst bei Bedarf');
     const p = await seite();
-    ok(!p.anfragen.some((u) => /\/neu\/handbuch\.mjs/.test(u)), 'neu/handbuch.mjs lädt beim Start nicht (nicht auf dem Startweg)', p.anfragen.filter((u) => /handbuch/.test(u)).join(' '));
+    ok(!p.anfragen.some((u) => /handbuch\.mjs/.test(u)), 'neu/handbuch.mjs und der Handbuch-Kern laden beim Start nicht (nicht auf dem Startweg)', p.anfragen.filter((u) => /handbuch/.test(u)).join(' '));
     const da = await oeffneHandbuch(p);
     ok(da, 'Einstellungen → Über → Handbuch öffnet das Handbuch');
-    const einl = da ? await p.locator('#hb-einl li').allInnerTexts() : [];
-    const vorne = da && await p.evaluate(() => { const h = document.getElementById('handbuch'); return h.firstElementChild && h.firstElementChild.id === 'hb-einl' && /Was das Mixarium kann/.test(h.firstElementChild.querySelector('h3').textContent); });
+    const einl = da ? await p.locator('#handbuch .hb-einl li').allInnerTexts() : [];
+    const vorne = da && await p.evaluate(() => { const h = document.getElementById('handbuch'); return h.firstElementChild && h.firstElementChild.classList.contains('hb-einl') && /Was das Mixarium kann/.test(h.firstElementChild.querySelector('h3').textContent); });
+    ok(da && await p.evaluate(() => !!document.getElementById('hb-stil') && !!document.getElementById('hb-suche') && /hb-ring/.test(document.getElementById('hb-stil').textContent)), 'Fenster, Suchfeld und Stil kommen aus dem Kern (#hb-stil, #hb-suche)');
     ok(vorne && einl.length >= 8 && einl.length <= 12, 'vorne „Was das Mixarium kann“ mit 8–12 Stichpunkten', `${einl.length} Stichpunkte`);
     const themen = await p.locator('#handbuch details').count(), offen = await p.locator('#handbuch details[open]').count();
     ok(themen >= 15 && offen === 0, 'mindestens 15 Themen, alle eingeklappt', `${themen} Themen, ${offen} offen`);
-    const punkte = await p.locator('#handbuch .hb-p').evaluateAll((l) => l.map((e) => ({ id: e.dataset.hb || '', t: e.querySelector('.hb-t').textContent.trim(), bild: !!e.querySelector('[data-a=hb-bild]'), zeig: !!e.querySelector('[data-a=hb-zeigen]') })));
+    const punkte = await p.locator('#handbuch details li').evaluateAll((l) => l.map((e) => ({ id: e.querySelector('.hb-zeig') ? window.__mixarium.handbuch.kennung(e.dataset.hb) || '?' : '', t: e.querySelector('.hb-t').textContent.trim(), bild: !!e.querySelector('.hb-bild'), zeig: !!e.querySelector('.hb-zeig') })));
     const mit = punkte.filter((x) => x.id), ziele = await ZIELE(p) || {};
     ok(mit.length >= 25, 'mindestens 25 Punkte tragen eine Kennung (Vorschau und Zeigen)', `${mit.length} von ${punkte.length}`);
     ok(mit.every((x) => x.bild && x.zeig), 'jeder Punkt mit Kennung hat einen Vorschau-Knopf und „Zeigen“', mit.filter((x) => !x.bild || !x.zeig).map((x) => x.id).join(' '));
@@ -62,6 +67,10 @@ try {
     ok(!gross.length, 'jedes Vorschaubild höchstens 25 KB', gross.join(' · '));
     console.log(`    (Bilder zusammen ${Math.round(summe / 1024)} KB für ${Object.keys(ziele).length} Punkte)`);
     ok(!p.anfragen.some((u) => /handbuch-bilder\//.test(u)), 'beim Öffnen wird noch kein Bild geholt');
+    await p.fill('#hb-suche', 'Laden');
+    const such = await p.evaluate(() => ({ sicht: [...document.querySelectorAll('#handbuch details li')].filter((e) => !e.hidden && e.closest('details').open).map((e) => e.querySelector('.hb-t').textContent), offen: document.querySelectorAll('#handbuch details[open]').length }));
+    ok(such.sicht.length >= 2 && such.sicht.every((x) => /laden/i.test(x) || /Einkauf/.test(x)), 'Suchfeld „Laden“ zeigt nur passende Punkte, die Themen klappen dafür auf', JSON.stringify(such).slice(0, 200));
+    await p.fill('#hb-suche', '');
     const sw = readFileSync(join(WURZEL, 'neu/sw.js'), 'utf8');
     ok(!/handbuch-bilder/.test(sw), 'kein Vorschaubild im Start-Vorrat des Service Workers');
     ok(!p.fehler.length, 'keine Fehler auf der Seite', p.fehler.join(' | '));
@@ -73,9 +82,9 @@ try {
     for (const [breite, hoehe, art] of [[1280, 800, 'b'], [412, 860, 'h']]) {
       const p = await seite({ breite, hoehe }); const ziele = await ZIELE(p) || {};
       const falsch = [];
-      for (const [id, [, , a]] of Object.entries(ziele)) { if (a && a !== art) continue; const n = await p.evaluate((id) => window.__mixarium.handbuch.weg(id), id); if (n !== 1) falsch.push(`${id}=${n}`); }
+      for (const [id, [, , a]] of Object.entries(ziele)) { if (a && a !== art) continue; const n = await p.evaluate((id) => window.__mixarium.handbuch.weg(id), id); if (n.roh !== 1 || !n.da) falsch.push(`${id}=${n.roh}${n.da ? '' : ' verdeckt'}`); }
       const geprueft = Object.values(ziele).filter(([, , a]) => !a || a === art).length;
-      ok(geprueft >= (art === 'b' ? 25 : 20) && !falsch.length, `${breite} px: ${geprueft} Punkte, jeder trifft genau ein Element`, falsch.join(' '));
+      ok(geprueft >= (art === 'b' ? 25 : 20) && !falsch.length, `${breite} px: ${geprueft} Punkte, jeder trifft genau ein Element, sichtbar und obenauf`, falsch.join(' '));
       ok(!p.fehler.length, `${breite} px: keine Fehler beim Aufschlagen der Seiten`, p.fehler.join(' | '));
       await p.context().close();
     }
@@ -85,35 +94,36 @@ try {
     console.log('3 · Vorschau bei Hover, Fokus und Tipp');
     const p = await seite(); await oeffneHandbuch(p);
     await p.locator('#handbuch summary').nth(1).click();
-    const li = p.locator('#handbuch details[open] .hb-p[data-hb]').first(), id = await li.getAttribute('data-hb');
+    const li = p.locator('#handbuch details[open] li[data-hb]:has(.hb-zeig)').first(), id = await kennung(p, await li.getAttribute('data-hb'));
     const vorher = await li.boundingBox();
     await li.locator('.hb-t').hover(); await warte(150);
-    const v = await p.evaluate(async () => { const e = document.getElementById('hb-vor'); if (!e || e.hidden) return null; const i = e.querySelector('img'); if (!i.complete) await new Promise((r) => { i.onload = i.onerror = r; }); const r = e.getBoundingClientRect(); return { src: i.getAttribute('src'), w: i.naturalWidth, x: r.left, y: r.top, b: r.width, h: r.height, f: document.querySelector('.fenster').getBoundingClientRect().right }; });
+    const v = await p.evaluate(async (VOR) => { const e = eval(VOR); if (!e) return null; const i = e.querySelector('img'); if (!i.complete) await new Promise((r) => { i.onload = i.onerror = r; }); const r = e.getBoundingClientRect(), z = document.querySelector('#handbuch details[open] li[data-hb]:has(.hb-zeig) .hb-t').getBoundingClientRect(); return { src: i.getAttribute('src'), w: i.naturalWidth, x: r.left, y: r.top, b: r.width, h: r.height, ueber: !(r.right <= z.left || r.left >= z.right || r.bottom <= z.top || r.top >= z.bottom) }; }, VOR);
     ok(v && v.src.endsWith('handbuch-bilder/' + id + '.webp') && v.w >= 400, 'Hover über einen Punkt zeigt sein Vorschaubild (geladen, mindestens 400 px breit)', JSON.stringify(v));
-    ok(v && v.x >= v.f && v.x + v.b <= 1280, 'die Vorschau steht neben dem Fenster und ganz auf dem Schirm', JSON.stringify(v));
+    ok(v && !v.ueber && v.x >= 0 && v.x + v.b <= 1280 && v.y >= 0 && v.y + v.h <= 800, 'die Vorschau verdeckt den Punkt nicht und steht ganz auf dem Schirm', JSON.stringify(v));
     const nachher = await li.boundingBox();
     ok(vorher && nachher && Math.abs(vorher.y - nachher.y) < 1 && Math.abs(vorher.height - nachher.height) < 1, 'die Vorschau verschiebt nichts im Fenster', JSON.stringify({ vorher, nachher }));
     ok(p.anfragen.filter((u) => /handbuch-bilder\//.test(u)).length === 1, 'geholt wurde genau dieses eine Bild', p.anfragen.filter((u) => /handbuch-bilder\//.test(u)).join(' '));
     await p.mouse.move(5, 5); await warte(150);
-    ok(await p.evaluate(() => { const e = document.getElementById('hb-vor'); return !e || e.hidden; }), 'weg vom Punkt verschwindet die Vorschau');
-    const zweiter = p.locator('#handbuch details[open] .hb-p[data-hb]').nth(1), id2 = await zweiter.getAttribute('data-hb');
-    await zweiter.locator('.hb-bild').focus(); await warte(150);
-    ok(await p.evaluate((id) => { const e = document.getElementById('hb-vor'); return !!e && !e.hidden && e.querySelector('img').getAttribute('src').endsWith('/' + id + '.webp'); }, id2), 'Fokus per Tastatur auf einen Punkt zeigt seine Vorschau', id2);
+    ok(await p.evaluate((VOR) => !eval(VOR), VOR), 'weg vom Punkt verschwindet die Vorschau');
+    /* Fokus per Tastatur: der Kern zeigt die Vorschau nur bei :focus-visible – also wirklich mit Tab dorthin, nicht mit focus(). */
+    const zweiter = p.locator('#handbuch details[open] li[data-hb]:has(.hb-zeig)').nth(1), id2 = await kennung(p, await zweiter.getAttribute('data-hb'));
+    await p.locator('#handbuch details[open] li[data-hb]:has(.hb-zeig)').first().locator('.hb-zeig').focus(); await p.keyboard.press('Tab'); await warte(150);
+    ok(await p.evaluate(([VOR, id]) => { const e = eval(VOR); return !!e && document.activeElement.closest('li[data-hb]') && e.querySelector('img').getAttribute('src').endsWith('/' + id + '.webp'); }, [VOR, id2]), 'Fokus per Tastatur (Tab) auf einen Punkt zeigt seine Vorschau', id2);
     await p.keyboard.press('Escape'); await warte(200);
-    ok(await p.evaluate(() => { const e = document.getElementById('hb-vor'); return !document.getElementById('handbuch') && (!e || e.hidden); }), 'Handbuch zu → keine Vorschau bleibt stehen');
+    ok(await p.evaluate((VOR) => !document.getElementById('handbuch') && !eval(VOR), VOR), 'Handbuch zu → keine Vorschau bleibt stehen');
     await p.context().close();
     const q = await seite({ breite: 412, hoehe: 860 }); await oeffneHandbuch(q);
     await q.locator('#handbuch summary').nth(1).tap();
-    const lh = q.locator('#handbuch details[open] .hb-p[data-hb]').first(), idh = await lh.getAttribute('data-hb');
-    await lh.locator('.hb-bild').tap(); await warte(200);
-    const vh = await q.evaluate(() => { const e = document.getElementById('hb-vor'); if (!e || e.hidden) return null; const r = e.getBoundingClientRect(); return { src: e.querySelector('img').getAttribute('src'), x: r.left, r: r.right, y: r.top, u: r.bottom }; });
+    const lh = q.locator('#handbuch details[open] li[data-hb]:has(.hb-zeig)').first(), idh = await kennung(q, await lh.getAttribute('data-hb'));
+    await lh.locator('.hb-bild').tap(); await warte(500);   /* der Kern schließt per 🖼 nur eine Vorschau, die älter als 400 ms ist */
+    const vh = await q.evaluate((VOR) => { const e = eval(VOR); if (!e) return null; const r = e.getBoundingClientRect(); return { src: e.querySelector('img').getAttribute('src'), x: r.left, r: r.right, y: r.top, u: r.bottom }; }, VOR);
     ok(vh && vh.src.endsWith('/' + idh + '.webp') && vh.x >= 0 && vh.r <= 412 && vh.y >= 0 && vh.u <= 860, 'am Handy: Tipp aufs Bild-Symbol zeigt die Vorschau, ganz auf dem Schirm', JSON.stringify(vh));
-    await lh.locator('.hb-bild').tap(); await warte(150);
-    ok(await q.evaluate(() => document.getElementById('hb-vor').hidden), 'noch ein Tipp aufs Bild-Symbol schließt sie wieder');
-    /* Ein Tipp hält die Vorschau fest (Fokus und Hover nehmen sie dann nicht weg): schließt man das Handbuch mit ×, muss sie trotzdem gehen. */
-    await lh.locator('.hb-bild').tap(); await warte(150);
+    await lh.locator('.hb-bild').tap(); await warte(500);
+    ok(await q.evaluate((VOR) => !eval(VOR), VOR), 'noch ein Tipp aufs Bild-Symbol (später als 400 ms) schließt sie wieder');
+    /* Offen per Tipp, dann das Handbuch mit × schließen: die Vorschau hängt am body und muss trotzdem gehen. */
+    await lh.locator('.hb-bild').tap(); await warte(500);
     await q.locator('.fkopf [data-a=fenster-zu]').tap(); await warte(250);
-    ok(await q.evaluate(() => !document.getElementById('handbuch') && document.getElementById('hb-vor').hidden), 'am Handy: Handbuch mit × zu → die festgehaltene Vorschau geht mit');
+    ok(await q.evaluate((VOR) => !document.getElementById('handbuch') && !eval(VOR), VOR), 'am Handy: Handbuch mit × zu → die Vorschau geht mit');
     await q.context().close();
   }
 
@@ -121,11 +131,11 @@ try {
     console.log('4 · Zeigen: Seite aufschlagen, roter Ring um die Stelle');
     const fall = async (p, kennung, wahl, seite) => {
       await oeffneHandbuch(p);
-      const det = p.locator(`#handbuch details:has(.hb-p[data-hb="${kennung}"])`); await det.locator('summary').click();
-      await p.locator(`#handbuch .hb-p[data-hb="${kennung}"] [data-a=hb-zeigen]`).click(); await warte(400);
+      const s = await stelle(p, kennung), det = p.locator(`#handbuch details:has(li[data-hb="${s}"])`); await det.locator('summary').click();
+      await p.locator(`#handbuch li[data-hb="${s}"] .hb-zeig`).click(); await warte(500);
       const r = await p.evaluate((wahl) => { const ring = document.querySelector('.hb-ring'), el = document.querySelector(wahl); if (!ring || !el) return { ring: !!ring, el: !!el };
         const a = ring.getBoundingClientRect(), b = el.getBoundingClientRect(), s = getComputedStyle(ring);
-        return { ring: true, el: true, umschliesst: a.left <= b.left && a.top <= b.top && a.right >= b.right && a.bottom >= b.bottom && a.width <= b.width + 40, rot: /rgb\(224, 32, 27\)/.test(s.borderTopColor), sicht: b.top >= 0 && b.bottom <= innerHeight, view: window.__mixarium.zustand.view, fenster: !!document.querySelector('.fenster') }; }, wahl);
+        return { ring: true, el: true, umschliesst: a.left <= b.left && a.top <= b.top && a.right >= b.right && a.bottom >= b.bottom && a.width <= b.width + 40, rot: /rgb\(224, 48, 42\)/.test(s.borderTopColor), sicht: b.top >= 0 && b.bottom <= innerHeight, view: window.__mixarium.zustand.view, fenster: !!document.querySelector('.fenster') }; }, wahl);
       ok(r.ring && r.el && r.umschliesst && r.rot && r.sicht && !r.fenster && r.view === seite, `„Zeigen“ bei ${kennung}: Handbuch zu, Seite „${seite}“ offen, roter Ring genau um die Stelle`, JSON.stringify(r));
       return r;
     };
@@ -149,7 +159,7 @@ try {
 
   if (NUR.includes('5')) {
     console.log('5 · Sprachen: Englisch, Spanisch (maschinell)');
-    const texte = async (p) => p.locator('#handbuch .hb-t, #hb-einl li, #handbuch summary span, #hb-einl h3').evaluateAll((l) => l.map((e) => e.textContent.trim()));   /* textContent: eingeklappte Themen haben kein innerText */
+    const texte = async (p) => p.locator('#handbuch .hb-t, #handbuch summary span, #handbuch .hb-einl h3').evaluateAll((l) => l.map((e) => e.textContent.trim()));   /* textContent: eingeklappte Themen haben kein innerText */
     const de = await seite(); await oeffneHandbuch(de); const tDe = await texte(de); await de.context().close();
     const en = await seite({ sprache: 'en-US' }); await oeffneHandbuch(en); const tEn = await texte(en);
     ok(tEn.length === tDe.length && tEn.every((x, i) => x !== tDe[i] || /^[\d\s·⛶✦✥＋✎×AA→]+$/.test(x)) && /What the Mixarium can do/.test(tEn.join('|')), 'auf Englisch ist jeder Text englisch', tEn.filter((x, i) => x === tDe[i]).slice(0, 3).join(' · '));

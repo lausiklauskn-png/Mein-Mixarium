@@ -57,7 +57,7 @@ const lager = speicher('KuechenKern-mixarium'), tr = tresor(lager);
 const S = schluesselLager(lager, { altNamen: { anthropic: ['mxkey9m'], openai: ['mxoaiimg9m'], mistral: ['mxmistralkey9m'] } }), SK = { anthropic: '', openai: '', mistral: '', pollinations: '' };
 async function schlLaden() { for (const a of Object.keys(SK)) SK[a] = await S.hol(a).catch(() => ''); }
 
-export const FASSUNG = '10.0.85';
+export const FASSUNG = '10.0.86';
 const $ = (s, w = document) => w.querySelector(s);
 const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -153,13 +153,18 @@ const katOffen = () => (Z.kat !== 'all' && !ordWahl() ? Z.kat : '');   /* die ge
 /* ── Handbuch (Klaus 22.12.2026, gleiche Bauart wie Mein Rezeptbuch): neu/handbuch.mjs lädt erst beim Öffnen. Je Punkt mit Kennung ein Vorschaubild
    (neu/handbuch-bilder/<kennung>.webp, roter Kreis eingezeichnet; geladen erst bei Hover, Fokus oder Tipp aufs Bild-Symbol) und „Zeigen“: die App schlägt
    die Seite auf (HB_WEG) und legt einen pulsierenden roten Ring um die Stelle. ── */
-let HBm = null;
-const hbLaden = () => (hbLaden.z = hbLaden.z || import('./handbuch.mjs').then((m) => (HBm = m)).catch((f) => { hbLaden.z = null; throw f; }));
+let HBm = null, HBk = null, HBh = null;
+/* Kern 0.55.0 (kern/oberflaeche/handbuch.mjs, mit Mein Rezeptbuch abgestimmt): Fenster, Suche, Vorschau und Ring. App-eigen bleiben Inhalt, Wege und Bilder. */
+const hbLaden = () => (hbLaden.z = hbLaden.z || Promise.all([import('./handbuch.mjs'), import('../kern/oberflaeche/handbuch.mjs')]).then(([m, k]) => { HBm = m; HBk = k; return m; }).catch((f) => { hbLaden.z = null; throw f; }));
+/* Inhalt in der Form des Kerns: Punkte mit Kennung tragen weg, wahl, bild (= Kennung) und art (b/h/''; der Kern übergeht unbekannte Felder). */
+const hbInhalt = () => ({ titel: L('Was das Mixarium kann', 'What the Mixarium can do'), einleitung: HBm.einleitung(L),
+  themen: HBm.handbuch(L).map(([i, titel, punkte]) => [i, titel, punkte.map(([text, id]) => { if (!id) return text; const [weg, wahl, art] = HBm.ZIELE[id]; return { ...HBk.punkt(text).zeig(weg, wahl, id), art }; })]) });
 function hbOeffnen() {
-  hbLaden().then((m) => {
-    const p = ([text, id]) => `<li class="hb-p" ${id ? `data-hb="${id}"` : ''}><span class="hb-t">${esc(text)}</span>${id ? `<span class="hb-k"><button class="hb-bild" data-a="hb-bild" data-hb="${id}" aria-label="${esc(L('Vorschau', 'Preview'))}" title="${esc(L('Vorschau', 'Preview'))}">${I('image')}</button><button class="hb-zeig" data-a="hb-zeigen" data-hb="${id}" title="${esc(L('Die Seite öffnen und die Stelle zeigen', 'Open the page and show the spot'))}">${L('Zeigen', 'Show')}</button></span>` : ''}</li>`;
-    Z.fenster = { titel: L('Handbuch', 'Manual'), html: `<div class="handbuch" id="handbuch"><section class="hb-einl" id="hb-einl"><h3>${L('Was das Mixarium kann', 'What the Mixarium can do')}</h3><ul>${m.einleitung(L).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></section>${m.handbuch(L).map(([i, titel, punkte]) => `<details><summary>${I(i)}<span>${esc(titel)}</span></summary><ul class="hb-liste">${punkte.map(p).join('')}</ul></details>`).join('')}</div>` };
+  hbLaden().then(() => {
+    HBk.handbuchStil(); HBh = hbInhalt();
+    Z.fenster = { titel: L('Handbuch', 'Manual'), html: HBk.handbuchHtml(HBh, { sprache: sprache(), ic: I, esc }) };
     zeichne();
+    const w = document.getElementById('handbuch'); if (w) HBk.handbuchBinden(w.parentElement, { h: HBh, bildPfad: (id) => new URL('./handbuch-bilder/' + id + '.webp', import.meta.url).href, zeigen: (x) => hbZeige(x.bild) });
   }).catch(() => melde(L('Das Handbuch ließ sich nicht laden.', 'The manual could not be loaded.')));
 }
 /* Wege: welche Seite für einen Punkt aufgeschlagen wird. Jeder Weg stellt nur Z (und schlägt ein Getränk auf, wenn er eines braucht). */
@@ -175,57 +180,26 @@ const HB_WEG = {
   navoffen: () => { Z.view = 'start'; if (hbWeg.navWar == null) hbWeg.navWar = E.navZu; E.navZu = false; },   /* nur fürs Zeigen aufgeklappt, nicht gespeichert */
   einkauf: () => { Z.view = 'einkauf'; }, karte: () => { Z.view = 'karte'; }, plan: () => { Z.view = 'plan'; }, labor: () => { Z.view = 'labor'; },
 };
-const hbTreffer = (wahl) => [...document.querySelectorAll(wahl)].filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden');
+const hbRoh = (wahl) => { try { return [...document.querySelectorAll(wahl)].filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden'); } catch (f) { return []; } };
+/* Schlägt die Seite auf und gibt { roh, el } zurück: roh = wie viele sichtbare Elemente der Selektor trifft (die Wache will genau eines), el = die Stelle,
+   sichtbar und obenauf (warteAuf aus dem Kern; manche Seiten zeichnen nach, die Einkaufsliste lädt ihren Baustein bei Bedarf). */
 async function hbWeg(id) {
   const z = HBm && HBm.ZIELE[id]; if (!z) return null;
-  hbVorZu(); hbRingWeg();
+  document.querySelectorAll('.hb-ring').forEach((e) => e.remove());
   if (hbWeg.navWar != null) { E.navZu = hbWeg.navWar; hbWeg.navWar = null; }
   Object.assign(Z, { fenster: null, menue: null, flAuf: false, flPos: false, anlass: null, fokus: false, bildVoll: false, bildWerk: false, kopfAuf: false, navSeiteMenue: false, zs: null });
   const [weg, wahl] = z, w = weg.startsWith('einst:') ? () => { Z.view = 'mehr'; Z.einstAuf = new Set([weg.slice(6)]); } : HB_WEG[weg];
   if (!w || w() === false) { zeichne(); return null; }
   if (history.state?.v !== Z.view) history.pushState({ v: Z.view }, '');
   zeichne();
-  /* Manche Seiten zeichnen ihren Inhalt erst nach (die Einkaufsliste lädt ihren Baustein bei Bedarf): kurz warten, höchstens 2 s. */
-  for (let i = 0; i < 40 && !hbTreffer(wahl).length; i++) await new Promise((r) => setTimeout(r, 50));
-  return hbTreffer(wahl);
+  const el = await HBk.warteAuf(wahl, { frist: 2500 });
+  return { roh: hbRoh(wahl).length, el };
 }
 async function hbZeige(id) {
-  const l = await hbWeg(id);
-  if (!l || !l.length) return melde(L('Diese Stelle ist hier gerade nicht zu sehen (am Handy und am breiten Schirm stehen manche Knöpfe anders).', 'This spot cannot be seen here right now (some buttons are placed differently on a phone and on a wide screen).'));
-  hbRing(l[0]);
+  const r = await hbWeg(id);
+  if (!r || !r.el) return melde(L('Diese Stelle ist hier gerade nicht zu sehen (am Handy und am breiten Schirm stehen manche Knöpfe anders).', 'This spot cannot be seen here right now (some buttons are placed differently on a phone and on a wide screen).'));
+  HBk.zeigeRing(r.el, { dauer: 4500 });
 }
-function hbRingWeg() { document.querySelectorAll('.hb-ring').forEach((e) => e.remove()); }
-function hbRing(el) {
-  hbRingWeg();
-  el.scrollIntoView({ block: 'center', inline: 'nearest' });
-  requestAnimationFrame(() => { const r = el.getBoundingClientRect(), d = document.createElement('div'), rand = 7;
-    d.className = 'hb-ring'; d.setAttribute('aria-hidden', 'true');
-    d.style.cssText = `left:${r.left - rand}px;top:${r.top - rand}px;width:${r.width + 2 * rand}px;height:${r.height + 2 * rand}px`;
-    document.body.append(d); clearTimeout(hbRing.uhr); hbRing.uhr = setTimeout(hbRingWeg, 4500); });
-}
-/* Vorschau: ein Bild an fester Stelle neben dem Fenster (oder über/unter dem Punkt, wenn daneben kein Platz ist). Es liegt außerhalb der App, nimmt
-   keine Zeiger an und bewegt nichts im Fenster. */
-const HBv = { li: null, fest: false };
-function hbVor(li, fest = false) {
-  const id = li && li.dataset.hb; if (!id) return;
-  let v = document.getElementById('hb-vor');
-  if (!v) { v = document.createElement('div'); v.id = 'hb-vor'; v.className = 'hb-vor'; v.setAttribute('role', 'img'); v.innerHTML = '<img alt="">'; document.body.append(v); }
-  const img = v.firstChild, src = new URL('./handbuch-bilder/' + id + '.webp', import.meta.url).href;
-  if (img.getAttribute('src') !== src) img.setAttribute('src', src);
-  v.setAttribute('aria-label', fuelle(L('Vorschau: {0}', 'Preview: {0}'), li.querySelector('.hb-t').textContent));
-  HBv.li = li; HBv.fest = fest; v.hidden = false; document.querySelectorAll('.hb-bild[aria-expanded]').forEach((b) => b.removeAttribute('aria-expanded'));
-  const kb = li.querySelector('.hb-bild'); if (kb) kb.setAttribute('aria-expanded', 'true');
-  const br = 240, hoch = 150, f = (li.closest('.fenster') || li).getBoundingClientRect(), r = li.getBoundingClientRect();
-  let x, y;
-  if (innerWidth - f.right >= br + 24) { x = f.right + 12; y = r.top + r.height / 2 - hoch / 2; }
-  else if (f.left >= br + 24) { x = f.left - br - 12; y = r.top + r.height / 2 - hoch / 2; }
-  else { x = Math.min(innerWidth - br - 8, Math.max(8, r.right - br)); y = r.top - hoch - 8 >= 8 ? r.top - hoch - 8 : r.bottom + 8; }
-  v.style.left = Math.round(x) + 'px'; v.style.top = Math.round(Math.min(innerHeight - hoch - 8, Math.max(8, y))) + 'px';
-}
-function hbVorZu() { const v = document.getElementById('hb-vor'); if (v) v.hidden = true; HBv.li = null; HBv.fest = false; document.querySelectorAll('.hb-bild[aria-expanded]').forEach((b) => b.removeAttribute('aria-expanded')); }
-document.addEventListener('pointerover', (ev) => { if (ev.pointerType === 'touch' || HBv.fest) return; const li = ev.target.closest && ev.target.closest('#handbuch .hb-p[data-hb]'); if (li) { if (li !== HBv.li) hbVor(li); } else if (HBv.li) hbVorZu(); });
-document.addEventListener('focusin', (ev) => { const li = ev.target.closest && ev.target.closest('#handbuch .hb-p[data-hb]'); if (li) hbVor(li); else if (HBv.li && !HBv.fest) hbVorZu(); });
-document.addEventListener('pointerdown', (ev) => { if (document.querySelector('.hb-ring') && !(ev.target.closest && ev.target.closest('.hb-zeig'))) hbRingWeg(); }, true);
 
 function sichtbar() {
   const q = Z.suche.trim().toLowerCase();
@@ -1430,7 +1404,6 @@ function zeichne(frisch) {
   document.body.style.background = getComputedStyle($('.mx')).backgroundColor;
   if ($('.kachelraster')) kachelnPacken();
   if (Z.zs) zsZeigen();
-  if (HBv.li && !document.getElementById('handbuch')) hbVorZu();
   vollAbgleich(fokus || !!Z.bildVoll);
 }
 /* Klaus 27.11.: echtes Vollbild (auch in der APK, dort über das Plugin der Hülle), solange „nur das Getränk“ an ist oder das Bild groß
@@ -2004,8 +1977,6 @@ const TUN = {
   uebernehmen() { ausAlterApp(false).then(() => zeichne(true)); return false; },
   leeren() { Z.fenster = { titel: L('Sammlung leeren', 'Empty the collection'), html: `<p class="ftext">${L('Das entfernt alle Getränke, Getränkekarten und die Einkaufsliste aus dieser App. Einstellungen bleiben. Speichere vorher eine Sicherung, dann kannst du alles wieder einspielen.', 'This removes all drinks, drinks lists and the shopping list from this app. Settings stay. Save a backup first, then you can restore everything.')}</p><div class="reihe ende"><button class="knopf hell" data-a="fenster-zu">${L('Abbrechen', 'Cancel')}</button><button class="knopf hell" data-a="sichern">${I('download')}${L('Erst sichern', 'Back up first')}</button><button class="knopf rot" data-a="fenster-ja">${L('Jetzt leeren', 'Empty now')}</button></div>`, async ja() { await tresorAuto(L('vor „Sammlung leeren“', 'before emptying')); const e = G.sammlungLeeren(A); A = { ...e.sammlung, anlaesse: [] }; sichern(); Z.fenster = null; Z.view = 'start'; Z.uid = null; Z.kat = 'all'; melde(fuelle(L('{0} Getränke entfernt. Die App ist leer.', '{0} drinks removed. The app is empty.'), e.entfernt.getraenke)); } }; },
   handbuch() { hbOeffnen(); return false; },   /* Handbuch (Klaus 22.12.2026): Einleitung, Themen in Stichpunkten, je Punkt Vorschaubild und „Zeigen“ – lädt erst hier */
-  'hb-zeigen'(b) { hbZeige(b.dataset.hb); return false; },
-  'hb-bild'(b) { const li = b.closest('.hb-p'); if (HBv.li === li && HBv.fest) hbVorZu(); else hbVor(li, true); return false; },
   ueber() { Z.fenster = { titel: 'Mein Mixarium', html: `<p class="ftext">${fuelle(L('Fassung {0}. Das ist die neue Gestaltung zum Ansehen und Beurteilen. Deine Daten liegen nur auf diesem Gerät. Ohne dein Zutun geht nichts ins Netz: geladen wird nur, wenn du ein Beispielpaket antippst.', 'Version {0}. This is the new design to look at and judge. Your data stays on this device only. Nothing goes online without you: something loads only when you tap an example package.'), FASSUNG)}</p>` }; },
   'anlass-neu'() { anlassFenster(null); return false; }, 'anlass-bearbeiten'() { anlassFenster(A.anlaesse.find((x) => x.id === Z.anlass)); return false; },
   'anlass-zu'() { Z.anlass = null; },
@@ -2341,4 +2312,6 @@ async function start() {
 start();
 /* Für Proben: der Zustand ist von außen lesbar, nicht mehr. */
 window.__mixarium = { sicherung: () => sicherungText(), get sammlung() { return A; }, get zustand() { return Z; }, get einstellungen() { return E; }, FASSUNG, zeichne: () => zeichne(),
-  handbuch: { laden: () => hbLaden().then((m) => m.ZIELE), weg: (id) => hbLaden().then(() => hbWeg(id)).then((l) => (l || []).length), zeige: (id) => hbLaden().then(() => hbZeige(id)) } };
+  handbuch: { laden: () => hbLaden().then((m) => m.ZIELE), weg: (id) => hbLaden().then(() => hbWeg(id)).then((r) => (r ? { roh: r.roh, da: !!r.el } : { roh: 0, da: false })), zeige: (id) => hbLaden().then(() => hbZeige(id)),
+    stelle: (id) => { if (!HBh) return null; for (const [i, [, , ps]] of HBh.themen.entries()) { const j = ps.findIndex((x) => x && x.bild === id); if (j >= 0) return i + '.' + j; } return null; },
+    kennung: (s) => (HBh && HBk ? (HBk.punktVon(HBh, s) || {}).bild || null : null) } };
