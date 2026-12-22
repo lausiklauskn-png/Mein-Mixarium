@@ -1402,3 +1402,6 @@ body.nav-zieht{cursor:grabbing;-webkit-user-select:none;user-select:none}
 .mx.breit .nav.zu:is([data-nah],[data-fasst]) :is(button[data-go],.bib-kopf,.dr-kopf,.navgriff,.nav-seite)>.ico{transform:scale(1.25)}
 .mx.breit .nav.zu:is([data-nah],[data-fasst]) button[data-go] .nzahl{bottom:calc(50% + 14px)}
 @media (prefers-reduced-motion:reduce){.mx .fl-griff,.mx.breit .nav.zu .ico{transition:none}}
+/* Runde 4c (Klaus 22.12.2026, wie Mein Rezeptbuch 0.40.0): bei „passt zu …“ der Hinweis auf „KI prüft“ unter den Treffern der Bedeutungssuche */
+.mx .sinn-hinweis{display:flex;align-items:flex-start;gap:7px;margin:10px 2px 4px;font-size:13px;line-height:1.4;color:var(--muted)}
+.mx .sinn-hinweis .ico{width:16px;height:16px;flex:none;margin-top:1px;color:var(--akz)}

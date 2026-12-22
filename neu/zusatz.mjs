@@ -5,6 +5,7 @@
 import { pruefeBildAuftrag, sammelBilder, sammelKosten, ohneBild } from '../kern/ki/bild.mjs';
 import { kiAnweisungen } from '../kern/pruefung/datei.mjs';
 import { richte, kandidat, richterHinaus, RICHTER_MAX } from '../kern/suche/richter.mjs';
+import { istPasstFrage } from '../kern/suche/bedeutung.mjs';
 import { leseAltenTresor, alteStaendeInTresor } from '../kern/speicher/alt-tresor.mjs';
 import { text as spText, fuelle } from '../kern/oberflaeche/sprache.mjs';
 import { katVonRezept, ordnerVonRezept } from '../kern/modell/rezept.mjs';
@@ -82,15 +83,19 @@ export function zusatz(app) {
   /* ── KI-Richter der Suche: die Sinn-Suche schlägt vor, auf Knopfdruck urteilt Claude; Passendes rückt vor, der Rest klappt ein. ── */
   const ri = { fuer: '', urteile: new Map(), laeuft: false };
   /** Der Block „Nach Bedeutung“. sinn: die Treffer in der Reihenfolge der Sinn-Suche; karte(r, i) zeichnet eine Karte. */
-  function sinnBlock(sinn, karte) {
-    if (!sinn.length) return '';
+  function sinnBlock(sinn, karte, weniger = []) {
+    /* Runde 4c: die Schwelle entscheidet nur, was oben steht; der Rest bis 12 steht eingeklappt darunter (wie im Rezeptbuch). */
+    const wenigerHtml = weniger.length ? `<details class="mehr" id="sinn-weniger"><summary>${I('right')}<span>${esc(fuelle(L('Weniger passend · {0}', 'Less fitting · {0}'), weniger.length))}</span></summary><div class="karten">${weniger.map(karte).join('')}</div></details>` : '';
+    if (!sinn.length) return wenigerHtml;
     const f = Z.suche.trim().toLowerCase(); if (ri.fuer !== f) { ri.fuer = f; ri.urteile = new Map(); }
     const u = (r) => ri.urteile.get(r.uid), da = ri.urteile.size > 0, n = Math.min(sinn.length, RICHTER_MAX), ja = (r) => (u(r) && u(r).passt === true ? 1 : 0);
     const vorn = da ? sinn.filter((r) => !u(r) || u(r).passt !== false) : sinn, hinten = da ? sinn.filter((r) => u(r) && u(r).passt === false) : [];
     if (da) vorn.sort((x, y) => ja(y) - ja(x));   /* was passt, zuerst; was nicht geprüft ist, dahinter */
     const knopf = da ? `<span class="chip ok" id="richter-fertig" title="${esc(L('Von der KI geprüft', 'Checked by the AI'))}">${I('check')}${esc(fuelle(L('{0} passen', '{0} fit'), sinn.filter(ja).length))}</span>`
       : `<button class="chip ki" data-a="richter" title="${esc(richterHinaus(n, app.sprache()))}">${I('sparkle')}${L('KI prüft', 'AI check')}<small>Anthropic · ${n}</small></button>`;
-    return `<div class="eh-zeile"><h3 class="eh">${L('Nach Bedeutung', 'By meaning')} <small>${sinn.length}</small></h3>${knopf}</div><div class="karten" id="sinn-treffer">${vorn.map(karte).join('')}</div>`
+    /* Fragen der Art „passt zu …“ beantwortet die Bedeutungssuche nur nach Ähnlichkeit; ob etwas wirklich passt, beurteilt der Richter. */
+    const passt = !da && istPasstFrage(Z.suche) ? `<p class="sinn-hinweis" id="sinn-passt">${I('sparkle')}${esc(L('Ob etwas wirklich dazu passt, kann „KI prüft“ beurteilen – die Suche nach Bedeutung findet nur Ähnliches.', 'Whether something really goes with it can be judged by “AI check” – the meaning search only finds similar things.'))}</p>` : '';
+    return `<div class="eh-zeile"><h3 class="eh">${L('Nach Bedeutung', 'By meaning')} <small>${sinn.length}</small></h3>${knopf}</div><div class="karten" id="sinn-treffer">${vorn.map(karte).join('')}</div>${passt}${wenigerHtml}`
       + (hinten.length ? `<details class="mehr" id="sinn-rest"><summary>${I('right')}<span>${esc(fuelle(L('Passt weniger · {0}', 'Fits less · {0}'), hinten.length))}</span></summary><div class="karten">${hinten.map(karte).join('')}</div></details>` : '');
   }
   TUN.richter = () => { richterLauf(); return false; };

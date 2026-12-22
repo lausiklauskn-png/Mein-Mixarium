@@ -2027,3 +2027,29 @@ useFangzone), abgestimmt mit der Rezeptbuch-Sitzung.
 - **Lighthouse Handy** (gzip-Server, je 5 Läufe abwechselnd, Median, vorher `origin/main` 7d27ef8): Runde 1 **80 → 80**, LCP 5214 → 5361 ms; Runde 2 **80 → 80**,
   LCP 5425 → 5263 ms; über beide Runden gleichauf (Spannen 5211–5518 gegen 5218–5447). 576 → 578 KiB.
 - ⚠ **Benannte Grenzen:** am Gerät nicht gemessen (Finger über CDP) · die alte App (`index.html`/QC) ist nicht angefasst, `md5sum` beider gleich.
+
+## 🔎 Bedeutungssuche mit Schwelle · Sinn-Suche nach Unterbrechung · Vollbild am Handy (Runde 4c, Klaus 22.12.2026, PWA 10.0.84, Kern 0.53.0)
+
+Wie Mein Rezeptbuch 0.40.0 (#601). Klaus: „Irgendwas mit Kaffee“ ergab 12 von 13 Treffern, Melya auf Platz 4; nach kurzem Zuklappen des Handys war die
+Sinn-Suche tot bis zum Neustart; im Vollbild blieb am Handy Bedienzeug stehen.
+- **Kern 0.53.0** per Pin (`e4ce0d1`, `tools/kern-nachziehen.mjs`): `sucheBedeutungStufen` (oben: Kosinus ≥ 0,815 und ≥ bester − 0,012, höchstens 6;
+  darunter bis 12 in Rangfolge), `frischLaden`, `mitWaechter`, `istPasstFrage`.
+- **App:** oben die Auswahl, darunter eingeklappt „Weniger passend · n“ (`#sinn-weniger`, `neu/zusatz.mjs`), Statuszeile mit „· m weniger passend“; bei
+  „passt zu …“ unter den Treffern der Hinweis auf „KI prüft“ (`#sinn-passt`; der Richter ist hier da). Laden mit Wächter (90 s, `__semFrist` für Proben),
+  nach Rückkehr in den Vordergrund 4 s ohne Fortschritt → verworfen, Modul 03 frisch, einmal von selbst neu, sonst „Erneut versuchen“
+  (`data-a="sinn-erneut"`); eingeschaltet ohne Frage: Meldung mit „Erneut versuchen“.
+- **Gemessen** mit dem echten Modell (multilingual-e5-small, quantisiert, Modul 04 aus `sbkim/` in Node) an genau den Suchtexten, die das Mixarium an Modul 03
+  gibt (aus dem laufenden Browser abgelesen, mit den Kategorienamen dieser App): „Irgendwas mit Kaffee“ 12 → 2 (Ingwer-Trunk 0,8452, Melya 0,8445; Ebi
+  Tempura und Gyoza nicht oben) · „passendes Getränk zu Gulasch“ 9 → 3 · Erfrischendes 2 · Winter 2 · Fisch 0 · ohne Fleisch 5 · Kuchen mit Obst 2 ·
+  Steuererklärung 0. Die Werte liegen in `tests/sinn_messwerte.json` (Grundlage des gestellten Modul 04 in der Probe).
+- **Vollbild am Handy:** ⛶ nahm den Griff schon weg (Kopf fehlt dort ohnehin). ⚠ **Gefunden auf main:** die Zurück-Geste beendete das Vollbild, verbrauchte
+  aber den Verlaufsschritt des Getränks – das nächste Zurück verließ die App; Esc tat nichts. Jetzt eigener Verlaufsschritt `{fokus:true}` (nur unter
+  1000 px), der Knopf nimmt ihn mit weg (`fokusZurueck`), Esc beendet, und verlässt das System das echte Vollbild, wird der Schritt ebenfalls zurückgenommen.
+- Proben: `tests/smoke_neu_sinn_vollbild.mjs` **28 grün · 0 ROT** (auf main 10 grün · 15 ROT) · Gegenprobe `tests/gegenprobe_sinn_vollbild.mjs`
+  **16 gefangen · 0 · 0 · 0** · `npm test` 276 · Nachbarn grün (kategorien 78, pwa 101, zusatz 92, navi_seiten 321, navi 55, menue 62, erste 19, sprachen 88,
+  leiste_scroll 18; ansicht wie main 2 ROT) · Sprach-Schlüssel 0 fehlen (die fünf neuen Texte wortgleich aus den Tabellen des Rezeptbuchs).
+- **Lighthouse Handy** (gzip-Server, je 5 Läufe abwechselnd, Median, vorher `origin/main` bc2b575): **79 → 80**, LCP 5453 → 5415 ms, FCP 1509 → 1508 ms,
+  CLS 0, 578 → 582 KiB, Barrierefreiheit 100.
+- ⚠ **Benannte Grenzen:** am Gerät nicht gemessen; das echte Modell läuft in der Probe nicht im Browser (gestellt mit gemessenen Werten) ·
+  `smoke_neu_bibliothek` (Bücher ziehen in der fliegenden Leiste, 420 px) wackelt auf beiden Ständen (main 1 von 3 rot, Zweig 4 von 7) · die alte App
+  (`index.html`/QC) ist nicht angefasst, `md5sum` beider gleich.
