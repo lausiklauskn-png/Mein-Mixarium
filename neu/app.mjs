@@ -22,7 +22,7 @@ import { anlegen as ordAnlegen, umbenennen as ordUmbenennen, loeschen as ordLoes
 import { einkaufMit, zuordnungAufraeumen, ladenListe } from '../kern/modell/einkauf.mjs';
 import { rezeptAusText } from '../kern/import/text.mjs';
 import { woche, tagIso, planen, entplanen, ausAltemMenu, planAufraeumen } from '../kern/modell/plan.mjs';
-import { ladeBausteine, korpus as semKorpus, sucheBedeutung, passage as semPassage } from '../kern/suche/bedeutung.mjs';
+import { ladeBausteine, korpus as semKorpus, sucheBedeutungStufen, passage as semPassage, frischLaden as semFrisch, mitWaechter as semWaechter } from '../kern/suche/bedeutung.mjs';
 import * as LAB from '../getraenke/labor.mjs';
 import { hinweiseEinrichten } from '../kern/oberflaeche/hinweis.mjs';
 import { wartenEinrichten, modellFortschritt, bytesMitAnteil } from '../kern/oberflaeche/warten.mjs';
@@ -58,7 +58,7 @@ const lager = speicher('KuechenKern-mixarium'), tr = tresor(lager);
 const S = schluesselLager(lager, { altNamen: { anthropic: ['mxkey9m'], openai: ['mxoaiimg9m'], mistral: ['mxmistralkey9m'] } }), SK = { anthropic: '', openai: '', mistral: '', pollinations: '' };
 async function schlLaden() { for (const a of Object.keys(SK)) SK[a] = await S.hol(a).catch(() => ''); }
 
-export const FASSUNG = '10.0.83';
+export const FASSUNG = '10.0.84';
 const $ = (s, w = document) => w.querySelector(s);
 const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -192,7 +192,7 @@ function inForm() {
 const vollAn = () => !!document.fullscreenElement;
 const ecken = (innen) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${innen ? 'M9 4v5H4M15 4v5h5M20 15h-5v5M4 15h5v5' : 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5'}"/></svg>`;
 const vollKnopf = () => { const an = vollAn() || !!Z.fokus, t = an ? L('Zurück zur ganzen App', 'Back to the whole app') : L('Nur das Getränk, im Vollbild', 'Only the drink, full screen'); return `<button class="held-voll" data-a="vollbild" aria-pressed="${an}" aria-label="${t}" title="${t}">${ecken(an)}</button>`; };
-document.addEventListener('fullscreenchange', () => { if (!vollAn() && Z.fokus) { Z.fokus = false; zeichne(); return; } document.querySelectorAll('.held-voll').forEach((k) => { k.outerHTML = vollKnopf(); }); });
+document.addEventListener('fullscreenchange', () => { if (!vollAn() && Z.fokus) { Z.fokus = false; if (!breit() && history.state && history.state.fokus) { fokusZurueck = true; history.back(); } zeichne(); return; } document.querySelectorAll('.held-voll').forEach((k) => { k.outerHTML = vollKnopf(); }); });
 function bild(r, klasse = '') {
   if (r.img) { const c = r.imgCrop || {}, x = Number(c.x) >= 0 ? Number(c.x) : 50, y = Number(c.y) >= 0 ? Number(c.y) : 50, z = Math.min(3, Math.max(1, Number(c.scale) || 1)); return `<img class="foto ${klasse}${istVorschau(r) ? ' vorschau' : ''}" src="${esc(r.img)}" alt="" loading="lazy" decoding="async" style="object-position:${x}% ${y}%${z > 1 ? `;transform:scale(${z});transform-origin:${x}% ${y}%` : ''}">`; }
   return platzbild(r);
@@ -255,21 +255,28 @@ function leiste() {
 function karte(r, i) { r = sicht(r); return `<button class="karte" style="--i:${Math.min(i || 0, 7)}" data-d="${esc(r.uid)}"><div class="bild">${bild(r)}${G.hatAlkohol(r) ? `<span class="marke">${I('wine')}${L('mit Alkohol', 'with alcohol')}</span>` : ''}${r.labGen && r.labStatus && r.labStatus !== 'accepted' ? `<span class="marke rechts">${I('lab')}${L('Labor', 'Lab')}${r.labScore ? ' · ' + zahl(r.labScore.toFixed(1)) : ''}</span>` : ''}</div><div class="txt"><strong>${esc(r.name)}</strong><small><span class="nw">${I('glass')}${esc(r.glass ? glasText(r.glass) : katNameVon(r))}</span>${r.prepTime ? `<span class="nw">${I('timer')}${Number(r.prepTime)} min</span>` : ''}</small></div></button>`; }
 function kartenHtml() {
   const l = sichtbar(), sinn = semTreffer(), an = E.sinn && Z.suche.trim();
-  const status = an ? `<p class="sinn-status" id="sinn-status" role="status">${esc(sem.status)}</p>` : '';
-  const zusatz = ZU.sinnBlock(sinn, karte);   /* „Nach Bedeutung“ mit dem KI-Richter (neu/zusatz.mjs) */
+  const status = an ? `<p class="sinn-status" id="sinn-status" role="status">${semStatusHtml()}</p>` : '';
+  const zusatz = ZU.sinnBlock(sinn, karte, semWeniger());   /* „Nach Bedeutung“ mit dem KI-Richter (neu/zusatz.mjs), darunter eingeklappt „Weniger passend“ */
   if (!l.length) return (sinn.length ? '' : `<p class="leer">${Z.suche ? L('Nichts gefunden. Anderes Wort versuchen oder die Kategorie „Alle“ wählen.', 'Nothing found. Try another word or choose “All”.') : L('In dieser Kategorie ist noch nichts.', 'Nothing in this category yet.')}</p>`) + status + zusatz;
   return `<div class="karten">${l.map(karte).join('')}</div>${status}${zusatz}`;
 }
 
 /* ── Sinn-Suche (Kern: suche/bedeutung.mjs; Vorbild Mein Rezeptbuch). Lädt Modul 03 und 04 aus sbkim/ ERST beim Einschalten,
    sonst kein SBKIM-Baustein. Beim ersten Mal kommt das Sprachmodell aus dem Netz; danach rechnet das Gerät. ── */
-const sem = { ids: [], fuer: '', status: '', uhr: null, laeuft: false, korpus: null, sig: '' };
-const semStatus = (t) => { sem.status = t; const el = $('#sinn-status'); if (el) el.textContent = t; };
-function semTreffer() {
+const sem = { ids: [], weniger: [], fuer: '', status: '', uhr: null, laeuft: false, korpus: null, sig: '', erneut: false, laden: null, nochmal: 0 };
+/* Runde 4c (Klaus 22.12.2026, wie Mein Rezeptbuch 0.40.0): hängt das Laden (Handy kurz zu, danach tot bis zum Neustart), endet es über den Wächter
+   (SEM_FRIST ohne Fortschritt) oder bei der Rückkehr in den Vordergrund, wenn seitdem nichts mehr kam. Dann wird Modul 03 frisch geladen, einmal von
+   selbst neu versucht, sonst steht in der Statuszeile „Erneut versuchen“. globalThis.__semFrist: kürzere Frist nur für Proben. */
+const SEM_FRIST = 90000, semFrist = () => Number(globalThis.__semFrist) || SEM_FRIST;
+const semStatusHtml = () => esc(sem.status) + (sem.erneut ? ` <button class="knopf klein" data-a="sinn-erneut">${esc(L('Erneut versuchen', 'Try again'))}</button>` : '');
+const semStatus = (t, erneut = false) => { sem.status = t; sem.erneut = erneut; const el = $('#sinn-status'); if (el) el.innerHTML = semStatusHtml(); };
+function semTreffer(welche = sem.ids) {
   const q = Z.suche.trim().toLowerCase(); if (!E.sinn || !q || sem.fuer !== q || sichtbar().length) return [];   /* Klaus 24.11.: zuerst Wortsuche; nach Bedeutung nur, wenn sie nichts findet */
   const da = new Set(sichtbar().map((r) => r.uid)), erlaubt = new Set(G.filterOhneAlkohol(A.getraenke, ohneAlk()).map((r) => r.uid));
-  return sem.ids.map(getr).filter((r) => r && G.istSichtbar(r) && !da.has(r.uid) && erlaubt.has(r.uid) && inWahl(r));
+  return welche.map(getr).filter((r) => r && G.istSichtbar(r) && !da.has(r.uid) && erlaubt.has(r.uid) && inWahl(r));
 }
+/* Die übrigen in Rangfolge (bis 12), eingeklappt unter „Weniger passend“: die Schwelle entscheidet nur, was oben steht – nichts verschwindet still. */
+const semWeniger = () => semTreffer(sem.weniger);
 /* Ladebalken (Klaus 23.11., Kern 0.17): jede Wartezeit zeigt Balken und Zeile, damit die App nie abgestürzt wirkt. */
 const W = wartenEinrichten(document);
 function semBereit() {
@@ -277,27 +284,41 @@ function semBereit() {
     const ab = modellFortschritt((a, g, t) => { w.anteil(a); if (t) w.text(fuelle(L('Sprachmodell wird geladen: {0} von {1} MB', 'Loading the language model: {0} of {1} MB'), g, t)); });
     try { await SR.bedeutungBereit((a, g, t) => { w.anteil(a); w.text(fuelle(L('Sprachmodell wird geladen: {0} von {1} MB', 'Loading the language model: {0} of {1} MB'), Math.round(g / 1e6), Math.round(t / 1e6))); }); }
     catch (e) { console.warn('Ablage der Sinn-Suche:', (e && e.message) || e); }   /* ohne Ablage lädt Modul 03 wie bisher */
-    try { await ladeBausteine('../sbkim/'); await window.SbkimEmbedding.init(); } finally { ab(); }
+    try { await ladeBausteine('../sbkim/'); sem.laden = semWaechter(window.SbkimEmbedding.init(), { frist: semFrist() }); await sem.laden.zusage; } finally { ab(); sem.laden = null; }
     w.anteil(null); w.text(L('Sinn-Suche wird vorbereitet …', 'Preparing meaning search …'));
     const rs = A.getraenke.filter(G.istSichtbar), sig = rs.map((r) => r.uid + '\u0001' + semPassage(sicht(r), katNameVon(r))).join('\u0002');   /* der Index folgt dem Inhalt: ein bearbeitetes Getränk wird neu gerechnet */
     if (!sem.korpus || sem.sig !== sig) { sem.korpus = await semKorpus(rs.map(sicht), (r) => katNameVon(r), { einbetten: (t) => window.SbkimEmbedding.embedPassage(t), fortschritt: (i, n) => { const t = fuelle(L('Sinn-Suche wird vorbereitet: {0} von {1} Getränken', 'Preparing meaning search: {0} of {1} drinks'), i, n); semStatus(t); w.text(t); w.anteil(n ? i / n : null); } }); sem.sig = sig; }
     return sem.korpus;
   });
 }
-function semPlanen() { clearTimeout(sem.uhr); if (!E.sinn) return; const f = Z.suche.trim().toLowerCase(); if (!f) { sem.ids = []; sem.fuer = ''; return; }
-  if (sichtbar().length) { sem.ids = []; sem.fuer = ''; semStatus(''); return; }   /* die Wortsuche hat etwas gefunden: keine Bedeutungssuche */
+/* Einschalten ohne Frage: vorbereiten; scheitert es, bietet die Meldung „Erneut versuchen“. */
+function semVorbereiten() { semBereit().then(() => melde(L('Sinn-Suche bereit', 'Meaning search ready'))).catch(async () => { await semFrischNachFehler(); melde(L('Die Sinn-Suche ließ sich nicht laden.', 'The meaning search could not be loaded.'), L('Erneut versuchen', 'Try again'), () => TUN['sinn-erneut']()); }); }
+/* Nach einem Fehler oder Abbruch Modul 03 frisch laden: die alte Ladung bliebe sonst offen, und jeder neue Versuch wartete auf sie. */
+async function semFrischNachFehler() { sem.korpus = null; sem.sig = ''; try { await semFrisch('../sbkim/'); } catch (e) { console.warn('Sinn-Suche neu laden:', (e && e.message) || e); } }
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible' || !sem.laden) return;
+  const zurueck = Date.now(), l = sem.laden;
+  setTimeout(() => { if (sem.laden === l && l.zuletzt() < zurueck) l.abbrechen('unterbrochen'); }, 4000);   /* nach der Rückkehr 4 s lang kein Fortschritt: es hängt */
+});
+function semPlanen() { clearTimeout(sem.uhr); if (!E.sinn) return; const f = Z.suche.trim().toLowerCase(); if (!f) { sem.ids = []; sem.weniger = []; sem.fuer = ''; return; }
+  if (sichtbar().length) { sem.ids = []; sem.weniger = []; sem.fuer = ''; semStatus(''); return; }   /* die Wortsuche hat etwas gefunden: keine Bedeutungssuche */
   sem.uhr = setTimeout(() => semLauf(f), 350); }
 async function semLauf(f) {
+  const f0 = f;
   if (!E.sinn) return; if (sem.laeuft) { sem.uhr = setTimeout(() => semLauf(f), 300); return; }
   sem.laeuft = true; denkt('#suche', sem.korpus ? L('Modell sucht …', 'Model is searching …') : L('Modell lädt …', 'Model is loading …')); semStatus(sem.korpus ? L('sucht nach Bedeutung …', 'searching by meaning …') : L('Sinn-Suche wird vorbereitet (beim ersten Mal lädt das Sprachmodell) …', 'Preparing meaning search (the language model loads the first time) …'));
   try {
     const c = await semBereit(); if (Z.suche.trim().toLowerCase() !== f) return;
-    sem.ids = await sucheBedeutung(window.SbkimMatch, f, c); sem.fuer = f; if (Z.suche.trim().toLowerCase() !== f) return;
-    if (sichtbar().length) { sem.ids = []; sem.fuer = ''; semStatus(''); return; }   /* inzwischen findet die Wortsuche etwas */
-    const dazu = semTreffer().length;
-    sem.status = dazu ? fuelle(L('Nach Wort nichts gefunden · {0} nach Bedeutung', 'Nothing found by word · {0} by meaning'), dazu) : L('Auch nach Bedeutung nichts gefunden', 'Nothing found by meaning either');
+    sem.nochmal = 0; sem.erneut = false;
+    const st = await sucheBedeutungStufen(window.SbkimMatch, f, c); sem.ids = st.oben; sem.weniger = st.weniger; sem.fuer = f; if (Z.suche.trim().toLowerCase() !== f) return;
+    if (sichtbar().length) { sem.ids = []; sem.weniger = []; sem.fuer = ''; semStatus(''); return; }   /* inzwischen findet die Wortsuche etwas */
+    const dazu = semTreffer().length, rest = semWeniger().length;
+    sem.status = (dazu ? fuelle(L('Nach Wort nichts gefunden · {0} nach Bedeutung', 'Nothing found by word · {0} by meaning'), dazu) : L('Auch nach Bedeutung nichts gefunden', 'Nothing found by meaning either'))
+      + (rest ? ' · ' + fuelle(L('{0} weniger passend', '{0} less fitting'), rest) : '');
     const o = $('#kartenort'); if (o) o.innerHTML = kartenHtml();
-  } catch (e) { console.warn('Sinn-Suche:', (e && e.message) || e); semStatus(L('Die Sinn-Suche ist gerade nicht verfügbar. Die Wortsuche läuft weiter.', 'Meaning search is not available right now. Word search keeps working.')); } finally { sem.laeuft = false; denkt('#suche', ''); }
+  } catch (e) { console.warn('Sinn-Suche:', (e && e.message) || e); await semFrischNachFehler();
+    if (e && e.art && sem.nochmal < 1 && Z.suche.trim().toLowerCase() === f0) { sem.nochmal++; setTimeout(() => semLauf(f0), 0); return; }   /* unterbrochen oder hängend: einmal von selbst neu (nach dem finally, das sem.laeuft freigibt) */
+    semStatus(e && e.art ? L('Das Laden des Sprachmodells wurde unterbrochen.', 'Loading the language model was interrupted.') : L('Die Sinn-Suche ist gerade nicht verfügbar. Die Wortsuche läuft weiter.', 'Meaning search is not available right now. Word search keeps working.'), true); } finally { sem.laeuft = false; denkt('#suche', ''); }
 }
 function willkommen() {
   return `<div class="willkommen einladung"><img class="leer-bild" src="../icons/mixarium-leerkarte.jpg" alt="" loading="lazy"><h3>${L('Noch keine Getränke', 'No drinks yet')}</h3><div class="reihe"><button class="knopf" data-a="neu">${I('plus')}${L('Getränk', 'Drink')}</button><button class="knopf hell" data-a="beispiele">${I('box')}${L('Beispiele', 'Examples')}</button></div></div>`;
@@ -1744,8 +1765,9 @@ const TUN = {
   'scan-senden'() { scanSenden(); return false; },
   'scan-pruefen'() { const d = Z.scan && Z.scan.dateien[0]; if (!d) return false;
     W.mit(L('Datei wird im Gerät geprüft …', 'Checking the file on this device …'), () => dateiPruefen(d.name, d)).then((p) => { Z.fenster = { titel: L('Prüfung', 'Check'), html: `${pruefHtml(p, sprache())}<div class="reihe ende"><button class="knopf hell" data-a="neu-tab" data-t="scan">${I('left')}${L('Zurück', 'Back')}</button></div>` }; zeichne(); }); return false; },
-  sinn() { if (E.sinn) { E.sinn = false; sem.ids = []; sem.fuer = ''; einstSichern(); melde(L('Sinn-Suche aus', 'Meaning search off')); return; }
-    frage(L('Sinn-Suche einschalten?', 'Turn on meaning search?'), L('Sie findet Getränke auch nach Bedeutung, zum Beispiel „etwas Erfrischendes“ oder „für den Winter“. Dafür lädt die App einmalig ein Sprachmodell aus dem Netz (etwa 120 MB). Danach rechnet sie im Gerät; deine Getränke gehen nirgendwohin.', 'It also finds drinks by meaning, e.g. “something refreshing” or “for winter”. For this the app loads a language model from the internet once (about 120 MB). After that it works on the device; your drinks go nowhere.'), L('Einschalten', 'Turn on'), () => { E.sinn = true; sem.status = ''; einstSichern(); Z.fenster = null; zeichne(); if (Z.suche.trim()) semPlanen(); else semBereit().then(() => melde(L('Sinn-Suche bereit', 'Meaning search ready'))).catch(() => melde(L('Die Sinn-Suche ließ sich nicht laden.', 'The meaning search could not be loaded.'))); }); return false; },
+  'sinn-erneut'() { sem.erneut = false; sem.nochmal = 0; sem.laeuft = false; const f = Z.suche.trim().toLowerCase(); if (f) { semStatus(L('Sinn-Suche wird vorbereitet …', 'Preparing meaning search …')); semLauf(f); } else semVorbereiten(); return false; },
+  sinn() { if (E.sinn) { E.sinn = false; sem.ids = []; sem.weniger = []; sem.fuer = ''; einstSichern(); melde(L('Sinn-Suche aus', 'Meaning search off')); return; }
+    frage(L('Sinn-Suche einschalten?', 'Turn on meaning search?'), L('Sie findet Getränke auch nach Bedeutung, zum Beispiel „etwas Erfrischendes“ oder „für den Winter“. Dafür lädt die App einmalig ein Sprachmodell aus dem Netz (etwa 120 MB). Danach rechnet sie im Gerät; deine Getränke gehen nirgendwohin.', 'It also finds drinks by meaning, e.g. “something refreshing” or “for winter”. For this the app loads a language model from the internet once (about 120 MB). After that it works on the device; your drinks go nowhere.'), L('Einschalten', 'Turn on'), () => { E.sinn = true; sem.status = ''; einstSichern(); Z.fenster = null; zeichne(); if (Z.suche.trim()) semPlanen(); else semVorbereiten(); }); return false; },
   'plan-waehlen'(b) { planWahl(b.dataset.tag); }, planen() { planWahl(null, Z.uid); },
   'plan-setzen'(b) { A.plan = planen(A.plan, b.dataset.tag, b.dataset.uid); sichern(); Z.fenster = null; if (Z.view !== 'plan') melde(L('Im Wochenplan eingetragen.', 'Added to the week plan.')); },
   'plan-weg'(b) { A.plan = entplanen(A.plan, b.dataset.tag, b.dataset.uid); sichern(); },
@@ -1803,7 +1825,12 @@ const TUN = {
   oben() { Z.flAuf = false; setTimeout(() => $('.haupt').scrollTo({ top: 0, behavior: 'smooth' })); },
   zurueck() { Z.flAuf = false; history.back(); return false; },
   fokus() { Z.fokus = !Z.fokus; },
-  vollbild() { Z.fokus = !(vollAn() || Z.fokus); },   /* zeichne() gleicht das Vollbild ab; ohne Vollbild steht das Getränk trotzdem allein da */
+  vollbild() { const an = !(vollAn() || Z.fokus);
+    /* Runde 4c (Klaus 22.12.2026): am Handy steht „nur das Getränk“ als eigener Schritt im Verlauf – die Zurück-Geste beendet zuerst das Vollbild und
+       bleibt beim Getränk; der Knopf nimmt den Schritt wieder mit weg (das folgende popstate zählt nicht). Vorher verbrauchte die Geste den Schritt des
+       Getränks, und das nächste Zurück verließ die App. */
+    if (!breit() && !an && history.state && history.state.fokus) { Z.fokus = false; fokusZurueck = true; history.back(); return; }
+    Z.fokus = an; if (an && !breit()) history.pushState({ ...(history.state || {}), fokus: true }, ''); },   /* zeichne() gleicht das Vollbild ab; ohne Vollbild steht das Getränk trotzdem allein da */
   bildwerk() { Z.bildWerk = !Z.bildWerk; },
   stern(b) { const r = getr(Z.uid), n = Number(b.dataset.n); if (!r) return; const alt = (r.rating && Number(r.rating.stars)) || 0; r.rating = { comment: '', imps: [], ...(r.rating || {}), stars: alt === n ? 0 : n }; r.modified = Date.now(); sichern(); },
   diktat(b) { (async () => { if (!diktatLaeuft() && !(await SR.mikro('diktat'))) { melde(L('Ohne Mikrofon-Erlaubnis geht es nicht.', 'It does not work without microphone permission.')); return; } const feld = $(b.dataset.ziel), code = { de: 'de-DE', en: 'en-US', es: 'es-ES', fr: 'fr-FR', it: 'it-IT', pt: 'pt-PT', ru: 'ru-RU', zh: 'zh-CN' }[sprache()] || 'de-DE'; diktat(feld, code, (an) => { const k = document.querySelector(`.mikro[data-ziel="${b.dataset.ziel}"]`); if (k) { k.setAttribute('aria-pressed', String(an)); k.classList.toggle('an', an); } }, { beiFehler: (satz) => melde(satz), ...SR.diktatWahl(code, b.dataset.ziel) }); })(); return false; },   /* SR: Google oder Whisper auf dem Gerät (Einstellungen › Spracherkennung) */
@@ -2049,11 +2076,12 @@ document.addEventListener('change', async (ev) => {
   if (ev.target.id === 'datei' && ev.target.files[0]) { await W.mit(L('Datei wird eingelesen …', 'Reading the file …'), () => dateiGewaehlt(ev.target.files[0], '', false)); ev.target.value = ''; zeichne(true); }
 });
 document.addEventListener('keydown', (ev) => {
-  if (ev.key === 'Escape') { if (Z.bildVoll) return history.back(); if (Z.fenster || Z.menue) return zurueck(); if (Z.view === 'mix') return history.back(); if (Z.flAuf) { Z.flAuf = false; Z.flPos = false; return zeichne(); } if (Z.navSeiteMenue) { Z.navSeiteMenue = false; zeichne(); const k = $('.mx .nav .nav-seite'); if (k) k.focus(); return; } }
+  if (ev.key === 'Escape') { if (Z.bildVoll) return history.back(); if (Z.fokus && !breit() && Z.view === 'getraenk' && !Z.fenster && !Z.menue) { TUN.vollbild(); return zeichne(); } if (Z.fenster || Z.menue) return zurueck(); if (Z.view === 'mix') return history.back(); if (Z.flAuf) { Z.flAuf = false; Z.flPos = false; return zeichne(); } if (Z.navSeiteMenue) { Z.navSeiteMenue = false; zeichne(); const k = $('.mx .nav .nav-seite'); if (k) k.focus(); return; } }
   if (Z.view === 'mix' && !Z.fenster) { if (ev.key === 'ArrowRight') schritt(1); if (ev.key === 'ArrowLeft') schritt(-1); }
   if (blaetternAn() && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')) { if (ev.key === 'ArrowRight') blaettern(1); if (ev.key === 'ArrowLeft') blaettern(-1); }
 });
-addEventListener('popstate', () => zurueck());
+let fokusZurueck = false;
+addEventListener('popstate', () => { if (fokusZurueck) { fokusZurueck = false; return; } zurueck(); });
 let wx = null; document.addEventListener('touchstart', (ev) => { wx = Z.view === 'mix' && ev.target.closest('.mix') && !ev.target.closest('button') ? ev.touches[0].clientX : null; }, { passive: true });
 document.addEventListener('touchend', (ev) => { if (wx === null) return; const dx = ev.changedTouches[0].clientX - wx; wx = null; if (Math.abs(dx) > 50) schritt(dx < 0 ? 1 : -1); });
 /* Wischen im Vollbild: deutlich waagerecht (mindestens 60 px, doppelt so weit wie senkrecht), nicht auf Knöpfen, Feldern oder waagerecht rollenden Leisten */
