@@ -1978,16 +1978,21 @@ Mein Rezeptbuch (dort zusätzlich oben).
   Navi-Punkt darunter, gemessen). Rechts gespiegelt (Breiten-Griff innen, Zug und Pfeiltasten umgekehrt), unten eine Zeile mit Symbol + Name, waagrecht
   scrollbar, Bibliothek/Drucken als feste Fenster über der Zeile, kein Breiten-Griff. Logik in **`neu/navi-seite.mjs`**, lädt erst bei Bedarf (Leerlauf
   am breiten Schirm, erster Druck, Tipp auf den Knopf); im Service-Worker vorgeladen, in `tools/sprach-schluessel.mjs` mitgelesen.
-- **Handy und Tablet-Teilansicht (< 1000 px):** unverändert die fliegende Leiste (gemessen bei 412, 600, 800, 900 px).
-- Proben: `tests/smoke_neu_navi_seiten.mjs` **272 grün · 0 ROT** (auf main 102 grün · 85 ROT; `NUR=Z,K,S`, S einzeln `SM,SF,SX,SL,SU,ST`) · Gegenprobe
-  `tests/gegenprobe_navi_seiten.mjs` **24 gefangen · 0 durchgerutscht · 0 aus falschem Grund · 0 tote Anker** · `gegenprobe_navi` 22 · 0 · 0 · 0 (drei
-  Anker waren schon auf main tot, vor81; nachgezogen) · `npm test` 272 · Nachbarn grün: navi 55, leiste_scroll 18, bibliothek 60, pwa 101, sprachen 88,
+- **Handy und Tablet-Teilansicht (< 1000 px):** die fliegende Leiste (gemessen bei 412, 600, 800, 900 px). **„Drüberstreichen öffnet und auch Tippen, wie
+  bisher“** (Klaus 22.12., zweimal bestätigt; wie Mein Rezeptbuch PR #598): bewegt sich der Finger auf dem Griff ≥ 10 px vor dem Langdruck, öffnet die Leiste
+  (Maus zieht weiter, Langdruck verschiebt weiter; der Griff hat `touch-action:none`). Dazu ein Wisch vom Rand herein: Touch-Ereignisse, passiv, nur ein
+  16-px-Streifen an der Seite der Leiste und höchstens 120 px vom Griff; öffnet bei ≥ 24 px hinein und hinein > quer × 1,5, gibt auf bei quer > 24 und
+  quer > hinein (Scrollen). Das Blättern im Vollbild beginnt nicht in diesem Streifen. Ein Schutz vor dem Schließen gleich nach dem Öffnen stand zuerst
+  daneben und ist wieder raus: die Gegenprobe konnte ihn von seinem Fehlen nicht unterscheiden.
+- Proben: `tests/smoke_neu_navi_seiten.mjs` **294 grün · 0 ROT** (auf main 102 grün · 85 ROT; Streichen `SG` auf main 4 ROT; `NUR=Z,K,S`, S einzeln
+  `SM,SF,SX,SL,SU,SG,ST`) · Gegenprobe `tests/gegenprobe_navi_seiten.mjs` **30 gefangen · 0 durchgerutscht · 0 aus falschem Grund · 0 tote Anker** · `gegenprobe_navi` 22 · 0 · 0 · 0 (drei
+  Anker waren schon auf main tot, vor81; nachgezogen) · `npm test` 272 · Nachbarn grün: navi 55, leiste_scroll 18, bibliothek 60 (3 von 4 Läufen; main am selben Tag dreimal 3 ROT – die bekannte Wackelstelle bei 420 px), pwa 101, sprachen 88,
   erste 19, menue 62, einlesen 59, text_teilen 14, einkauf_laeden 35, kategorien 78, zusatz 92, tresorordner 46, druck_seiten 19, doppel 40, teilen 19,
   datei 14, start_bilder 21; ansicht wie auf main 2 ROT. Sprach-Schlüssel 0 fehlen.
 - **Lighthouse** (lokaler gzip-Server ohne Cache-Kopfzeilen, `/Mein-Mixarium/neu/index.html`, je 5 Läufe abwechselnd, Median; vorher = `origin/main` aa424aa):
-  Handy **80 → 80**, LCP 5284 → 5284 ms, FCP 1508 → 1410 ms, TBT 36 → 37 ms, CLS 0, 573 → 575 KiB, `navi-seite.mjs` nicht geladen; Computer **98 → 98**,
+  Handy **80 → 80**, LCP 5284 → 5284 ms (nach dem Streichen nachgemessen: 80 → 80, LCP 5439 → 5362 ms, 573 → 576 KiB), FCP 1508 → 1410 ms, TBT 36 → 37 ms, CLS 0, 573 → 575 KiB, `navi-seite.mjs` nicht geladen; Computer **98 → 98**,
   LCP 1172 → 1195 ms; Barrierefreiheit 100/100.
 - ⚠ **Benannte Grenzen:** am Gerät nicht gemessen; Androids textZoom ist nachgestellt (Schrift der Pille ×1,3) · die Finger-Gesten über CDP, nicht am
-  Tab S6 · „vergrößert, wenn ich mit dem Finger drüber gehe“ (fliegende Leiste) unverändert gelassen, Frage an die Hauptsitzung offen · bei 1280 px mit halber
+  Tab S6 · Streichen und Rand-Wisch nur über CDP-Touch, nicht am Gerät · bei 1280 px mit halber
   Leiste und 140 % brechen die Aktionen in zwei Reihen (gemessen: höchstens zwei, nichts abgeschnitten) · die alte App (`index.html`/QC) ist nicht angefasst,
   `md5sum` beider gleich.

@@ -6,7 +6,7 @@
 //  S · Seitenleiste nach links, rechts und unten legen: Tipp auf den Pfeile-Knopf (Menü), Langdruck mit dem Finger (CDP) und mit der Maus,
 //      nach Neuladen bleibt sie, nichts läuft quer bei 1000 / 1280 / 2000 px, Bibliothek und Drucken ganz sichtbar, Inhalt nicht verdeckt;
 //      unter 1000 px (Handy, Tablet-Teilansicht) bleibt die fliegende Leiste.
-// Aufruf: node tests/smoke_neu_navi_seiten.mjs   (NUR=Z,K,S – S einzeln: SM Menü, SF Finger, SX Maus, SL Lagen, SU unten, ST Teilansicht · am Gerät NICHT gemessen)
+// Aufruf: node tests/smoke_neu_navi_seiten.mjs   (NUR=Z,K,S – S einzeln: SM Menü, SF Finger, SX Maus, SL Lagen, SU unten, SG Streichen, ST Teilansicht · am Gerät NICHT gemessen)
 import { createRequire } from 'node:module';
 import http from 'node:http'; import { readFile } from 'node:fs/promises'; import { extname, join, normalize } from 'node:path';
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -261,6 +261,50 @@ try {
     ok(passt.scroll && !passt.quer, 'S · unten: passt die Zeile nicht, scrollt sie waagrecht – die Seite läuft nicht quer', JSON.stringify(passt));
     ok(!u.fehler.length, 'S · unten: keine Fehler auf der Seite', u.fehler.join(' | '));
     await u.context().close();
+    }
+
+    /* 7 · Drüberstreichen öffnet (Klaus 22.12.2026): unter 1000 px öffnet ein Streichen über den Griff oder ein Wisch vom Rand herein die
+       fliegende Leiste ohne Tipp; Tippen geht weiter, der Langdruck verschiebt weiter; Scrollen daneben und am Rand entlang öffnet nicht. */
+    if (teil('SG')) for (const [b, h] of [[412, 860], [800, 1000]]) {
+      const g = await seite({ breite: b, hoehe: h, finger: true }); const c = await g.context().newCDPSession(g);
+      const zug = async (pkte, halt = 0) => { await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pkte[0]] }); if (halt) await warte(halt);
+        for (const q of pkte.slice(1)) { await c.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [q] }); await warte(16); }
+        await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await warte(700); };
+      const linie = (x0, y0, x1, y1, n = 10) => Array.from({ length: n + 1 }, (_, i) => ({ x: Math.round(x0 + (x1 - x0) * i / n), y: Math.round(y0 + (y1 - y0) * i / n) }));
+      const griff = () => g.evaluate(() => { const e = document.querySelector('.mx .fl-griff'); if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2), h: r.height }; });
+      const auf = () => g.evaluate(() => !!document.querySelector('.mx .fl-knoepfe'));
+      const zu = async () => { await setze(g, '(E, Z) => { Z.flAuf = false; Z.flPos = false; E.fl = { seite: "r", oben: 50 }; }'); await warte(300); };
+      await zu(); let q = await griff();
+      ok(q && !(await auf()), `SG · ${b} px: Selbst-Riegel – die fliegende Leiste steht als Griff am rechten Rand`, JSON.stringify(q));
+      await zug(linie(q.x, q.y - 30, q.x, q.y + 30));
+      ok(await auf(), `SG · ${b} px: senkrecht über den Griff streichen öffnet die Leiste`);
+      await zu(); q = await griff();
+      const randY = Math.round(q.y + q.h / 2 + 40);
+      ok(await g.evaluate(([x, y]) => !document.elementFromPoint(x, y)?.closest('.fl-griff'), [b - 4, randY]), `SG · ${b} px: Selbst-Riegel – der Rand-Wisch beginnt neben dem Griff, nicht auf ihm`);
+      await zug(linie(b - 4, randY, b - 70, randY));
+      ok(await auf(), `SG · ${b} px: Wisch vom Rand herein (neben dem Griff) öffnet die Leiste`);
+      await zu(); q = await griff();
+      const vor = await g.evaluate(() => document.querySelector('.mx .haupt').scrollTop);
+      await zug(linie(Math.round(b / 2), h - 200, Math.round(b / 2), 200, 14));
+      const nach = await g.evaluate(() => document.querySelector('.mx .haupt').scrollTop);
+      ok(!(await auf()) && nach > vor, `SG · ${b} px: senkrecht scrollen in der Mitte öffnet nicht, die Seite scrollt`, `${vor} → ${nach}`);
+      const ly = await g.evaluate(() => { const r = document.querySelector('.mx .leiste').getBoundingClientRect(); return Math.round(r.top + r.height / 2); });
+      await zug(linie(Math.round(b / 2) + 70, ly, Math.round(b / 2) - 70, ly));
+      ok(!(await auf()), `SG · ${b} px: waagrecht wischen in der Mitte (über die Kategorien) öffnet nicht`);
+      await zug(linie(b - 6, q.y + q.h / 2 + 30, b - 6, q.y + q.h / 2 + 150, 10));
+      ok(!(await auf()), `SG · ${b} px: am Rand entlang (unter dem Griff) streichen öffnet nicht`);
+      await zug([{ x: q.x, y: q.y }]);
+      ok(await auf(), `SG · ${b} px: ein Tipp auf den Griff öffnet weiter`);
+      await zu(); q = await griff();
+      await zug([{ x: q.x, y: q.y }, ...linie(q.x, q.y, 20, Math.round(h / 2), 12)], 600);
+      const fl = await g.evaluate(() => window.__mixarium.einstellungen.fl.seite);
+      ok(fl === 'l' && !(await auf()), `SG · ${b} px: Langdruck und Ziehen verschiebt den Griff weiter (nach links), ohne zu öffnen`, fl);
+      await zu(); q = await griff();
+      await g.mouse.move(q.x, q.y); await g.mouse.down(); for (let i = 1; i <= 10; i++) { await g.mouse.move(q.x + (20 - q.x) * i / 10, q.y); await warte(16); } await g.mouse.up(); await warte(500);
+      const flm = await g.evaluate(() => window.__mixarium.einstellungen.fl.seite);
+      ok(flm === 'l' && !(await auf()), `SG · ${b} px: mit der Maus zieht der Griff weiter, statt zu öffnen`, flm);
+      ok(!g.fehler.length, `SG · ${b} px: keine Fehler auf der Seite`, g.fehler.join(' | '));
+      await g.context().close();
     }
 
     /* 6 · unter 1000 px (Tablet-Teilansicht, Handy): fliegende Leiste, keine Seitenleiste – auch wenn „unten“ gemerkt ist */

@@ -33,6 +33,12 @@ const FAELLE = [
   { teil: 'SL', name: 'unten: Bibliothek und Drucken in der Zeile eingesperrt', datei: CSS, alt: '.mx.breit.nav-u .nav :is(.bib-inhalt,.dr-inhalt){position:fixed;', neu: '.mx.breit.nav-u .nav :is(.bib-inhalt,.dr-inhalt){', rot: 'klappt auf und ist ganz zu sehen' },
   { teil: 'SU', name: 'unten: Zeile scrollt nicht', datei: CSS, alt: 'padding:12px 4px 6px;overflow-x:auto;overflow-y:hidden;', neu: 'padding:12px 4px 6px;overflow:visible;flex-wrap:wrap;', rot: 'scrollt sie waagrecht' },
   { teil: 'SU', name: 'unten: Namen fehlen', datei: CSS, alt: '.mx.breit.nav-u .nav button[data-go]{white-space:nowrap}', neu: '.mx.breit.nav-u .nav button[data-go]{white-space:nowrap}.mx.breit.nav-u .nav button[data-go] span:not(.nzahl){display:none}', rot: 'eine Zeile, Symbol und Name' },
+  { teil: 'SG', name: 'Streichen über den Griff öffnet nicht', datei: APP, alt: "  if (!flZug.weit && ev.pointerType !== 'mouse') { clearTimeout(flZug.uhr); flZug = null; flStreichAuf(); return; }", neu: '', rot: 'über den Griff streichen öffnet' },
+  { teil: 'SG', name: 'Maus öffnet statt zu ziehen', datei: APP, alt: "if (!flZug.weit && ev.pointerType !== 'mouse') {", neu: 'if (!flZug.weit) {', rot: 'mit der Maus zieht' },
+  { teil: 'SG', name: 'nach dem Langdruck öffnet Ziehen statt zu verschieben', datei: APP, alt: "if (!flZug.weit && ev.pointerType !== 'mouse') {", neu: "if (ev.pointerType !== 'mouse') {", rot: 'Langdruck und Ziehen verschiebt' },
+  { teil: 'SG', name: 'Rand-Wisch öffnet nicht', datei: APP, alt: 'if (hinein >= 24 && hinein > quer * 1.5) { fr = null; flStreichAuf(); }', neu: 'if (false) { fr = null; flStreichAuf(); }', rot: 'Wisch vom Rand herein' },
+  { teil: 'SG', name: 'am Rand entlang öffnet (Scrollen nicht erkannt)', datei: APP, alt: 'if (hinein >= 24 && hinein > quer * 1.5) { fr = null; flStreichAuf(); } else if (quer > 24 && quer > hinein) fr = null;', neu: 'if (Math.max(hinein, quer) >= 24) { fr = null; flStreichAuf(); }', rot: 'am Rand entlang' },
+  { teil: 'SG', name: 'Rand-Streifen über die ganze Seite', datei: APP, alt: "return (s === 'l' ? x <= 16 : x >= innerWidth - 16) && Math.abs(y - (r.top + r.height / 2)) <= r.height / 2 + 120; };", neu: 'return true; };', rot: 'waagrecht wischen in der Mitte' },
   { teil: 'ST', name: 'Tablet-Teilansicht bekommt die Seitenleiste', datei: APP, alt: 'const breit = () => innerWidth >= 1000;', neu: 'const breit = () => innerWidth >= 600;', rot: 'fliegende Leiste' },
 ];
 const nur = process.env.NUR_FALL || '', faelle = FAELLE.filter((f) => !nur || f.name.includes(nur));

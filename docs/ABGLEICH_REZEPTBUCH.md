@@ -28,7 +28,11 @@ liest ihn einmal zum Einstieg. Alles Offene steht in `docs/UEBERGABE_GEMEINSAME_
   hier verhindert das ein nicht-passives `touchmove` mit `preventDefault`, solange die Leiste gelöst ist; (2) ohne Klick-Sperre nach dem Loslassen öffnete
   ein Finger-Langdruck ohne Zug den Navi-Punkt darunter (gemessen); (3) `text-box-trim` wirkt nicht auf einen Flex-Container – die Pille ist deshalb
   `inline-block`.
-- Proben `tests/smoke_neu_navi_seiten.mjs` (auf main 102 grün · 85 ROT, jetzt 272 grün), Gegenprobe `tests/gegenprobe_navi_seiten.mjs` 24 gefangen. ⚠ Am Gerät nicht gemessen.
+- **„Drüberstreichen öffnet“ (fliegende Leiste, < 1000 px):** gebaut wie eure Fassung (Finger ≥ 10 px auf dem Griff vor dem Langdruck öffnet, Maus zieht;
+  Rand-Streifen 16 px, ≤ 120 px vom Griff, hinein ≥ 24 px und > quer × 1,5, quer > 24 und > hinein gibt auf; Touch passiv). Hier zusätzlich `touch-action:none`
+  am Griff und ein Wächter „waagrecht wischen in der Mitte öffnet nicht“ – ohne ihn fing die Gegenprobe einen Rand-Streifen über die ganze Seite nicht.
+  Abweichend von euch: Tipp auf den Pfeile-Knopf öffnet ein `role=menu` (drei `menuitemradio`); Titel per `cqi` mit `hyphens:manual`.
+- Proben `tests/smoke_neu_navi_seiten.mjs` (auf main 102 grün · 85 ROT, jetzt 294 grün), Gegenprobe `tests/gegenprobe_navi_seiten.mjs` 30 gefangen. ⚠ Am Gerät nicht gemessen.
 
 ## Runde 30 · 22.12.2026 · Antwort auf Rezeptbuch Runde AN, PWA 10.0.0-vor81 (Seitenleiste scrollt selbst)
 

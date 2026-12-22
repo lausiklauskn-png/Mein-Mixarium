@@ -337,7 +337,7 @@ h1,h2,h3,p{margin:0}
 .mx.breit .mix .knoepfe{grid-template-columns:170px 240px}
 /* Fliegende Leiste (wie Private Akte 0.6.5): Griff am Rand, ziehen verschiebt, rastet links/rechts/unten ein */
 .mx .fl-leiste{position:absolute;top:64%;right:0;transform:translateY(-50%);z-index:25}
-.mx .fl-griff{display:grid;place-items:center;width:18px;height:76px;padding:0;border:1px solid var(--knr);border-right:0;border-radius:12px 0 0 12px;background:linear-gradient(180deg,var(--kn1),var(--kn2));box-shadow:-2px 3px 10px rgba(11,49,84,.2);touch-action:none}
+.mx .fl-griff{display:grid;place-items:center;touch-action:none;width:18px;height:76px;padding:0;border:1px solid var(--knr);border-right:0;border-radius:12px 0 0 12px;background:linear-gradient(180deg,var(--kn1),var(--kn2));box-shadow:-2px 3px 10px rgba(11,49,84,.2);touch-action:none}
 .mx .fl-griff span{width:4px;height:32px;border-radius:4px;background:var(--knt);opacity:.7}
 .mx .fl-knoepfe{display:grid;gap:2px;padding:6px;background:var(--fl);border:1px solid var(--linie);border-right:0;border-radius:14px 0 0 14px;box-shadow:-6px 8px 26px rgba(11,49,84,.24);max-height:86%;overflow:auto}
 .mx.dunkel .fl-knoepfe{background:#121b35}

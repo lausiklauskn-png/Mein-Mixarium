@@ -2058,7 +2058,7 @@ let wx = null; document.addEventListener('touchstart', (ev) => { wx = Z.view ===
 document.addEventListener('touchend', (ev) => { if (wx === null) return; const dx = ev.changedTouches[0].clientX - wx; wx = null; if (Math.abs(dx) > 50) schritt(dx < 0 ? 1 : -1); });
 /* Wischen im Vollbild: deutlich waagerecht (mindestens 60 px, doppelt so weit wie senkrecht), nicht auf Knöpfen, Feldern oder waagerecht rollenden Leisten */
 let bw = null;
-document.addEventListener('touchstart', (ev) => { const t = ev.target; bw = blaetternAn() && !t.closest('button, input, textarea, select, .einheiten, .rz-aktion, .ueb-fass') ? { x: ev.touches[0].clientX, y: ev.touches[0].clientY } : null; }, { passive: true });
+document.addEventListener('touchstart', (ev) => { const t = ev.target; bw = blaetternAn() && !flAmRand(ev.touches[0].clientX, ev.touches[0].clientY) && !t.closest('button, input, textarea, select, .einheiten, .rz-aktion, .ueb-fass') ? { x: ev.touches[0].clientX, y: ev.touches[0].clientY } : null; }, { passive: true });
 document.addEventListener('touchend', (ev) => { if (!bw) return; const dx = ev.changedTouches[0].clientX - bw.x, dy = ev.changedTouches[0].clientY - bw.y; bw = null; if (Math.abs(dx) >= 60 && Math.abs(dx) > 2 * Math.abs(dy)) blaettern(dx < 0 ? 1 : -1); });
 let breitWar = null; addEventListener('resize', () => { if (breit() !== breitWar) { breitWar = breit(); zeichne(); } });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => zeichne());
@@ -2066,10 +2066,26 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => zeic
 /* Fliegende Leiste ziehen: langer Druck oder Ziehen; rastet links, rechts (Höhe frei) oder unten (Stelle frei) ein. Wie Private Akte. */
 let flZug = null, flGezogen = 0;
 document.addEventListener('pointerdown', (ev) => { const g = ev.target.closest && ev.target.closest('.fl-griff'); if (!g) return; flZug = { x: ev.clientX, y: ev.clientY, weit: false, el: g.closest('.fl-leiste'), uhr: setTimeout(() => { if (flZug) { flZug.weit = true; flZug.el.classList.add('zieht'); } }, 450) }; try { g.setPointerCapture(ev.pointerId); } catch (e) { /* geht auch ohne */ } });
-document.addEventListener('pointermove', (ev) => { if (!flZug) return; if (!flZug.weit && Math.hypot(ev.clientX - flZug.x, ev.clientY - flZug.y) < 10) return; flZug.weit = true; const el = flZug.el; el.classList.add('zieht', 'frei'); el.classList.remove('links', 'unten'); const px = ev.clientX / innerWidth, py = ev.clientY / innerHeight; el.style.left = px * 100 + '%'; el.style.top = py * 100 + '%'; if (py > 0.86) { E.fl.seite = 'u'; E.fl.oben = Math.round(Math.min(92, Math.max(8, px * 100))); } else { E.fl.seite = px < 0.5 ? 'l' : 'r'; E.fl.oben = Math.round(Math.min(92, Math.max(8, py * 100))); } });
+document.addEventListener('pointermove', (ev) => { if (!flZug) return; if (!flZug.weit && Math.hypot(ev.clientX - flZug.x, ev.clientY - flZug.y) < 10) return;
+  if (!flZug.weit && ev.pointerType !== 'mouse') { clearTimeout(flZug.uhr); flZug = null; flStreichAuf(); return; }   /* Klaus 22.12.2026: „Drüberstreichen öffnet“ – der Finger vor dem Langdruck öffnet; die Maus zieht wie bisher */
+  flZug.weit = true; const el = flZug.el; el.classList.add('zieht', 'frei'); el.classList.remove('links', 'unten'); const px = ev.clientX / innerWidth, py = ev.clientY / innerHeight; el.style.left = px * 100 + '%'; el.style.top = py * 100 + '%'; if (py > 0.86) { E.fl.seite = 'u'; E.fl.oben = Math.round(Math.min(92, Math.max(8, px * 100))); } else { E.fl.seite = px < 0.5 ? 'l' : 'r'; E.fl.oben = Math.round(Math.min(92, Math.max(8, py * 100))); } });
 const flLos = () => { if (!flZug) return; const w = flZug.weit; clearTimeout(flZug.uhr); flZug = null; if (w) { flGezogen = Date.now(); einstSichern(); zeichne(); } };
 document.addEventListener('pointerup', flLos); document.addEventListener('pointercancel', flLos);
 document.addEventListener('contextmenu', (ev) => { if (ev.target.closest && ev.target.closest('.fl-griff')) ev.preventDefault(); });
+/* Drüberstreichen öffnet (Klaus 22.12.2026, Handy und Tablet-Teilansicht; wie Mein Rezeptbuch): ein Streichen über den Griff oder ein Wisch vom Rand
+   herein öffnet die Leiste ohne Tipp; Tippen geht weiter, der Langdruck verschiebt weiter. Der Rand ist nur ein 16-px-Streifen an der Seite der Leiste und
+   höchstens 120 px vom Griff entfernt; geht der Finger dort eher quer (am Rand entlang), ist es Scrollen und gibt auf. Touch-Ereignisse, passiv: das
+   Scrollen der Seite bleibt unberührt. */
+let fr = null;
+function flStreichAuf() { if (Z.flAuf || breit()) return; flGezogen = Date.now(); Z.flAuf = true; Z.flPos = false; zeichne(); }
+const flAmRand = (x, y) => { if (breit() || Z.flAuf || Z.view === 'mix') return false; const g = $('.mx .fl-griff'); if (!g) return false; const r = g.getBoundingClientRect(), s = E.fl.seite;
+  if (s === 'u') return y >= innerHeight - 16 && Math.abs(x - (r.left + r.width / 2)) <= r.width / 2 + 120;
+  return (s === 'l' ? x <= 16 : x >= innerWidth - 16) && Math.abs(y - (r.top + r.height / 2)) <= r.height / 2 + 120; };
+document.addEventListener('touchstart', (ev) => { const t = ev.touches[0]; fr = ev.touches.length === 1 && !(ev.target.closest && ev.target.closest('.fl-griff')) && flAmRand(t.clientX, t.clientY) ? { x: t.clientX, y: t.clientY } : null; }, { passive: true, capture: true });
+document.addEventListener('touchmove', (ev) => { if (!fr) return; const t = ev.touches[0], dx = t.clientX - fr.x, dy = t.clientY - fr.y, s = E.fl.seite;
+  const hinein = s === 'u' ? -dy : s === 'l' ? dx : -dx, quer = Math.abs(s === 'u' ? dx : dy);
+  if (hinein >= 24 && hinein > quer * 1.5) { fr = null; flStreichAuf(); } else if (quer > 24 && quer > hinein) fr = null; }, { passive: true, capture: true });
+document.addEventListener('touchend', () => { fr = null; }, { passive: true, capture: true });
 
 /* Kategorie oder Warengruppe verschieben: lange drücken (350 ms) oder mit der Maus ziehen. Übernommen aus Mein Rezeptbuch; die Reihenfolge gilt
    für den Laden, in dem die Gruppe steht. */
