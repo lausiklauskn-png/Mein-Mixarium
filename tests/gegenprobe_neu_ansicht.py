@@ -20,7 +20,7 @@ F=[('blase-fest', "fragLegen(e.target); } }, true);", "} }, true);", APP, A, 'je
    ('blatt-immer', "const blaetternAn = () => Z.view === 'getraenk' && (Z.fokus || Z.bildVoll)", "const blaetternAn = () => Z.view === 'getraenk'", APP, A, 'ohne Vollbild'),
    ('bild-hart', ".mx .detail-kopf .held.ganz>:is(.foto,svg.platzbild){", ".mx .detail-kopf .held.ganz>:is(.nichts){", APP_CSS, A, 'laufen weich aus'),
    ('bild-briefmarke', ".mx .detail-kopf{border-bottom:0}", ".mx .detail-kopf{border-bottom:1px solid #888}", APP_CSS, A, 'keine Briefmarke'),
-   ('text-neben-bild', ".mx .detail-kopf .seite{position:relative;z-index:1;margin-left:clamp(-90px,-6vw,-40px)}", ".mx .detail-kopf .seite{position:relative;z-index:1}", APP_CSS, A, 'im auslaufenden Bild'),
+   ('text-neben-bild', ".mx .detail-kopf .seite{position:relative;z-index:1}", ".mx .detail-kopf .seite{position:relative;z-index:1;margin-left:clamp(-90px,-6vw,-40px)}", APP_CSS, A, 'neben dem Bild'),
    ('blatt-handy-pfeile', "if (!blaetternAn() || !breit()) return '';", "if (!blaetternAn()) return '';", APP, A, 'am Handy keine Pfeile')]
 nur=os.environ.get('NUR_FALL'); nur=nur.split(',') if nur else None; gefangen=0; durch=0; anders=0; tot=0
 if os.environ.get('NUR_ANKER'):

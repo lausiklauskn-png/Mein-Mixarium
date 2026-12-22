@@ -1123,9 +1123,8 @@ h1,h2,h3,p{margin:0}
 .mx .detail-kopf .held.ganz>:is(.foto,svg.platzbild){
  -webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 80%,transparent),linear-gradient(180deg,transparent,#000 3%,#000 82%,transparent);-webkit-mask-composite:source-in;
  mask-image:linear-gradient(90deg,transparent,#000 4%,#000 80%,transparent),linear-gradient(180deg,transparent,#000 3%,#000 82%,transparent);mask-composite:intersect}
-.mx .detail-kopf .seite{position:relative;z-index:1;margin-left:clamp(-90px,-6vw,-40px)}   /* der Text beginnt schon im auslaufenden Bild */
+.mx .detail-kopf .seite{position:relative;z-index:1}   /* Klaus 22.12.2026: der Text beginnt NEBEN dem Bild (vorher ragte er hinein und lief bei großer Schrift über das Bild) */
 .mx .detail-kopf .seite :is(h2,.unter){text-shadow:0 0 14px var(--bg),0 0 4px var(--bg)}
-.mx .detail-kopf .held.ganz>:is(.blatt-pfeil.rechts,.held-voll){right:calc(clamp(40px,6vw,90px) + 12px)}   /* nicht unter dem Text, der ins Bild hineinragt */
 @media(min-width:1000px){.mx .md.fokus .detail-kopf .held.ganz{min-height:min(64vh,680px)}}   /* im Vollbild darf das Bild am großen Schirm wachsen */
 /* Klaus 27.11.: Bild anpassen wie im Rezeptbuch (Rahmen zum Ziehen, Zoom, Lagen, Vorschau, Werkzeuge am Bild) */
 .mx .bildanpassen{position:absolute;inset:0;z-index:85;background:#0b0f1a;color:#eef2fb;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px calc(14px + env(safe-area-inset-bottom,0px));animation:mx-auf .16s ease both}
@@ -1328,3 +1327,65 @@ body.nav-breit-zieht{cursor:col-resize;-webkit-user-select:none;user-select:none
 .mx .bib-feld{position:relative;display:block;width:100%;margin:10px 0 2px}
 .mx .bib-feld input.feld{display:block;width:100%;padding:10px 44px 10px 12px;font-size:15px}
 .mx .bib-feld .mikro{position:absolute;right:6px;top:50%;transform:translateY(-50%)}
+/* Navi-Zahlen mittig (Klaus 22.12.2026: „die Stückzahlen sollen in der Mitte sein“). Vorher feste Höhe 14–16 px mit gleicher Zeilenhöhe:
+   die Ziffer saß nicht in der Mitte, und mit Androids Schriftgröße lief sie aus der Pille. Jetzt wächst die Pille mit der Schrift (em),
+   die Zeile ist so hoch wie die Schrift, und text-box schneidet sie auf Versal- bis Grundlinie – die Luft oben und unten ist das Polster. */
+.mx .nzahl,.mx .nav.zu button[data-go] .nzahl,.mx .nav.zu button[data-go] span.nzahl{display:inline-block;text-align:center;box-sizing:border-box;height:auto;min-width:1.7em;padding:.42em .45em;line-height:1;text-box:trim-both cap alphabetic}
+.mx .nav.zu button[data-go] .nzahl{min-width:1.6em;padding:.34em .34em;top:auto;right:auto;bottom:calc(50% + 11px);left:calc(50% + 1px)}   /* eingeklappt über der rechten oberen Ecke des Symbols: wächst die Schrift, wächst die Pille nach oben und rechts, nie aufs Symbol */
+.mx.breit .nav.zu .nav-mitte{padding-top:12px}
+/* Detail-Kopf (Klaus 22.12.2026, Tab S6 quer, Schriftgröße 140 % bzw. breite Seitenleiste): der Titel lief ins Bild, riesig und
+   silbengetrennt. Die Schrift richtet sich jetzt nach der Breite der Detail-Spalte (cqi, Container „getraenk“), der Text beginnt neben
+   dem Bild statt darin, Wörter werden nur an ihren Bindestrichen getrennt; ist die Spalte schmal, steht das Bild über dem Titel. */
+.mx .detail-kopf h2{font-size:clamp(20px,3.6cqi,30px)}
+.mx .detail-kopf .tzeile h2{-webkit-hyphens:manual;hyphens:manual;overflow-wrap:break-word}
+@container getraenk (max-width:760px){
+  .mx .detail-kopf{grid-template-columns:minmax(0,1fr)}
+  .mx .detail-kopf .held,.mx .md.fokus .detail-kopf .held,.mx .detail-kopf .held.ganz{min-height:clamp(200px,56cqi,360px)}
+  .mx .detail-kopf .seite{padding:14px 18px 18px}
+  .mx .detail-kopf h2{font-size:clamp(20px,5.4cqi,28px)}
+}
+/* Seitenleiste links, rechts oder unten (Klaus 22.12.2026). Oben in der Leiste der Knopf mit den vier Pfeilen: Tipp → Menü, Langdruck → lösen
+   und hinlegen. Rechts ist die Leiste gespiegelt (Breiten-Griff innen), unten eine waagrechte Zeile, die scrollt, wenn sie nicht passt. */
+.mx .nav-oben{display:none}
+.mx.breit .nav-oben{display:flex;justify-content:flex-end;flex:none;margin:-8px -4px 4px}
+.mx.breit .nav.zu .nav-oben{justify-content:center;margin:-8px 0 0}
+.mx .nav-seite{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;color:var(--muted);touch-action:manipulation;-webkit-touch-callout:none}
+.mx .nav-seite .ico{width:18px;height:18px}
+.mx .nav-seite:hover,.mx .nav-seite[aria-expanded=true]{background:var(--akzsoft);color:var(--ink)}
+.mx.breit .nav button{-webkit-touch-callout:none}
+.mx.breit.nav-r:not(.navzu):not(.fokus){grid-template-columns:minmax(0,1fr) min(var(--nav-b,212px),50vw)}
+.mx.breit.nav-r.navzu:not(.fokus){grid-template-columns:minmax(0,1fr) 68px}
+.mx.breit.nav-r:not(.fokus) .haupt{grid-column:1;grid-row:2}
+.mx.breit.nav-r .nav{grid-column:2;grid-row:2;border-right:0;border-left:1px solid var(--linie)}
+.mx.breit.nav-r .nav-oben{justify-content:flex-start}
+.mx.breit.nav-r:not(.navzu) .nav-breite{right:auto;left:-5px}
+.mx.breit.nav-u:not(.fokus){grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+.mx.breit.nav-u:not(.fokus) .haupt{grid-column:1;grid-row:2}
+.mx.breit.nav-u .nav{grid-column:1;grid-row:3;flex-direction:row;align-items:center;gap:4px;min-width:0;border-right:0;border-top:1px solid var(--linie);padding:0 8px;background:linear-gradient(0deg,color-mix(in srgb,var(--k3) 55%,transparent),color-mix(in srgb,var(--k1) 25%,transparent))}
+.mx.breit.dunkel.nav-u .nav{background:linear-gradient(0deg,var(--fl),var(--bg))}
+.mx.breit.nav-u .nav-oben,.mx.breit.nav-u .nav.zu .nav-oben{margin:0;align-self:center}
+.mx.breit.nav-u .nav-mitte,.mx.breit.nav-u .nav.zu .nav-mitte{display:flex;flex-direction:row;align-items:center;gap:4px;flex:1 1 auto;min-width:0;margin:0;padding:12px 4px 6px;overflow-x:auto;overflow-y:hidden;overscroll-behavior:contain;scrollbar-width:thin}
+.mx.breit.nav-u .nav-mitte>*{flex:none}
+.mx.breit.nav-u .nav button[data-go]{white-space:nowrap}
+.mx.breit.nav-u .nav.zu button[data-go]{padding:8px 10px}
+.mx.breit.nav-u .navgriff{margin-top:0}
+.mx.breit.nav-u .nav .bib-kopf,.mx.breit.nav-u .nav .dr-kopf{width:auto;white-space:nowrap}
+.mx.breit.nav-u .nav .bib-pf,.mx.breit.nav-u .nav .dr-pf{transform:none}
+.mx.breit.nav-u .nav .bib.auf .bib-pf,.mx.breit.nav-u .nav .druck.auf .dr-pf{transform:rotate(180deg)}
+.mx.breit.nav-u .nav :is(.bib-inhalt,.dr-inhalt){position:fixed;z-index:40;width:min(300px,calc(100vw - 16px));max-width:none;padding:8px;overflow-y:auto;border-radius:14px;background:var(--fl);border:1px solid var(--linie);box-shadow:0 -10px 30px rgba(8,14,31,.18)}
+.mx .nav-seite-menue{position:fixed;z-index:45;display:grid;gap:2px;min-width:170px;padding:6px;border-radius:14px;background:var(--fl);color:var(--ink);border:1px solid var(--linie);box-shadow:0 12px 30px rgba(8,14,31,.22)}
+.mx .nav-seite-menue button{display:flex;align-items:center;gap:10px;min-height:40px;padding:6px 10px;border-radius:10px;font-size:14px;text-align:left}
+.mx .nav-seite-menue button:hover,.mx .nav-seite-menue button:focus-visible{background:var(--akzsoft)}
+.mx .nav-seite-menue button[aria-checked=true]{font-weight:650}
+.mx .nav-seite-menue .ico{width:18px;height:18px;flex:none}
+.mx .nav-seite-menue .ico.dreh{transform:rotate(180deg)}
+.mx .nav-seite-menue .ns-haken{margin-left:auto;color:var(--akz)}
+.mx .nav.loest{opacity:.55;outline:2px dashed var(--akz);outline-offset:-2px}
+body.nav-zieht{cursor:grabbing;-webkit-user-select:none;user-select:none}
+.mx .nav-ziel{position:fixed;z-index:60;pointer-events:none;border:2px dashed var(--akz);background:color-mix(in srgb,var(--akz) 14%,transparent);border-radius:14px;transition:all .12s ease}
+.mx .nav-ziel.l{left:4px;top:64px;bottom:4px;width:min(var(--nav-b,212px),50vw)}
+.mx .nav-ziel.r{right:4px;top:64px;bottom:4px;width:min(var(--nav-b,212px),50vw)}
+.mx .nav-ziel.l.zu,.mx .nav-ziel.r.zu{width:64px}
+.mx .nav-ziel.u{left:4px;right:4px;bottom:4px;height:62px}
+/* Ist neben der Leiste wenig Platz (halbe Leiste, große Schrift), wird die Liste schmaler statt das Getränk zu quetschen */
+.mx .md:not(.fokus){grid-template-columns:min(340px,40%) minmax(0,1fr)}

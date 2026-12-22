@@ -1960,3 +1960,34 @@ Gegenstück zu Mein Rezeptbuch 0.38.1. Klaus: die linke Navi-Leiste ließ sich n
 die breite Leiste war 567 px hoch, unten abgeschnitten, ohne eigenen Scroll. Jetzt steht der Inhalt in `.nav-mitte` (breit `overflow-y:auto`,
 `overscroll-behavior:contain`, schmal `display:contents`); der Breiten-Griff bleibt außerhalb. `.nav.zu>button[data-go]` → `.nav.zu button[data-go]`.
 Probe `tests/smoke_neu_leiste_scroll.mjs` 18 grün (auf main 8 grün · 10 ROT). ⚠ Am Gerät nicht gemessen; `smoke_neu_bibliothek` wackelt auch auf main.
+
+## 🧭 Navi-Zahlen mittig · Detail-Kopf ohne Überlappen · Leiste links, rechts oder unten (Klaus 22.12.2026, PWA 10.0.0-vor82)
+
+Klaus am Tab S6 quer (2000 × 1200, Leiste oft weit aufgezogen) und am Handy: *„die Stückzahlen sollen in der Mitte sein“* · mit „AA Schriftgröße“ 140 %
+lief der Titel ins Bild, riesig und silbengetrennt · *„In meinem Mixarium braucht oben die Navi-Leiste nicht, nur unten, links und rechts.“* Gegenstück zu
+Mein Rezeptbuch (dort zusätzlich oben).
+- **Zahl-Pillen** (`.nzahl`): keine feste Höhe mehr, `inline-block`, `line-height:1`, Polster in em, `text-box: trim-both cap alphabetic` (wirkt nicht auf
+  einen Flex-Container, deshalb nicht `inline-flex`). Eingeklappt über der rechten oberen Ecke des Symbols (wächst mit Androids Schriftgröße nach oben/rechts).
+  Gemessen auf main: Tinte 3,5 px oben, 5 px unten; ×1,3 eingeklappt ragte sie aus der Pille.
+- **Detail-Kopf:** Titel `clamp(20px,3.6cqi,30px)` (Container `getraenk`), `hyphens:manual`, Text **neben** dem Bild – der negative Rand vom 26.11. („Text
+  beginnt im auslaufenden Bild“) ist raus, Zusicherung in `smoke_neu_ansicht` **benannt ersetzt**, `gegenprobe_neu_ansicht.py` nachgezogen. Unter 760 px
+  Spaltenbreite Bild über dem Titel; die Liste daneben `min(340px,40%)`.
+- **Leiste** (`E.navSeite` = `l` Vorgabe | `r` | `u`, Klasse `.mx.nav-<seite>`): Pfeile-Knopf `.nav-seite` oben in der Leiste – Tipp → Menü (`role=menu`,
+  drei `menuitemradio`, Pfeiltasten, Esc), Langdruck 450 ms auf Knopf oder Leiste (Maus am Knopf sofort ab 8 px) → `#nav-ziel` zeigt das nächstgelegene
+  Ziel, Loslassen rastet ein; Langdruck ohne Zug (< 24 px) lässt sie liegen und öffnet nichts (Klick-Sperre 450 ms – ohne sie öffnete der Finger den
+  Navi-Punkt darunter, gemessen). Rechts gespiegelt (Breiten-Griff innen, Zug und Pfeiltasten umgekehrt), unten eine Zeile mit Symbol + Name, waagrecht
+  scrollbar, Bibliothek/Drucken als feste Fenster über der Zeile, kein Breiten-Griff. Logik in **`neu/navi-seite.mjs`**, lädt erst bei Bedarf (Leerlauf
+  am breiten Schirm, erster Druck, Tipp auf den Knopf); im Service-Worker vorgeladen, in `tools/sprach-schluessel.mjs` mitgelesen.
+- **Handy und Tablet-Teilansicht (< 1000 px):** unverändert die fliegende Leiste (gemessen bei 412, 600, 800, 900 px).
+- Proben: `tests/smoke_neu_navi_seiten.mjs` **272 grün · 0 ROT** (auf main 102 grün · 85 ROT; `NUR=Z,K,S`, S einzeln `SM,SF,SX,SL,SU,ST`) · Gegenprobe
+  `tests/gegenprobe_navi_seiten.mjs` **24 gefangen · 0 durchgerutscht · 0 aus falschem Grund · 0 tote Anker** · `gegenprobe_navi` 22 · 0 · 0 · 0 (drei
+  Anker waren schon auf main tot, vor81; nachgezogen) · `npm test` 272 · Nachbarn grün: navi 55, leiste_scroll 18, bibliothek 60, pwa 101, sprachen 88,
+  erste 19, menue 62, einlesen 59, text_teilen 14, einkauf_laeden 35, kategorien 78, zusatz 92, tresorordner 46, druck_seiten 19, doppel 40, teilen 19,
+  datei 14, start_bilder 21; ansicht wie auf main 2 ROT. Sprach-Schlüssel 0 fehlen.
+- **Lighthouse** (lokaler gzip-Server ohne Cache-Kopfzeilen, `/Mein-Mixarium/neu/index.html`, je 5 Läufe abwechselnd, Median; vorher = `origin/main` aa424aa):
+  Handy **80 → 80**, LCP 5284 → 5284 ms, FCP 1508 → 1410 ms, TBT 36 → 37 ms, CLS 0, 573 → 575 KiB, `navi-seite.mjs` nicht geladen; Computer **98 → 98**,
+  LCP 1172 → 1195 ms; Barrierefreiheit 100/100.
+- ⚠ **Benannte Grenzen:** am Gerät nicht gemessen; Androids textZoom ist nachgestellt (Schrift der Pille ×1,3) · die Finger-Gesten über CDP, nicht am
+  Tab S6 · „vergrößert, wenn ich mit dem Finger drüber gehe“ (fliegende Leiste) unverändert gelassen, Frage an die Hauptsitzung offen · bei 1280 px mit halber
+  Leiste und 140 % brechen die Aktionen in zwei Reihen (gemessen: höchstens zwei, nichts abgeschnitten) · die alte App (`index.html`/QC) ist nicht angefasst,
+  `md5sum` beider gleich.
