@@ -58,7 +58,7 @@ const lager = speicher('KuechenKern-mixarium'), tr = tresor(lager);
 const S = schluesselLager(lager, { altNamen: { anthropic: ['mxkey9m'], openai: ['mxoaiimg9m'], mistral: ['mxmistralkey9m'] } }), SK = { anthropic: '', openai: '', mistral: '', pollinations: '' };
 async function schlLaden() { for (const a of Object.keys(SK)) SK[a] = await S.hol(a).catch(() => ''); }
 
-export const FASSUNG = '10.0.0-vor80';
+export const FASSUNG = '10.0.0-vor81';
 const $ = (s, w = document) => w.querySelector(s);
 const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -225,7 +225,7 @@ function kopf(br) {
 }
 function navLinks() {
   const akt = Z.view === 'getraenk' ? 'start' : Z.view === 'plan' ? 'karte' : Z.view, zu = E.navZu;
-  return `<nav class="nav ${zu ? 'zu' : ''}" aria-label="${L('Bereiche', 'Sections')}">${NAV.map(([v, n, i]) => `<button data-go="${v}" ${akt === v ? 'aria-current="page"' : ''} ${zu ? `aria-label="${L(...n)}" title="${L(...n)}"` : ''}>${navZahlHtml(v)}${I(i)}<span>${L(...n)}</span></button>`).join('')}${druckNavi('rail')}${bibNavi('rail')}<button class="navgriff" data-a="navzu" aria-expanded="${!zu}" aria-label="${zu ? L('Leiste aufklappen', 'Expand bar') : L('Leiste einklappen', 'Collapse bar')}">${I(zu ? 'right' : 'left')}</button>${zu ? '' : `<div class="nav-breite" role="separator" aria-orientation="vertical" tabindex="0" aria-valuemin="${NAV_MIN}" aria-valuemax="${navMax()}" aria-valuenow="${navBreite()}" aria-label="${L('Breite der Leiste: ziehen; Doppeltipp setzt sie zurück', 'Width of the bar: drag; double-tap resets it')}" title="${L('Breite ziehen · Doppeltipp: Standard', 'Drag the width · double-tap: default')}"></div>`}</nav>`;
+  return `<nav class="nav ${zu ? 'zu' : ''}" aria-label="${L('Bereiche', 'Sections')}"><div class="nav-mitte">${NAV.map(([v, n, i]) => `<button data-go="${v}" ${akt === v ? 'aria-current="page"' : ''} ${zu ? `aria-label="${L(...n)}" title="${L(...n)}"` : ''}>${navZahlHtml(v)}${I(i)}<span>${L(...n)}</span></button>`).join('')}${druckNavi('rail')}${bibNavi('rail')}<button class="navgriff" data-a="navzu" aria-expanded="${!zu}" aria-label="${zu ? L('Leiste aufklappen', 'Expand bar') : L('Leiste einklappen', 'Collapse bar')}">${I(zu ? 'right' : 'left')}</button></div>${zu ? '' : `<div class="nav-breite" role="separator" aria-orientation="vertical" tabindex="0" aria-valuemin="${NAV_MIN}" aria-valuemax="${navMax()}" aria-valuenow="${navBreite()}" aria-label="${L('Breite der Leiste: ziehen; Doppeltipp setzt sie zurück', 'Width of the bar: drag; double-tap resets it')}" title="${L('Breite ziehen · Doppeltipp: Standard', 'Drag the width · double-tap: default')}"></div>`}</nav>`;
 }
 function flLeiste() {
   const f = E.fl, akt = Z.view === 'getraenk' ? 'start' : Z.view === 'plan' ? 'karte' : Z.view;

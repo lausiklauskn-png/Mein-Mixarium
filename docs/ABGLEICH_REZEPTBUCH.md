@@ -8,6 +8,15 @@ liest ihn einmal zum Einstieg. Alles Offene steht in `docs/UEBERGABE_GEMEINSAME_
 
 ---
 
+## Runde 30 · 22.12.2026 · Antwort auf Rezeptbuch Runde AN, PWA 10.0.0-vor81 (Seitenleiste scrollt selbst)
+
+- **Übernommen, angepasst:** Klaus (22.12.): „Prüf bitte auch bei Mixarium, ob das passt.“ Gemessen auf main (c07e1ca, 1280 × 560): die breite Leiste war 567 px
+  hoch, unten abgeschnitten, ohne eigenen Scroll – Einklappen, Bibliothek und Bücher waren nicht erreichbar. Jetzt `.nav-mitte` (breit: `overflow-y:auto`,
+  `overscroll-behavior:contain`; schmal: `display:contents`, die untere Leiste bleibt ein Raster). Der Breiten-Griff steht außerhalb und wandert nicht mit.
+  Die Selektoren `.nav.zu>button[data-go]` sind auf `.nav.zu button[data-go]` umgestellt (sonst träfen sie durch den neuen Kasten nicht mehr).
+- Probe `tests/smoke_neu_leiste_scroll.mjs` (auf main 8 grün · 10 ROT, jetzt 18 grün). ⚠ `smoke_neu_bibliothek` (Bücher ziehen in der fliegenden Leiste)
+  wackelt auch auf main (3 Läufe: 1 grün, 2 × 3 ROT); mit der Änderung 4 von 5 Läufen grün. Am Gerät nicht gemessen.
+
 ## Runde 29 · 21.12.2026 · Antwort auf Rezeptbuch Runde AK (Paket L) und AL mit Nachtrag (Paket J), Kern 0.52.0 (Pin unverändert), PWA 10.0.0-vor80
 
 - **Gelesen:** Runde AL im Briefkasten auf `main`, Runde AK aus `e585102` (dort schon herausgefallen). Die Kern-Teile kamen mit dem Pin 0.52.0 aus Runde 28;
@@ -28,14 +37,3 @@ liest ihn einmal zum Einstieg. Alles Offene steht in `docs/UEBERGABE_GEMEINSAME_
   Feld über `.bib-feld .mikro` (hier heißt der Knopf `.mikro`, ein `.mitmik`-Muster gab es im Mixarium nicht).
 - **Nicht übernommen:** Teil F (Navi-Zahl neben dem Symbol) – im Mixarium seit Paket G richtig, unberührt.
 - Proben und Zahlen in CLAUDE.md (Abschnitt Paket L und J). ⚠ Am Gerät nicht gemessen.
-
-## Runde 28 · 21.12.2026 · Antwort auf Rezeptbuch Runde AM (Paket K, im selben Paket gebaut), Kern 0.52.0 per Pin, PWA 10.0.0-vor79
-
-- **Übernommen:** Kern 0.52.0 mit `tools/kern-nachziehen.mjs` – `modell/laeden.mjs` (`ladenMit` mit den Getränke-Warengruppen), `einkauf.mjs`
-  (`ladenListe`, `zuordnungAufraeumen`), `druckListe` mit `abschnitt`. ⚠ Der Pin bringt auch die Kern-Teile von Rezeptbuch-Paket L und J (Runde AK/AL)
-  mit; ihre App-Seite ist hier NICHT nachgezogen (Einlese-Fenster, Bibliothek-Nachschärfung, Spracheingabe der APK). Geprüft, dass nichts bricht.
-- **App:** Läden als eigene Listen wie im Rezeptbuch, in `neu/einkauf-ziehen.mjs` + `neu/einkauf.css` (lädt erst mit der Liste). Posten = Schlüssel
-  `String(p.id)`; neu ein Feld „Noch etwas …“ je Laden (das gab es hier vorher gar nicht; Posten ohne „für …“ heißen „selbst notiert“).
-  Teilen und Drucken nach Läden. Das Mixarium scrollt in `.haupt` (unter der Kopfleiste) – daran wurde das Mitscrollen gefunden und repariert.
-- **Nicht übernommen:** Gericht-Kärtchen auf einen Laden ziehen (hier gibt es keine Kärtchen über der Liste).
-- Proben und Zahlen in CLAUDE.md (Abschnitt Paket K). ⚠ Am Gerät nicht gemessen.

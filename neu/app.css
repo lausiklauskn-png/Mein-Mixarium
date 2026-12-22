@@ -212,15 +212,21 @@ h1,h2,h3,p{margin:0}
 .mx .sprachzeile.uebersetzt{color:var(--ink)}
 /* Leiste einklappbar: Symbole bleiben sichtbar */
 .mx .nav{position:relative}
+/* Klaus 22.12.2026: die Seitenleiste scrollt selbst, statt unten abgeschnitten zu sein; der Breiten-Griff bleibt draußen und steht still.
+   Schmal ist der Mittelteil unsichtbar (display:contents), die untere Leiste bleibt ein Raster wie bisher. */
+.mx .nav-mitte{display:contents}
+.mx.breit .nav{display:flex;flex-direction:column;min-height:0;overflow:visible}
+.mx.breit .nav-mitte{display:grid;grid-auto-rows:min-content;gap:4px;align-content:start;flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;margin:0 -12px;padding:0 12px 4px;scrollbar-width:thin}
+.mx.breit .nav.zu .nav-mitte{margin:0 -10px;padding:0 10px 4px}
 .mx .navgriff{position:absolute;left:50%;top:-15px;transform:translateX(-50%);width:44px;height:22px;border-radius:12px 12px 0 0;background:color-mix(in srgb,var(--fl) 96%,transparent);border:1px solid var(--linie);border-bottom:0;display:grid;place-items:center;color:var(--muted)}
 .mx .navgriff .ico{width:16px;height:16px}
 .mx .nav.zu{padding:4px 6px 10px}
-.mx .nav.zu>button[data-go]{padding:6px 2px}
-.mx .nav.zu>button[data-go] span{display:none}
+.mx .nav.zu button[data-go]{padding:6px 2px}
+.mx .nav.zu button[data-go] span{display:none}
 .mx.breit .navgriff{position:static;transform:none;width:auto;height:auto;border:0;border-radius:12px;background:none;margin-top:12px;padding:10px 12px;display:flex;justify-content:flex-start}
 .mx.breit.navzu{grid-template-columns:68px 1fr}
 .mx.breit .nav.zu{padding:16px 10px}
-.mx.breit .nav.zu>button[data-go]{justify-content:center;padding:11px 0}
+.mx.breit .nav.zu button[data-go]{justify-content:center;padding:11px 0}
 .mx.breit .nav.zu .navgriff{justify-content:center}
 /* Nur dieses Getränk */
 .mx.breit.fokus{grid-template-columns:1fr}
@@ -305,7 +311,7 @@ h1,h2,h3,p{margin:0}
 .mx.breit .nav{background:linear-gradient(180deg,color-mix(in srgb,var(--k3) 55%,transparent),color-mix(in srgb,var(--k1) 25%,transparent))}
 .mx.breit.dunkel .nav{background:linear-gradient(180deg,color-mix(in srgb,var(--pa) 16%,#0a1124),#0a1124)}
 .mx.breit .nav button{padding:8px 10px;font-size:13.5px}
-.mx.breit .nav.zu>button[data-go]{padding:8px 0}
+.mx.breit .nav.zu button[data-go]{padding:8px 0}
 .mx .fakt{padding:4px 9px;font-size:12.5px;border-radius:8px}
 .mx .fakt .ico{width:15px;height:15px}
 .mx .portion{padding:5px 6px 5px 12px;border-radius:12px}
@@ -1083,8 +1089,8 @@ h1,h2,h3,p{margin:0}
 .mx .nav button,.mx .fl-knoepfe button{position:relative}
 .mx .nzahl{position:absolute;left:2px;top:2px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--akz);color:var(--bg);font-size:10px;font-weight:700;line-height:16px;text-align:center;font-variant-numeric:tabular-nums;pointer-events:none}
 .mx .nav button[aria-current=page] .nzahl{background:var(--ink);color:var(--fl)}
-.mx .nav.zu>button[data-go] span.nzahl{display:block}
-.mx .nav.zu>button[data-go] .nzahl{left:auto;right:2px;top:1px}
+.mx .nav.zu button[data-go] span.nzahl{display:block}
+.mx .nav.zu button[data-go] .nzahl{left:auto;right:2px;top:1px}
 /* Bild entsteht (Klaus 26.11.): drei kreisende Punkte, Text, geschätzte Prozent; außerhalb der Seite, oben in der Mitte */
 #bild-arbeit{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translate(-50%,-140%);z-index:99999;display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:999px;background:rgba(14,22,44,.9);color:#fff;font:600 13px/1.2 system-ui,sans-serif;box-shadow:0 6px 22px rgba(0,0,0,.25);pointer-events:none;opacity:0;transition:transform .25s ease,opacity .25s ease}
 #bild-arbeit.an{transform:translate(-50%,0);opacity:1}
@@ -1305,8 +1311,8 @@ body.nav-breit-zieht{cursor:col-resize;-webkit-user-select:none;user-select:none
 .mx .dr-k .ico{width:15px;height:15px;flex:none}
 .mx .dr-k span{min-width:0;overflow-wrap:anywhere}
 /* Paket G: Zahl-Pillen sitzen nicht auf dem Symbol – offen rechts neben dem Wort (wie im Rezeptbuch), eingeklappt klein in der Ecke, neben dem Symbol */
-.mx.breit .nav:not(.zu)>button[data-go] .nzahl,.mx .fl-knoepfe button .nzahl{position:static;order:9;margin-left:auto;flex:none}
-.mx .nav.zu>button[data-go] .nzahl{left:auto;right:-7px;top:-3px;min-width:14px;height:14px;line-height:14px;font-size:9px;padding:0 3px}
+.mx.breit .nav:not(.zu) button[data-go] .nzahl,.mx .fl-knoepfe button .nzahl{position:static;order:9;margin-left:auto;flex:none}
+.mx .nav.zu button[data-go] .nzahl{left:auto;right:-7px;top:-3px;min-width:14px;height:14px;line-height:14px;font-size:9px;padding:0 3px}
 /* Paket G: Erste Schritte – kein Text über den Kachelrand, nichts abgeschnitten, in keiner Sprache */
 .mx .erste-k{min-width:0;white-space:normal;overflow:visible}
 .mx .erste-k span,.mx .erste-k strong,.mx .erste-k small{min-width:0;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto}

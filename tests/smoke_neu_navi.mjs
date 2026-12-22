@@ -134,12 +134,12 @@ try {
       const schneidet = (a, c) => a.left < c.right - 0.5 && c.left < a.right - 0.5 && a.top < c.bottom - 0.5 && c.top < a.bottom - 0.5;
       return { name: b.dataset.go, zahl: b.querySelector('.nzahl').textContent, ueberSymbol: schneidet(z, i), rechtsVomWort: ws ? z.left >= ws.right - 0.5 : null, imRahmen: z.left >= nav.left - 0.5 && z.right <= nav.right + 0.5 && z.top >= nav.top - 0.5, w: Math.round(z.width), h: Math.round(z.height) }; }), sel);
     let p = await seite({ breite: 1280 }); await daten(p);
-    let m = await mess(p, '.nav > button[data-go]');
+    let m = await mess(p, '.nav button[data-go]');
     ok(m.length >= 3, 'Selbst-Riegel: offen tragen mindestens drei Knöpfe eine Zahl', JSON.stringify(m.map((x) => x.name + ':' + x.zahl)));
     ok(m.every((x) => !x.ueberSymbol), 'offen: keine Zahl liegt auf ihrem Symbol', JSON.stringify(m.filter((x) => x.ueberSymbol)));
     ok(m.every((x) => x.rechtsVomWort), 'offen: die Zahl steht rechts neben dem Wort', JSON.stringify(m.filter((x) => !x.rechtsVomWort)));
     await p.evaluate(() => { window.__mixarium.einstellungen.navZu = true; window.__mixarium.zeichne(); }); await warte(300);
-    m = await mess(p, '.nav > button[data-go]');
+    m = await mess(p, '.nav button[data-go]');
     ok(m.length >= 3, 'Selbst-Riegel: eingeklappt tragen mindestens drei Knöpfe eine Zahl', String(m.length));
     ok(m.every((x) => !x.ueberSymbol), 'eingeklappt: keine Zahl liegt auf ihrem Symbol', JSON.stringify(m.filter((x) => x.ueberSymbol)));
     ok(m.every((x) => x.imRahmen), 'eingeklappt: die Zahl bleibt in der Leiste (nicht abgeschnitten)', JSON.stringify(m.filter((x) => !x.imRahmen)));
