@@ -1953,3 +1953,10 @@ Wie Mein Rezeptbuch 0.35.0 (L) und 0.36.0/0.37.0 (J mit Nachtrag); die Kern-Teil
   einlesen – 3 Ge…“; die Zahl steht auch im zweiten Knopf) · die APK kennt das Plugin erst nach dem Neubau (eine ältere APK:
   kein Gerät, kein Google, ohne Whisper-Stufe kein Mikrofon) · `.mikro` im Namensfeld nur, wo es einen Weg gibt (`SR.moeglich()`) · die alte App
   (`index.html`/QC) ist nicht angefasst, `md5sum` beider gleich.
+
+## ↕ Die Seitenleiste scrollt selbst (Klaus 22.12.2026, PWA 10.0.0-vor81)
+
+Gegenstück zu Mein Rezeptbuch 0.38.1. Klaus: die linke Navi-Leiste ließ sich nicht scrollen, „prüf bitte auch bei Mixarium“. Gemessen auf main (1280 × 560):
+die breite Leiste war 567 px hoch, unten abgeschnitten, ohne eigenen Scroll. Jetzt steht der Inhalt in `.nav-mitte` (breit `overflow-y:auto`,
+`overscroll-behavior:contain`, schmal `display:contents`); der Breiten-Griff bleibt außerhalb. `.nav.zu>button[data-go]` → `.nav.zu button[data-go]`.
+Probe `tests/smoke_neu_leiste_scroll.mjs` 18 grün (auf main 8 grün · 10 ROT). ⚠ Am Gerät nicht gemessen; `smoke_neu_bibliothek` wackelt auch auf main.
