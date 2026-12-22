@@ -1,7 +1,7 @@
 /* Mein Mixarium (neu) – Offline-Speicher. Die Hülle liegt im Cache; geholt wird aus dem Cache und im Hintergrund erneuert.
    Beispielpakete (../beispiele/*.json) werden NICHT vorab geladen: Netz nur auf Knopfdruck. */
-const FASSUNG = 'mixarium-neu-10.0.0-vor83';
-const HUELLE = ['./', './index.html', './app.css?v=10.0.0-vor83', './app.mjs?v=10.0.0-vor83', './manifest.webmanifest',
+const FASSUNG = 'mixarium-neu-10.0.83';
+const HUELLE = ['./', './index.html', './app.css?v=10.0.83', './app.mjs?v=10.0.83', './manifest.webmanifest',
   './getraenke-symbole.mjs', './platzbild.mjs', './alt.mjs', './zusatz.mjs', './spracherkennung.mjs', './tresor-ordner.mjs', './bibliothek.mjs', './kosten.mjs', './einkauf-ziehen.mjs', './einkauf.css', './handbuch.mjs', './navi-seite.mjs',
   './sprachen/es.mjs', './sprachen/fr.mjs', './sprachen/it.mjs', './sprachen/pt.mjs', './sprachen/ru.mjs', './sprachen/zh.mjs',
   '../kern/sprachen/es.mjs', '../kern/sprachen/fr.mjs', '../kern/sprachen/it.mjs', '../kern/sprachen/pt.mjs', '../kern/sprachen/ru.mjs', '../kern/sprachen/zh.mjs',

@@ -35,6 +35,7 @@ const FAELLE = [
   { teil: 'SU', name: 'unten: Namen fehlen', datei: CSS, alt: '.mx.breit.nav-u .nav button[data-go]{white-space:nowrap}', neu: '.mx.breit.nav-u .nav button[data-go]{white-space:nowrap}.mx.breit.nav-u .nav button[data-go] span:not(.nzahl){display:none}', rot: 'eine Zeile, Symbol und Name' },
   // SG · Griff wie in der Familienakte (Runde 4b, vor83)
   { teil: 'SG', name: 'Ziehen öffnet statt zu verschieben', datei: APP, alt: "clearTimeout(flZug.uhr); flZug.art = 'rand'; }", neu: "clearTimeout(flZug.uhr); flZug = null; Z.flAuf = true; zeichne(); return; }", rot: 'nach oben ziehen verschiebt' },
+  { teil: 'SG', name: 'Griff gleitet nicht (nur der Langdruck-Weg zieht)', datei: APP, alt: "E.fl.oben = Math.round(Math.min(92, Math.max(8, flZug.oben0 + d * 100)) * 10) / 10; flZug.el.style[u ? 'left' : 'top'] = E.fl.oben + '%'; return; }", neu: 'return; }', rot: 'gleitet sofort mit' },
   { teil: 'SG', name: 'Lage nicht gemerkt', datei: APP, alt: '  flGezogen = Date.now(); einstSichern(); zeichne(); };', neu: '  flGezogen = Date.now(); zeichne(); };', rot: 'nach dem Neuladen steht der Griff' },
   { teil: 'SG', name: 'kein Andocken', datei: APP, alt: 'if (weg < FL_ANDOCKEN) E.fl.oben = flWerk();', neu: 'if (false) E.fl.oben = flWerk();', rot: 'angedockt' },
   { teil: 'SG', name: 'Berührung macht nicht größer', datei: CSS, alt: '.mx .fl-griff[data-nah],.mx .fl-griff[data-fasst]{width:18px;height:96px}', neu: '.mx .fl-griff[data-nah]{width:18px;height:96px}', rot: 'Finger auf dem Griff macht ihn' },

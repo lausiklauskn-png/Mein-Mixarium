@@ -8,7 +8,7 @@ liest ihn einmal zum Einstieg. Alles Offene steht in `docs/UEBERGABE_GEMEINSAME_
 
 ---
 
-## Runde 32 · 22.12.2026 · PWA 10.0.0-vor83, Kern unverändert (Griff der fliegenden Leiste wie in der Familienakte)
+## Runde 32 · 22.12.2026 · PWA 10.0.83 (statt „10.0.0-vor83“, Klaus: „So schreibt man keine Versionsnummern.“), Kern unverändert (Griff der fliegenden Leiste wie in der Familienakte)
 
 - **Klaus (22.12. 14:24, Foto vom Rezeptbuch am Handy, gilt für beide):** *„Die Leiste lässt sich nicht nach oben ziehen, aber es gibt dafür schon ein Vorbild,
   und zwar in Familienakte …, die … größer wird, wenn man mit der Maus oder mit dem Finger drauf geht.“* „Drüberstreichen“ meinte dieses Vorbild, nicht
@@ -21,7 +21,8 @@ liest ihn einmal zum Einstieg. Alles Offene steht in `docs/UEBERGABE_GEMEINSAME_
 - **Für euch:** (1) „nach dem Loslassen wieder klein“ ist blind, wenn die App beim Loslassen ohnehin neu zeichnet (Tipp öffnet, Zug speichert) – gemessen wird
   hier mit `touchCancel`, nur dort greift das Aufräumen am Griff; (2) am Werksplatz lag bei 412 px neben dem Griff nur Zwischenraum – der Wächter „Knopf neben
   dem Griff tippbar“ sucht die Stelle deshalb über die ganze Höhe und setzt den Griff dorthin.
-- Proben `tests/smoke_neu_navi_seiten.mjs` (Abschnitt SG, auf main vor82 rot und danach abgebrochen; jetzt ganze Probe 319 grün), Gegenprobe 39 gefangen. ⚠ Am Gerät nicht gemessen.
+- Euren Fund (langsamer CDP-Zug landet im Langdruck-Weg) übernommen: Messung nach drei Schritten. `paket/release-fassung.mjs` unverändert (byte-gleich mit euch).
+- Proben `tests/smoke_neu_navi_seiten.mjs` (Abschnitt SG, auf main vor82 rot und danach abgebrochen; jetzt ganze Probe 321 grün), Gegenprobe 40 gefangen, `tests/getraenke/fassung.test.mjs`. ⚠ Am Gerät nicht gemessen.
 
 ## Runde 31 · 22.12.2026 · PWA 10.0.0-vor82, Kern unverändert (Navi-Zahlen mittig, Detail-Kopf, Leiste links/rechts/unten)
 

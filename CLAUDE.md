@@ -1997,7 +1997,7 @@ Mein Rezeptbuch (dort zusätzlich oben).
   Leiste und 140 % brechen die Aktionen in zwei Reihen (gemessen: höchstens zwei, nichts abgeschnitten) · die alte App (`index.html`/QC) ist nicht angefasst,
   `md5sum` beider gleich.
 
-## ✋ Griff der fliegenden Leiste wie in der Familienakte (Klaus 22.12.2026, Runde 4b, PWA 10.0.0-vor83)
+## ✋ Griff der fliegenden Leiste wie in der Familienakte (Klaus 22.12.2026, Runde 4b, PWA 10.0.83)
 
 Klaus (Foto vom Rezeptbuch am Handy, gilt für beide Apps): *„Die Leiste lässt sich nicht nach oben ziehen, aber es gibt dafür schon ein Vorbild, und zwar in
 Familienakte. Der Button, die Navi-Leiste, die … größer wird, wenn man mit der Maus oder mit dem Finger drauf geht.“* „Drüberstreichen öffnet“ aus vor82 war
@@ -2011,11 +2011,19 @@ useFangzone), abgestimmt mit der Rezeptbuch-Sitzung.
 - **Fangzone** 44 px (wächst mit der Schrift) nur, wo nichts Bedienbares darunter liegt; `touchstart` dort nicht passiv mit `preventDefault` (kein Scrollen),
   Tipp ohne Bewegung öffnet. Der Rand-Wisch bleibt, beginnt aber weder auf dem Griff noch in der Fangzone.
 - **Eingeklappte Seitenleiste (breit):** Maus nah oder Finger drauf → Symbole 1,25× (`transform` an der `.ico`, die Spalte bleibt gleich breit).
-- Proben: `tests/smoke_neu_navi_seiten.mjs` **319 grün · 0 ROT** (Abschnitt `SG`; auf main vor82 rot beim ersten Zug und danach abgebrochen) · Gegenprobe
-  **39 gefangen · 0 · 0 · 0** · `npm test` 272 · Nachbarn grün (navi 55, bibliothek 60, pwa 101, menue 62, leiste_scroll 18, erste 19, zusatz 92,
+- Proben: `tests/smoke_neu_navi_seiten.mjs` **321 grün · 0 ROT** (Abschnitt `SG`; auf main vor82 rot beim ersten Zug und danach abgebrochen) · Gegenprobe
+  **40 gefangen · 0 · 0 · 0** · `npm test` 276 · Nachbarn grün (navi 55, bibliothek 60, pwa 101, menue 62, leiste_scroll 18, erste 19, zusatz 92,
   sprachen 88; ansicht wie main 2 ROT) · Sprach-Schlüssel 0 fehlen.
 - ⚠ **Eigener Fund in der Probe:** „nach dem Loslassen wieder klein“ ist blind, wenn die App beim Loslassen ohnehin neu zeichnet – gemessen wird mit
   `touchCancel`. Bei 412 px lag am Werksplatz neben dem Griff nur Zwischenraum; der Wächter „Knopf daneben tippbar“ sucht die Stelle über die ganze Höhe.
+  Fund der Rezeptbuch-Sitzung übernommen: ein CDP-Zug, der länger als 450 ms dauert, landet im Langdruck-Weg (der rechts entlang dasselbe Ergebnis gibt) –
+  gemessen wird deshalb nach drei Schritten (< 400 ms), dass der Griff schon gleitet; Gegenprobe-Fall „Griff gleitet nicht“.
+- **Versionsnummer X.Y.Z (Klaus 22.12.2026 zu „Pro 10.0.0-vor82“: „So schreibt man keine Versionsnummern.“):** die Schreibweise **„10.0.0-vorNN“ ist
+  ersetzt**, die Fassung heißt jetzt **10.0.83** wie Release-Tag, APK und Setup (`FASSUNG`, `neu/sw.js`, `?v=` in `neu/index.html`; die nächste heißt
+  10.0.84). `paket/release-fassung.mjs` (byte-gleich mit Mein Rezeptbuch) bleibt unverändert: X.Y.Z → Release X.Y.Z, versionCode 10000083 > 10000082 –
+  das Update von 10.0.82 gilt als neuer. Probe `tests/getraenke/fassung.test.mjs` (X.Y.Z, alle Stellen gleich, nirgends „-vor“, neuer als 10.0.0-vor82,
+  nicht kleiner als `origin/main`); von Hand gegengeprüft mit `10.0.0-vor84`, einem `?v=…-vor83` und `10.0.81` – jedes Mal rot. In `smoke_neu_ansicht`
+  erwartet die Pro-Zeile X.Y.Z (benannt ersetzt). Alte Kommentare mit „ab 10.0.0-vorNN“ bleiben als Geschichte stehen.
 - **Lighthouse Handy** (gzip-Server, je 5 Läufe abwechselnd, Median, vorher `origin/main` 7d27ef8): Runde 1 **80 → 80**, LCP 5214 → 5361 ms; Runde 2 **80 → 80**,
   LCP 5425 → 5263 ms; über beide Runden gleichauf (Spannen 5211–5518 gegen 5218–5447). 576 → 578 KiB.
 - ⚠ **Benannte Grenzen:** am Gerät nicht gemessen (Finger über CDP) · die alte App (`index.html`/QC) ist nicht angefasst, `md5sum` beider gleich.

@@ -278,7 +278,15 @@ try {
       await zu(); let q = await griff(); const basis = q;
       ok(q && !(await auf()), `SG · ${b} px: Selbst-Riegel – die fliegende Leiste steht als Griff am rechten Rand`, JSON.stringify(q));
       /* Ziehen verschiebt am Rand entlang, öffnet nicht */
-      await zug(linie(q.x, q.y, q.x, q.y - 150, 12)); let n = await griff();
+      /* nach drei Schritten (unter 400 ms, vor dem Langdruck) muss der Griff schon gleiten – sonst fängt der Langdruck-Weg einen langsamen Zug auf und
+         ein Fehler am Gleiten bliebe grün (Fund der Rezeptbuch-Sitzung) */
+      { const l = linie(q.x, q.y, q.x, q.y - 150, 12), t0 = Date.now(); await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [l[0]] });
+        for (const p of l.slice(1, 4)) await c.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [p] });
+        const mitte = await g.evaluate(() => { const e = document.querySelector('.mx .fl-griff'); if (!e) return { y: null, frei: false, weg: true }; return { y: Math.round(e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2), frei: !!document.querySelector('.mx .fl-leiste.zieht') }; }), dt = Date.now() - t0;
+        ok(dt < 400 && !mitte.weg && !mitte.frei && q.y - mitte.y >= 20, `SG · ${b} px: der Griff gleitet sofort mit (nach drei Schritten, ${dt} ms, nicht im Langdruck-Weg)`, `${q.y} → ${mitte.y}${mitte.frei ? ' frei' : ''}${mitte.weg ? ' (kein Griff mehr – die Leiste ging auf)' : ''}`);
+        for (const p of l.slice(4)) { await c.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [p] }); await warte(16); }
+        await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await warte(700); }
+      let n = await griff();
       ok(n && Math.abs((q.y - n.y) - 150) <= 12 && Math.abs(n.x - q.x) <= 2 && !(await auf()), `SG · ${b} px: mit dem Finger nach oben ziehen verschiebt den Griff am Rand entlang (öffnet nicht)`, `${q.y} → ${n?.y}`);
       const gemerkt = await g.evaluate(() => window.__mixarium.einstellungen.fl.oben);
       await warte(300); await g.reload(); await g.waitForSelector('.karte'); await warte(700); const nr = await griff();
