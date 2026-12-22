@@ -1405,23 +1405,5 @@ body.nav-zieht{cursor:grabbing;-webkit-user-select:none;user-select:none}
 /* Runde 4c (Klaus 22.12.2026, wie Mein Rezeptbuch 0.40.0): bei „passt zu …“ der Hinweis auf „KI prüft“ unter den Treffern der Bedeutungssuche */
 .mx .sinn-hinweis{display:flex;align-items:flex-start;gap:7px;margin:10px 2px 4px;font-size:13px;line-height:1.4;color:var(--muted)}
 .mx .sinn-hinweis .ico{width:16px;height:16px;flex:none;margin-top:1px;color:var(--akz)}
-/* Handbuch (Klaus 22.12.2026): Einleitung, Stichpunkte mit Vorschau und „Zeigen“; der rote Ring um die gezeigte Stelle liegt außerhalb der App */
-.mx .hb-einl{margin:0 0 6px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--akz) 9%,transparent)}
-.mx .hb-einl h3{margin:0 0 6px;font-size:15px}
-.mx .hb-einl ul,.mx .hb-liste{margin:0;padding:0 0 0 18px;font-size:14px;line-height:1.45}
-.mx .hb-einl li{margin:2px 0}
-.mx .hb-liste{padding:0 2px 10px 10px;list-style:none}
-.mx .hb-p{display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:10px}
-.mx .hb-p[data-hb]:hover,.mx .hb-p[data-hb]:focus-within{background:color-mix(in srgb,var(--akz) 10%,transparent)}
-.mx .hb-t{flex:1;min-width:0}
-.mx .hb-p:not([data-hb]) .hb-t::before,.mx .hb-p[data-hb] .hb-t::before{content:"•";color:var(--akz);margin-right:6px}
-.mx .hb-k{display:flex;gap:4px;flex:none}
-.mx .hb-bild,.mx .hb-zeig{min-height:34px;border:1px solid var(--linie);background:var(--bg);color:var(--ink);border-radius:10px;font:inherit;font-size:13px;cursor:pointer}
-.mx .hb-bild{width:36px;display:grid;place-items:center;padding:0}.mx .hb-bild svg{width:18px;height:18px;color:var(--akz)}
-.mx .hb-zeig{padding:0 10px;font-weight:600;color:var(--akz)}
-.hb-vor{position:fixed;z-index:300;width:240px;height:150px;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 8px 30px rgba(0,0,0,.35);border:2px solid #fff;pointer-events:none}
-.hb-vor[hidden]{display:none}
-.hb-vor img{width:100%;height:100%;object-fit:cover;display:block}
-.hb-ring{position:fixed;z-index:400;pointer-events:none;border:4px solid #e0201b;border-radius:16px;box-shadow:0 0 0 3px rgba(255,255,255,.85),0 0 18px 4px rgba(224,32,27,.55);animation:hb-puls 1s ease-in-out infinite}
-@keyframes hb-puls{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.08);opacity:.7}}
-@media (prefers-reduced-motion:reduce){.hb-ring{animation:none}}
+/* Handbuch: Fenster, Vorschau und Ring kommen aus dem Kern (HANDBUCH_CSS, kern/oberflaeche/handbuch.mjs); hier nur die Namen der Farben dieser App */
+.mx{--line:var(--linie);--mut:var(--muted)}
