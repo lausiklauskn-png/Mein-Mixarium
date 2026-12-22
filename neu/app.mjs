@@ -58,7 +58,7 @@ const lager = speicher('KuechenKern-mixarium'), tr = tresor(lager);
 const S = schluesselLager(lager, { altNamen: { anthropic: ['mxkey9m'], openai: ['mxoaiimg9m'], mistral: ['mxmistralkey9m'] } }), SK = { anthropic: '', openai: '', mistral: '', pollinations: '' };
 async function schlLaden() { for (const a of Object.keys(SK)) SK[a] = await S.hol(a).catch(() => ''); }
 
-export const FASSUNG = '10.0.0-vor82';
+export const FASSUNG = '10.0.0-vor83';
 const $ = (s, w = document) => w.querySelector(s);
 const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -2063,25 +2063,58 @@ document.addEventListener('touchend', (ev) => { if (!bw) return; const dx = ev.c
 let breitWar = null; addEventListener('resize', () => { if (breit() !== breitWar) { breitWar = breit(); zeichne(); } });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => zeichne());
 
-/* Fliegende Leiste ziehen: langer Druck oder Ziehen; rastet links, rechts (Höhe frei) oder unten (Stelle frei) ein. Wie Private Akte. */
+/* Griff der fliegenden Leiste wie in der Familienakte (Klaus 22.12.2026, Runde 4b: „Der Button, die Navi-Leiste, die … größer wird, wenn man mit der Maus
+   oder mit dem Finger drauf geht“; Vorbild app/fliegend.tsx: useVerschiebbar, useNahGross, useFangzone). Ein Tipp öffnet. Ziehen ab 6 px verschiebt den
+   Griff sofort am Rand entlang (unten: waagrecht); gemerkt in E.fl.oben, weniger als 24 px vom Werksplatz losgelassen = angedockt. Ein Langdruck (450 ms,
+   ohne Bewegung) setzt die Leiste wie bisher frei auf eine andere Seite. Ersetzt „ein Strich über den Griff öffnet“ (vor82): das war die falsch verstandene
+   Frage, gemeint war dieses Vorbild. */
+const FL_WERK = 64, flWerk = () => (E.fl.seite === 'u' ? 50 : FL_WERK), FL_SCHWELLE = 6, FL_ANDOCKEN = 24, FL_NAH = 40, FL_FANG = 44;
 let flZug = null, flGezogen = 0;
-document.addEventListener('pointerdown', (ev) => { const g = ev.target.closest && ev.target.closest('.fl-griff'); if (!g) return; flZug = { x: ev.clientX, y: ev.clientY, weit: false, el: g.closest('.fl-leiste'), uhr: setTimeout(() => { if (flZug) { flZug.weit = true; flZug.el.classList.add('zieht'); } }, 450) }; try { g.setPointerCapture(ev.pointerId); } catch (e) { /* geht auch ohne */ } });
-document.addEventListener('pointermove', (ev) => { if (!flZug) return; if (!flZug.weit && Math.hypot(ev.clientX - flZug.x, ev.clientY - flZug.y) < 10) return;
-  if (!flZug.weit && ev.pointerType !== 'mouse') { clearTimeout(flZug.uhr); flZug = null; flStreichAuf(); return; }   /* Klaus 22.12.2026: „Drüberstreichen öffnet“ – der Finger vor dem Langdruck öffnet; die Maus zieht wie bisher */
-  flZug.weit = true; const el = flZug.el; el.classList.add('zieht', 'frei'); el.classList.remove('links', 'unten'); const px = ev.clientX / innerWidth, py = ev.clientY / innerHeight; el.style.left = px * 100 + '%'; el.style.top = py * 100 + '%'; if (py > 0.86) { E.fl.seite = 'u'; E.fl.oben = Math.round(Math.min(92, Math.max(8, px * 100))); } else { E.fl.seite = px < 0.5 ? 'l' : 'r'; E.fl.oben = Math.round(Math.min(92, Math.max(8, py * 100))); } });
-const flLos = () => { if (!flZug) return; const w = flZug.weit; clearTimeout(flZug.uhr); flZug = null; if (w) { flGezogen = Date.now(); einstSichern(); zeichne(); } };
+const flGriff = () => $('.mx .fl-griff');
+function flZugStart(ev, g, fang) { const el = g.closest('.fl-leiste'); g.dataset.fasst = 'ja';
+  flZug = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, art: '?', el, g, fang, oben0: Number(E.fl.oben) || flWerk(), uhr: setTimeout(() => { if (flZug && flZug.art === '?') { flZug.art = 'frei'; el.classList.add('zieht'); } }, 450) };
+  try { g.setPointerCapture(ev.pointerId); } catch (e) { /* geht auch ohne */ } }
+document.addEventListener('pointerdown', (ev) => { const g = ev.target.closest && ev.target.closest('.fl-griff'); if (!g || (ev.pointerType === 'mouse' && ev.button !== 0)) return; flZugStart(ev, g, false); });
+document.addEventListener('pointermove', (ev) => { if (!flZug || ev.pointerId !== flZug.id) return;
+  if (flZug.art === '?') { if (Math.hypot(ev.clientX - flZug.x, ev.clientY - flZug.y) < FL_SCHWELLE) return; clearTimeout(flZug.uhr); flZug.art = 'rand'; }
+  if (flZug.art === 'rand') { const u = E.fl.seite === 'u', d = u ? (ev.clientX - flZug.x) / innerWidth : (ev.clientY - flZug.y) / innerHeight;
+    E.fl.oben = Math.round(Math.min(92, Math.max(8, flZug.oben0 + d * 100)) * 10) / 10; flZug.el.style[u ? 'left' : 'top'] = E.fl.oben + '%'; return; }
+  const el = flZug.el; el.classList.add('zieht', 'frei'); el.classList.remove('links', 'unten'); const px = ev.clientX / innerWidth, py = ev.clientY / innerHeight; el.style.left = px * 100 + '%'; el.style.top = py * 100 + '%'; if (py > 0.86) { E.fl.seite = 'u'; E.fl.oben = Math.round(Math.min(92, Math.max(8, px * 100))); } else { E.fl.seite = px < 0.5 ? 'l' : 'r'; E.fl.oben = Math.round(Math.min(92, Math.max(8, py * 100))); }
+});
+const flLos = (ev) => { if (!flZug || (ev && ev.pointerId !== flZug.id)) return; const z = flZug; flZug = null; clearTimeout(z.uhr); delete z.g.dataset.fasst;
+  if (z.art === '?') { if (z.fang && ev && ev.type === 'pointerup') { flGezogen = 0; Z.flAuf = true; Z.flPos = false; zeichne(); } return; }   /* Tipp: auf dem Griff macht das der Klick (fl-auf), in der Fangzone gibt es keinen Klick */
+  if (z.art === 'rand') { const u = E.fl.seite === 'u', weg = Math.abs(E.fl.oben - flWerk()) / 100 * (u ? innerWidth : innerHeight); if (weg < FL_ANDOCKEN) E.fl.oben = flWerk(); }
+  flGezogen = Date.now(); einstSichern(); zeichne(); };
 document.addEventListener('pointerup', flLos); document.addEventListener('pointercancel', flLos);
+/* Nah und gefasst (useNahGross): Maus oder Stift auf 40 px heran → data-nah, ein Finger fasst zu → data-fasst; das CSS macht den Griff ≈ 1,5× größer.
+   Dasselbe für die eingeklappte Seitenleiste am breiten Schirm (die Symbole wachsen, die Spalte bleibt gleich breit). */
+const flAbstand = (el, x, y) => { const r = el.getBoundingClientRect(); return Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom)); };
+document.addEventListener('pointermove', (ev) => { if (ev.pointerType === 'touch') return;
+  for (const el of [flGriff(), breit() && E.navZu ? $('.mx .nav.zu') : null]) if (el) { const jetzt = flAbstand(el, ev.clientX, ev.clientY) <= FL_NAH; if (jetzt !== (el.dataset.nah === 'ja')) { if (jetzt) el.dataset.nah = 'ja'; else delete el.dataset.nah; } } }, { passive: true });
+document.addEventListener('pointerdown', (ev) => { const n = breit() && ev.target.closest && ev.target.closest('.mx .nav.zu'); if (n) n.dataset.fasst = 'ja'; }, { capture: true, passive: true });
+const navLos = () => { const n = $('.mx .nav'); if (n) delete n.dataset.fasst; };
+document.addEventListener('pointerup', navLos, true); document.addEventListener('pointercancel', navLos, true);
+/* Fangzone (useFangzone): mindestens 44 × 44 px um den Griff (wächst mit der Schrift), aber nur, wo darunter nichts Bedienbares liegt – dort beginnt der Zug
+   am Griff, der Finger scrollt die Seite nicht, ein Tipp ohne Bewegung öffnet. Liegt ein Knopf, Link oder Feld darunter, geht der Tipp an ihn. */
+const FL_BEDIENBAR = 'button, a[href], input, textarea, select, summary, label, [role=button], [role=menuitem], [role=checkbox], [role=radio], [role=tab], [contenteditable=true], [tabindex]:not([tabindex="-1"])';
+function flInFang(x, y) { if (breit() || Z.flAuf) return null; const g = flGriff(); if (!g || !g.getClientRects().length) return null;
+  const r = g.getBoundingClientRect(), f = FL_FANG * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16, s = E.fl.seite;
+  if (s === 'u') { const w = Math.max(r.width, f), h = Math.max(r.height, f), l = r.left + r.width / 2 - w / 2, o = Math.min(r.top, r.bottom - h); return x >= l && x <= l + w && y >= o && y <= r.bottom ? g : null; }
+  const w = Math.max(r.width, f), h = Math.max(r.height, f), o = r.top + r.height / 2 - h / 2, l = s === 'l' ? r.left : Math.min(r.left, r.right - w), re = s === 'l' ? Math.max(r.right, r.left + w) : r.right;
+  return x >= l && x <= re && y >= o && y <= o + h ? g : null; }
+const flFrei = (t, g) => !!t && !g.contains(t) && !(t.closest && t.closest(FL_BEDIENBAR));
+document.addEventListener('pointerdown', (ev) => { if (flZug || (ev.pointerType === 'mouse' && ev.button !== 0)) return; const g = flInFang(ev.clientX, ev.clientY); if (g && flFrei(ev.target, g)) flZugStart(ev, g, true); }, true);
+document.addEventListener('touchstart', (ev) => { const t = ev.touches[0]; if (!t) return; const g = flInFang(t.clientX, t.clientY); if (g && flFrei(ev.target, g)) ev.preventDefault(); }, { capture: true, passive: false });
 document.addEventListener('contextmenu', (ev) => { if (ev.target.closest && ev.target.closest('.fl-griff')) ev.preventDefault(); });
-/* Drüberstreichen öffnet (Klaus 22.12.2026, Handy und Tablet-Teilansicht; wie Mein Rezeptbuch): ein Streichen über den Griff oder ein Wisch vom Rand
-   herein öffnet die Leiste ohne Tipp; Tippen geht weiter, der Langdruck verschiebt weiter. Der Rand ist nur ein 16-px-Streifen an der Seite der Leiste und
-   höchstens 120 px vom Griff entfernt; geht der Finger dort eher quer (am Rand entlang), ist es Scrollen und gibt auf. Touch-Ereignisse, passiv: das
-   Scrollen der Seite bleibt unberührt. */
+/* Wisch vom Rand herein öffnet (Klaus 22.12.2026, Handy und Tablet-Teilansicht; wie Mein Rezeptbuch): nur ein 16-px-Streifen an der Seite der Leiste,
+   höchstens 120 px vom Griff entfernt, nicht auf dem Griff und nicht in seiner Fangzone (dort verschiebt Ziehen den Griff); geht der Finger eher quer (am
+   Rand entlang), ist es Scrollen und gibt auf. Touch-Ereignisse, passiv: das Scrollen der Seite bleibt unberührt. */
 let fr = null;
 function flStreichAuf() { if (Z.flAuf || breit()) return; flGezogen = Date.now(); Z.flAuf = true; Z.flPos = false; zeichne(); }
 const flAmRand = (x, y) => { if (breit() || Z.flAuf || Z.view === 'mix') return false; const g = $('.mx .fl-griff'); if (!g) return false; const r = g.getBoundingClientRect(), s = E.fl.seite;
   if (s === 'u') return y >= innerHeight - 16 && Math.abs(x - (r.left + r.width / 2)) <= r.width / 2 + 120;
   return (s === 'l' ? x <= 16 : x >= innerWidth - 16) && Math.abs(y - (r.top + r.height / 2)) <= r.height / 2 + 120; };
-document.addEventListener('touchstart', (ev) => { const t = ev.touches[0]; fr = ev.touches.length === 1 && !(ev.target.closest && ev.target.closest('.fl-griff')) && flAmRand(t.clientX, t.clientY) ? { x: t.clientX, y: t.clientY } : null; }, { passive: true, capture: true });
+document.addEventListener('touchstart', (ev) => { const t = ev.touches[0]; fr = ev.touches.length === 1 && !(ev.target.closest && ev.target.closest('.fl-griff')) && !flInFang(t.clientX, t.clientY) && flAmRand(t.clientX, t.clientY) ? { x: t.clientX, y: t.clientY } : null; }, { passive: true, capture: true });
 document.addEventListener('touchmove', (ev) => { if (!fr) return; const t = ev.touches[0], dx = t.clientX - fr.x, dy = t.clientY - fr.y, s = E.fl.seite;
   const hinein = s === 'u' ? -dy : s === 'l' ? dx : -dx, quer = Math.abs(s === 'u' ? dx : dy);
   if (hinein >= 24 && hinein > quer * 1.5) { fr = null; flStreichAuf(); } else if (quer > 24 && quer > hinein) fr = null; }, { passive: true, capture: true });

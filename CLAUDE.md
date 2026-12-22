@@ -1996,3 +1996,26 @@ Mein Rezeptbuch (dort zusätzlich oben).
   Tab S6 · Streichen und Rand-Wisch nur über CDP-Touch, nicht am Gerät · bei 1280 px mit halber
   Leiste und 140 % brechen die Aktionen in zwei Reihen (gemessen: höchstens zwei, nichts abgeschnitten) · die alte App (`index.html`/QC) ist nicht angefasst,
   `md5sum` beider gleich.
+
+## ✋ Griff der fliegenden Leiste wie in der Familienakte (Klaus 22.12.2026, Runde 4b, PWA 10.0.0-vor83)
+
+Klaus (Foto vom Rezeptbuch am Handy, gilt für beide Apps): *„Die Leiste lässt sich nicht nach oben ziehen, aber es gibt dafür schon ein Vorbild, und zwar in
+Familienakte. Der Button, die Navi-Leiste, die … größer wird, wenn man mit der Maus oder mit dem Finger drauf geht.“* „Drüberstreichen öffnet“ aus vor82 war
+die falsch verstandene Frage: **benannt ersetzt** (Code und Probe). Vorbild `Meine-Familienakte@ca42808` `app/fliegend.tsx` (useVerschiebbar, useNahGross,
+useFangzone), abgestimmt mit der Rezeptbuch-Sitzung.
+- **Unter 1000 px:** Tipp öffnet. Ziehen ab 6 px verschiebt den Griff sofort am Rand entlang (unten waagrecht), Finger und Maus; gemerkt in `E.fl.oben`,
+  weniger als 24 px vom Werksplatz (64 %, unten 50 %) losgelassen = angedockt. Langdruck 450 ms ohne Bewegung setzt die Leiste wie bisher frei auf eine
+  andere Seite (zusätzlich zu den Pfeilen im Menü).
+- **Größer:** Maus/Stift ≤ 40 px → `data-nah`, Finger → `data-fasst` (beim Loslassen/Abbruch weg); Griff 12×64 → 18×96, unten 64×12 → 96×18, über Breite
+  und Höhe (nicht `scale`), `transition .12s`, reduced-motion ohne Übergang.
+- **Fangzone** 44 px (wächst mit der Schrift) nur, wo nichts Bedienbares darunter liegt; `touchstart` dort nicht passiv mit `preventDefault` (kein Scrollen),
+  Tipp ohne Bewegung öffnet. Der Rand-Wisch bleibt, beginnt aber weder auf dem Griff noch in der Fangzone.
+- **Eingeklappte Seitenleiste (breit):** Maus nah oder Finger drauf → Symbole 1,25× (`transform` an der `.ico`, die Spalte bleibt gleich breit).
+- Proben: `tests/smoke_neu_navi_seiten.mjs` **319 grün · 0 ROT** (Abschnitt `SG`; auf main vor82 rot beim ersten Zug und danach abgebrochen) · Gegenprobe
+  **39 gefangen · 0 · 0 · 0** · `npm test` 272 · Nachbarn grün (navi 55, bibliothek 60, pwa 101, menue 62, leiste_scroll 18, erste 19, zusatz 92,
+  sprachen 88; ansicht wie main 2 ROT) · Sprach-Schlüssel 0 fehlen.
+- ⚠ **Eigener Fund in der Probe:** „nach dem Loslassen wieder klein“ ist blind, wenn die App beim Loslassen ohnehin neu zeichnet – gemessen wird mit
+  `touchCancel`. Bei 412 px lag am Werksplatz neben dem Griff nur Zwischenraum; der Wächter „Knopf daneben tippbar“ sucht die Stelle über die ganze Höhe.
+- **Lighthouse Handy** (gzip-Server, je 5 Läufe abwechselnd, Median, vorher `origin/main` 7d27ef8): Runde 1 **80 → 80**, LCP 5214 → 5361 ms; Runde 2 **80 → 80**,
+  LCP 5425 → 5263 ms; über beide Runden gleichauf (Spannen 5211–5518 gegen 5218–5447). 576 → 578 KiB.
+- ⚠ **Benannte Grenzen:** am Gerät nicht gemessen (Finger über CDP) · die alte App (`index.html`/QC) ist nicht angefasst, `md5sum` beider gleich.

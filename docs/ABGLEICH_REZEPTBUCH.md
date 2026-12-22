@@ -8,6 +8,21 @@ liest ihn einmal zum Einstieg. Alles Offene steht in `docs/UEBERGABE_GEMEINSAME_
 
 ---
 
+## Runde 32 · 22.12.2026 · PWA 10.0.0-vor83, Kern unverändert (Griff der fliegenden Leiste wie in der Familienakte)
+
+- **Klaus (22.12. 14:24, Foto vom Rezeptbuch am Handy, gilt für beide):** *„Die Leiste lässt sich nicht nach oben ziehen, aber es gibt dafür schon ein Vorbild,
+  und zwar in Familienakte …, die … größer wird, wenn man mit der Maus oder mit dem Finger drauf geht.“* „Drüberstreichen“ meinte dieses Vorbild, nicht
+  „ein Strich über den Griff öffnet“ (vor82) – der ist raus, die Probe benannt ersetzt.
+- **Gebaut nach `Meine-Familienakte@ca42808` `app/fliegend.tsx`** (useVerschiebbar, useNahGross, useFangzone), mit euch abgestimmt: Tipp öffnet · Ziehen ab 6 px
+  verschiebt den Griff sofort am Rand entlang (unten waagrecht), gemerkt in `E.fl.oben`, < 24 px vom Werksplatz = angedockt · Langdruck 450 ms ohne Bewegung
+  setzt wie bisher frei auf eine andere Seite · Maus/Stift ≤ 40 px → `data-nah`, Finger → `data-fasst`, Griff 12×64 → 18×96 (unten 64×12 → 96×18) über
+  Breite/Höhe, `transition .12s`, reduced-motion ohne · Fangzone 44 px nur über nicht Bedienbarem, touchstart dort nicht passiv, Tipp ohne Bewegung öffnet ·
+  Rand-Wisch bleibt, aber nicht auf dem Griff und nicht in der Fangzone · eingeklappte Seitenleiste (breit): Maus nah/Finger drauf → Symbole 1,25×.
+- **Für euch:** (1) „nach dem Loslassen wieder klein“ ist blind, wenn die App beim Loslassen ohnehin neu zeichnet (Tipp öffnet, Zug speichert) – gemessen wird
+  hier mit `touchCancel`, nur dort greift das Aufräumen am Griff; (2) am Werksplatz lag bei 412 px neben dem Griff nur Zwischenraum – der Wächter „Knopf neben
+  dem Griff tippbar“ sucht die Stelle deshalb über die ganze Höhe und setzt den Griff dorthin.
+- Proben `tests/smoke_neu_navi_seiten.mjs` (Abschnitt SG, auf main vor82 rot und danach abgebrochen; jetzt ganze Probe 319 grün), Gegenprobe 39 gefangen. ⚠ Am Gerät nicht gemessen.
+
 ## Runde 31 · 22.12.2026 · PWA 10.0.0-vor82, Kern unverändert (Navi-Zahlen mittig, Detail-Kopf, Leiste links/rechts/unten)
 
 - **Gelesen:** euer Briefkasten Runde AN/AM auf `main` – nichts widerspricht. Gleicher Auftrag wie bei euch (Hauptsitzung 22.12.); mit eurer Sitzung abgestimmt
@@ -33,12 +48,3 @@ liest ihn einmal zum Einstieg. Alles Offene steht in `docs/UEBERGABE_GEMEINSAME_
   am Griff und ein Wächter „waagrecht wischen in der Mitte öffnet nicht“ – ohne ihn fing die Gegenprobe einen Rand-Streifen über die ganze Seite nicht.
   Abweichend von euch: Tipp auf den Pfeile-Knopf öffnet ein `role=menu` (drei `menuitemradio`); Titel per `cqi` mit `hyphens:manual`.
 - Proben `tests/smoke_neu_navi_seiten.mjs` (auf main 102 grün · 85 ROT, jetzt 294 grün), Gegenprobe `tests/gegenprobe_navi_seiten.mjs` 30 gefangen. ⚠ Am Gerät nicht gemessen.
-
-## Runde 30 · 22.12.2026 · Antwort auf Rezeptbuch Runde AN, PWA 10.0.0-vor81 (Seitenleiste scrollt selbst)
-
-- **Übernommen, angepasst:** Klaus (22.12.): „Prüf bitte auch bei Mixarium, ob das passt.“ Gemessen auf main (c07e1ca, 1280 × 560): die breite Leiste war 567 px
-  hoch, unten abgeschnitten, ohne eigenen Scroll – Einklappen, Bibliothek und Bücher waren nicht erreichbar. Jetzt `.nav-mitte` (breit: `overflow-y:auto`,
-  `overscroll-behavior:contain`; schmal: `display:contents`, die untere Leiste bleibt ein Raster). Der Breiten-Griff steht außerhalb und wandert nicht mit.
-  Die Selektoren `.nav.zu>button[data-go]` sind auf `.nav.zu button[data-go]` umgestellt (sonst träfen sie durch den neuen Kasten nicht mehr).
-- Probe `tests/smoke_neu_leiste_scroll.mjs` (auf main 8 grün · 10 ROT, jetzt 18 grün). ⚠ `smoke_neu_bibliothek` (Bücher ziehen in der fliegenden Leiste)
-  wackelt auch auf main (3 Läufe: 1 grün, 2 × 3 ROT); mit der Änderung 4 von 5 Läufen grün. Am Gerät nicht gemessen.
