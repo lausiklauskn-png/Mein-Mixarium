@@ -91,6 +91,7 @@ export default {
   'Die Sinn-Suche ließ sich nicht laden.': 'Не удалось загрузить поиск по смыслу.',
   'Modell sucht …': 'Модель ищет …',
   'Modell lädt …': 'Модель загружается …',
+  'Mikrofon startet …': 'Микрофон запускается …',
   'sucht nach Bedeutung …': 'ищем по смыслу …',
   'Sinn-Suche wird vorbereitet (beim ersten Mal lädt das Sprachmodell) …': 'Поиск по смыслу готовится (в первый раз загружается языковая модель) …',
   'Nach Wort nichts gefunden · {0} nach Bedeutung': 'По словам ничего · по смыслу: {0}',

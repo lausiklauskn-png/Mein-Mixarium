@@ -91,6 +91,7 @@ export default {
   'Die Sinn-Suche ließ sich nicht laden.': 'La recherche par le sens n’a pas pu être chargée.',
   'Modell sucht …': 'Le modèle cherche …',
   'Modell lädt …': 'Le modèle se charge …',
+  'Mikrofon startet …': 'Le microphone démarre …',
   'sucht nach Bedeutung …': 'recherche par le sens …',
   'Sinn-Suche wird vorbereitet (beim ersten Mal lädt das Sprachmodell) …': 'Préparation de la recherche par le sens (le modèle de langue se charge la première fois) …',
   'Nach Wort nichts gefunden · {0} nach Bedeutung': 'Rien par mot · {0} par le sens',

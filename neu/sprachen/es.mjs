@@ -91,6 +91,7 @@ export default {
   'Die Sinn-Suche ließ sich nicht laden.': 'No se pudo cargar la búsqueda por significado.',
   'Modell sucht …': 'El modelo busca …',
   'Modell lädt …': 'El modelo se carga …',
+  'Mikrofon startet …': 'El micrófono se está iniciando …',
   'sucht nach Bedeutung …': 'buscando por significado …',
   'Sinn-Suche wird vorbereitet (beim ersten Mal lädt das Sprachmodell) …': 'Preparando la búsqueda por significado (la primera vez se carga el modelo de lenguaje) …',
   'Nach Wort nichts gefunden · {0} nach Bedeutung': 'Nada por palabra · {0} por significado',
