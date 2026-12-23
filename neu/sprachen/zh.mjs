@@ -91,6 +91,7 @@ export default {
   'Die Sinn-Suche ließ sich nicht laden.': '无法加载语义搜索。',
   'Modell sucht …': '模型正在搜索 …',
   'Modell lädt …': '模型正在加载 …',
+  'Mikrofon startet …': '麦克风正在启动 …',
   'sucht nach Bedeutung …': '正在按含义搜索 …',
   'Sinn-Suche wird vorbereitet (beim ersten Mal lädt das Sprachmodell) …': '正在准备语义搜索（首次使用会加载语言模型） …',
   'Nach Wort nichts gefunden · {0} nach Bedeutung': '按词未找到 · 按含义 {0} 个',

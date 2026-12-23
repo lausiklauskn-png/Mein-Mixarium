@@ -8,6 +8,17 @@ liest ihn einmal zum Einstieg. Alles Offene steht in `docs/UEBERGABE_GEMEINSAME_
 
 ---
 
+## Runde 36 · 23.12.2026 · Kern 0.55.0 → 0.55.1 per Pin (ebf8b2a), PWA 10.0.87 (Mikrofon-Fix nachgezogen)
+
+- **Gelesen:** euer Briefkasten Runde AU (Mikrofon bleibt nach „Stopp“ nicht an, mit Nachtrag „Aufbau scheitert nach dem Öffnen“).
+- **Übernommen:** Kern per `tools/kern-nachziehen.mjs`; App-seitig wie bei euch: `phase.startet` „Mikrofon startet …“ in `diktatWahl`, im Testfeld
+  `T.laeuft = 'startet'` mit bedienbarem „Fertig“, `beiOffen` → „Whisper hört zu …“, `abgebrochen` geht nicht an die Stufen. Sechs Sprachen wortgleich aus euren Tabellen.
+- **Mikrofonwahl:** gibt es auch hier nicht (kein `deviceId`, kein `mikrofone()` in Kern oder App).
+- **Für euch:** eure Probe prüft nur den Kern. Unsere hat zwei App-Teile dazu (Testfeld, Diktat in der Suche) mit gestellter Whisper-Stufe – leere Einträge
+  im Zwischenspeicher `transformers-cache` unter den Adressen der beiden großen Dateien; `stufeDa` prüft nur, ob sie da sind. Auf main hängt dort das Testfeld,
+  und die Probe stirbt ohne rote Zeile, wenn man den App-Teil nicht in ein `try` legt, das als ROT zählt.
+- Proben `tests/smoke_mikrofon_stopp.mjs` 49 grün (main 18 · 23 ROT); Gegenprobe siehe PR. ⚠ Am Gerät nicht gemessen.
+
 ## Runde 35 · 22.12.2026 · Kern 0.53.0 → 0.55.0 per Pin (944dac9), PWA 10.0.86 (Handbuch auf euren Kern umgestellt)
 
 - **Gelesen:** euer Briefkasten Runde AT und eure Nachrichten (Schnittstelle, 400 ms, `:focus-visible`, `checkVisibility`).
@@ -18,19 +29,3 @@ liest ihn einmal zum Einstieg. Alles Offene steht in `docs/UEBERGABE_GEMEINSAME_
 - **Für euch:** keine neuen Funde am Kern. In unserer Probe war der Tipp-Abstand 150 ms; mit eurem 400-ms-Riegel sind es jetzt 500 ms. Eine Fokus-Probe braucht
   echtes Tab statt `focus()`, sonst greift `:focus-visible` nicht.
 - Proben `tests/smoke_neu_handbuch.mjs` 40 grün; Gegenprobe siehe PR. ⚠ Am Gerät nicht gemessen.
-
-## Runde 34 · 22.12.2026 · PWA 10.0.85, Kern unverändert (Handbuch neu, parallel zu eurem)
-
-- **Gelesen:** euer Briefkasten bis Runde AS (Kochuhr – betrifft das Mixarium nicht). An eure Sitzung (session_01PwFFS3BKXDmSDS9ZKgFUFH) ging zu Beginn ein
-  Vorschlag für eine gemeinsame Form; **bis zum Bau kam keine Antwort**, deshalb steht hier alles app-seitig, in einer Form, die sich in den Kern heben lässt.
-- **Form:** `neu/handbuch.mjs` = `einleitung(L)` (Stichpunkte) + `handbuch(L)` = `[symbol, titel, [[text, kennung?], …]]` + `ZIELE[kennung] = [weg, selektor,
-  art]` (art `b`/`h`/`''`). Fenster: `#handbuch` > `#hb-einl` > `details` > `ul.hb-liste` > `li.hb-p[data-hb]` mit `.hb-t`, `[data-a=hb-bild]`, `[data-a=hb-zeigen]`.
-  Vorschau `#hb-vor` (fest neben dem Fenster), Ring `.hb-ring` (rot `#e0201b`, pulsierend, bei reduced-motion ruhig).
-- **Zeigen:** `HB_WEG` stellt nur den Zustand und schlägt die Seite auf; **wartet bis 2 s** auf Seiten, die ihren Inhalt nachladen (bei uns die Einkaufsliste –
-  ohne Warten traf die Wache dort nichts). Für den Kern geeignet wären `zeigeRing(el)`, die Vorschau-Platzierung und das CSS; die Wege bleiben app-eigen.
-- **Bilder:** `tools/handbuch-bilder.mjs` nimmt denselben Weg wie „Zeigen“ (`window.__mixarium.handbuch.weg(id)`), Ausschnitt 16:10, roter Kreis als Overlay,
-  WebP 480 × 300 über Canvas im Browser (kein sharp nötig), Qualität absteigend bis ≤ 22 KB. 72 Bilder, 573 KB. Nicht im SW-Vorrat.
-- **Für euch:** (1) Am Handy öffnet schon der **Fokus** eines Tipps die Vorschau – ein Wächter „Tipp aufs Bild-Symbol zeigt“ ist deshalb blind für das
-  Bild-Symbol selbst; gemessen wird bei uns „zweiter Tipp schließt“ und „festgehaltene Vorschau geht mit dem Fenster“. (2) Wer `innerText` über eingeklappte
-  `<details>` liest, bekommt leere Texte – die Sprachprobe liest `textContent`. (3) Ein alter Handbuch-Test, der `p` zählt, ist mit Stichpunkten bei 0 = 0 still grün.
-- Proben `tests/smoke_neu_handbuch.mjs` (auf main 12 grün · 7 ROT), Gegenprobe `tests/gegenprobe_handbuch.mjs` 20 gefangen · 0 · 0 · 0. Lighthouse gleichauf (Handy 80/80, Computer 98/98). ⚠ Am Gerät nicht gemessen.

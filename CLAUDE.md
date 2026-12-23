@@ -2106,3 +2106,29 @@ Mit Mein Rezeptbuch #603 abgestimmt; Kern per Pin `944dac9` (`node tools/kern-na
   sinn_vollbild 28, leiste_scroll 18, einkauf_laeden 35, bibliothek 60). Bilder neu gebaut (72, 573 KB; 34 Dateien geändert, u. a. die Fassung im Kopf).
 - **Lighthouse** (gzip lokal, je 5 Läufe abwechselnd, Median, vorher `origin/main` b60f7c9): Handy **80 → 80**, LCP 5365 → 5367 ms, 580 → 579 KiB; Computer
   **98 → 98**, LCP 1181 → 1181 ms; Barrierefreiheit 100; kein Handbuch-Baustein beim Start. ⚠ Am Gerät nicht gemessen. Alte App nicht angefasst, md5 gleich.
+
+## 🎙 Mikrofon bleibt nach „Stopp“ nicht an (23.12.2026, PWA 10.0.87, Kern 0.55.1 wie Mein Rezeptbuch 0.42.1)
+
+Fund der Workflow-Hauptsitzung (im Rezeptbuch #605): Diktat „Auf dem Gerät“ (Whisper) – wer „Stopp“ tippte, bevor `getUserMedia` fertig war (Erlaubnis-Abfrage,
+Sprachwechsel), bekam das Mikrofon danach trotzdem geöffnet, und es schloss nie; die Aufnahme-Zusage hing.
+- **Kern 0.55.1** per Pin (`ebf8b2a`, `node tools/kern-nachziehen.mjs ../Mein-Rezeptbuch`): früher Stopp endet sofort mit `{ abgebrochen: true }`, ein spät
+  aufgehendes Mikrofon wird beim Eintreffen geschlossen, nur eine Aufnahme zugleich, `beiOffen()`; `geraetErkennung` meldet die Phase `startet` bis zum
+  Mikrofon; scheitert der Aufbau nach dem Öffnen, wird das Mikrofon geschlossen und der Fehler gemeldet.
+- **App** (`neu/spracherkennung.mjs`): Diktat zeigt in der Phase `startet` „Mikrofon startet …“ unter dem Feld (`diktatWahl`, `phase.startet`); im Testfeld
+  `T.laeuft = 'startet'` mit bedienbarem „Fertig“, `beiOffen` schaltet auf „Whisper hört zu …“, ein Ergebnis mit `abgebrochen` geht nicht an die Stufen.
+  „Mikrofon startet …“ in sechs Sprachen (maschinell, wortgleich aus den Tabellen des Rezeptbuchs).
+- **Keine Mikrofonwahl:** weder Kern noch App kennen `deviceId` oder `mikrofone()` – der Fall „Stopp während der Wahl“ entfällt hier.
+- Proben: `tests/smoke_mikrofon_stopp.mjs` **49 grün · 0 ROT** (Teile 1–6 Kern wie im Rezeptbuch, 7 Testfeld und 8 Diktat in der App, mit gestellter
+  Whisper-Stufe „Klein“ und gestelltem `getUserMedia` mit 1,5 s Verzögerung); auf main **18 grün · 23 ROT**. Gegenprobe `tests/gegenprobe_mikrofon_stopp.mjs`
+  (Kern-Fälle aus dem Rezeptbuch + 6 App-Fälle, Wegwerf-Kopie, `NUR_ANKER=1`, `NUR_FALL=…`): **15 gefangen · 0 durchgerutscht · 0 aus falschem Grund · 0 tote Anker**.
+  `npm test` 276 · Sprach-Schlüssel 0 fehlen · Nachbarn grün: sprache_geraet 28, spracherkennung 22 (ohne Modell), sprachen 88, pwa 101, menue 62, handbuch 40.
+- ⚠ **Eigene Funde in der Probe:** (1) auf main hing das Testfeld nach dem frühen Stopp, die Probe starb an einem Zeitlimit statt an einer roten Zeile –
+  Teil 7/8 steht deshalb in einem `try`, der als ROT zählt, und zwar schon ab dem App-Start; (2) die erste Gegenprobe-Kopie trug nicht alles, was `neu/`
+  lädt (`getraenke`, `ausgaben`, `beispiele`) – die App startete nicht, und ein App-Fall stand als „nicht gefangen“ da. Die Gegenprobe zählt einen Lauf
+  ohne Schlusszeile jetzt als „aus falschem Grund“. (3) „nichts an Whisper“ hat einen Selbst-Riegel: nach einer echten Aufnahme springt der Zähler an.
+- **Lighthouse** (gzip-Server im selben Prozess, ohne Cache-Kopfzeilen, `/Mein-Mixarium/neu/index.html`, je 5 Läufe abwechselnd, Median; vorher = `origin/main`
+  175f2a1): Handy drei Runden **80 → 79 · 80 → 79 · 79 → 80**, LCP 5366 → 5379 · 5357 → 5363 · 5357 → 5354 ms (Spannen überlappen jedes Mal), CLS 0,
+  579 → 580 KiB; Computer **98 → 98**, LCP 1159 → 1194 ms (Spannen 1058–1185 / 1187–1202). Gleichauf; der Punkt am Handy liegt an der Rundungsgrenze.
+  ⚠ Eigener Fund beim Messen: mit `execFileSync` blockierte das Messskript seinen eigenen Server – Lighthouse lief ins Leere; jetzt asynchron.
+- ⚠ **Benannte Grenzen:** am Gerät nicht gemessen · Whisper rechnet in der Probe nicht (die Stufe ist gestellt) · die Handbuch-Bilder zeigen weiter
+  „10.0.86“ im Kopf (nicht neu gebaut) · die alte App (`index.html`/QC) ist nicht angefasst, `md5sum` beider gleich.
