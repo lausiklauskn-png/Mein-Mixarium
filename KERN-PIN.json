@@ -1,7 +1,8 @@
 {
  "quelle": "lausiklauskn-png/Mein-Rezeptbuch",
- "zweig": "main",
- "commit": "ebf8b2a87ca5fd50c02bcfe54c4102ebbdd25859",
- "datum": "2026-12-23T08:07:03+00:00",
- "fassung": "0.55.1"
+ "zweig": "claude/sinn-auch-mit-wort",
+ "commit": "738c8cdbb49b76333fd697cbd31ec1c536f5dc12",
+ "datum": "2026-12-25T15:08:49+00:00",
+ "fassung": "0.55.1",
+ "hinweis": "Entwurf R7 (Mein-Rezeptbuch Draft #606): vor dem Merge auf den main-Commit des Rezeptbuchs nachziehen"
 }

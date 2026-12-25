@@ -235,7 +235,10 @@ console.log('Sinn-Suche: Modul 04 echt, Modul 03 (Sprachmodell) nachgestellt');
   pruefe('geladen werden genau Modul 03 und 04, sonst nichts aus sbkim/', geladen.length === 2 && geladen.some((x) => x.startsWith('03_')) && geladen.some((x) => x.startsWith('04_')), geladen.join(','));
   pruefe('die Statuszeile sagt, dass nach Wort nichts gefunden wurde und wie viele nach Bedeutung', /Nach Wort nichts gefunden · \d+ nach Bedeutung/.test(await q.locator('#sinn-status').innerText()));
   await q.fill('#suche', 'gurke'); await q.waitForTimeout(900);
-  pruefe('findet die Wortsuche etwas, wird nicht nach Bedeutung gesucht (Klaus 24.11.): kein zweiter Block, keine Statuszeile mit „Bedeutung“', await q.locator('.karten:not(#sinn-treffer) .karte', { hasText: 'Gurken' }).count() === 1 && await q.locator('#sinn-treffer').count() === 0 && !/Bedeutung/.test(await q.locator('#sinn-status').innerText().catch(() => '')));
+  /* Benannt ersetzt (Auftrag R7, Klaus 25.12.2026): bis dahin hieß es „findet die Wortsuche etwas, wird nicht nach Bedeutung gesucht (Klaus 24.11.)“.
+     Jetzt läuft die Bedeutungssuche mit geladenem Modell auch neben Worttreffern; ein Worttreffer steht dabei nie ein zweites Mal da. */
+  await q.waitForFunction(() => /nach Wort · /.test(document.getElementById('sinn-status')?.textContent || ''), null, { timeout: 8000 }).catch(() => {});
+  pruefe('findet die Wortsuche etwas, steht der Gurken-Spritz genau einmal da (nicht noch einmal bei der Bedeutung), die Statuszeile nennt beides', await q.locator('.karte', { hasText: 'Gurken' }).count() === 1 && await q.locator('#wort-treffer .karte', { hasText: 'Gurken' }).count() === 1 && /^\d+ nach Wort · /.test(await q.locator('#sinn-status').innerText().catch(() => '')), await q.locator('#sinn-status').innerText().catch(() => ''));
   await q.reload(); await q.waitForSelector('.mx'); await ruhe(q);
   pruefe('die Sinn-Suche bleibt nach dem Neuladen eingeschaltet', await q.locator('[data-a=sinn][aria-pressed=true]').count() === 1);
   await q.click('[data-a=sinn]'); await ruhe(q); pruefe('ausschalten: Schalter aus', await q.locator('[data-a=sinn][aria-pressed=true]').count() === 0);
