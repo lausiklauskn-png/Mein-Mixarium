@@ -2213,3 +2213,22 @@ Klaus' Befund betraf die **Rezeptbuch-APK 0.43.0**: dort war beim Einschalten ke
   - In Teil 1 heißt die Zusicherung jetzt „dieselben Elemente“ statt „erstes Element“.
   - Gegenprobe `sinn_wort` mit **9 gefangen · 0 · 0 · 0**. Benannte Grenze: `E.sinn` in `wortFolge` und das Zurücksetzen von `sem.fuer` decken einander.
 - **Nicht gebaut:** „Aus und An verwerfen den Index“. Der Grund ist derselbe wie im Rezeptbuch: Die Probe kann ihn nicht unterscheiden. Hier war er schon gebaut und ist wieder entfernt.
+
+## 💾 Vektoren der Sinn-Suche überleben den Neustart (Klaus 26.12.2026: „Es muss funktionieren.“, wie Mein Rezeptbuch c04ffd0)
+
+Bauregel für alle Apps: `Mein-Rezeptbuch/docs/BAUREGEL_VEKTOREN_NACHLESEN.md`.
+- **Kern `kern/suche/vektorspeicher.mjs`** (Pin `c04ffd0`): IndexedDB `KuechenKern-vektoren-mixarium`, Fingerabdruck SHA-256, `MODELL_KENNUNG`, Abgleich nur des Unterschieds, blockweise gespeichert.
+- **App:** `sinn-lesen.mjs` bekommt `vektorDb`, `semLauf` ruft `semBereit({ suche: true })` auf.
+  - Ist alles aktuell, lädt kein Modell und es gibt keinen Ladebalken, nur „Sinn-Suche bereit · 13 Getränke gelesen“.
+  - Gibt es einen Unterschied, steht dort „n neue/geänderte Getränke werden gelesen“.
+  - Bei neuer Kennung: „Neues Sprachmodell – alle Getränke werden einmal neu gelesen“.
+  - Bei vollem Speicher sagt die App es einmal.
+- **Sicherung und Tresor tragen die Vektoren nicht.**
+- **Proben:**
+  - `tests/smoke_neu_vektoren.mjs` **39 grün · 0 ROT**. Der Abgleich von 2800 gestellten Einträgen dauerte **253 ms**.
+  - Teil K (Abbruch mitten im Lesen) läuft hier nicht: 13 Getränke sind weniger als ein Block von 25. Gedeckt ist er im Rezeptbuch.
+  - Gegenprobe `tests/gegenprobe_vektoren.mjs` (nur App-Fälle): **9 gefangen · 0 · 0 · 0**.
+    ⚠ Der erste Lauf meldete 8 · 1 durchgerutscht. Die älteren Proben schalten die Sinn-Suche über den Schalter ein; das füllt jetzt schon den Vektorspeicher, und der Start hatte nichts mehr zu lesen. `smoke_neu_sinn_lesen` leert den Speicher deshalb vor dem Neustart.
+  - Voll gefahren: `gegenprobe_sinn_lesen` 19, `sinn_wort` 9, `sinn_vollbild` 16, je gefangen · 0 · 0 · 0.
+  - `npm test` 276 · 0. Nachbarn grün: sinn_lesen 43, sinn_wort 31, sinn_vollbild 28, pwa 101, zusatz 92.
+- ⚠ **Grenze:** Am Gerät ist nichts gemessen.

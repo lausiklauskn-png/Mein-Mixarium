@@ -57,6 +57,8 @@ async function seite({ art = 'gut', ms = 0, ordner = false, sinn = true, cache =
   if (cache) await p.evaluate(CACHE_FUELLEN);
   if (sinn) {   /* einschalten (wird gespeichert), dann mit der gewünschten Art von Modul 03 neu laden */
     await einschalten(p); await warteAuf(p, () => window.__mixarium.einstellungen.sinn === true); await warte(800);
+    /* das Einschalten hat schon gelesen und im Vektorspeicher abgelegt: leeren, damit der Start so beginnt, wie der Teil es verlangt */
+    await p.evaluate(() => new Promise((ja) => { const d = indexedDB.deleteDatabase('KuechenKern-vektoren-mixarium'); d.onsuccess = d.onerror = d.onblocked = () => ja(); }));
     await p.unroute(/\/sbkim\/03_embedding\.js/); await p.route(/\/sbkim\/03_embedding\.js/, (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: M03(art, ms) }));
     p.draussen.length = 0; await p.reload(); await p.waitForSelector('.karte', { timeout: 30000 });
   }

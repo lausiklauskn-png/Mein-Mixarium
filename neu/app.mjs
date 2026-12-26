@@ -348,7 +348,7 @@ const W = wartenEinrichten(document);
    Sinn-Suche gebraucht wird. */
 let semMod = null;
 const semUi = () => (semMod ||= import('./sinn-lesen.mjs').then((m) => m.sinnLesen({ L, sem, W, SR, melde, semStatus, an: () => !!E.sinn, liste: () => A.getraenke.filter(G.istSichtbar).map(sicht),
-  katName: katNameVon, frist: semFrist, erneut: () => TUN['sinn-erneut'](), frischNachFehler: semFrischNachFehler })).catch((f) => { semMod = null; throw f; }));
+  katName: katNameVon, frist: semFrist, erneut: () => TUN['sinn-erneut'](), frischNachFehler: semFrischNachFehler, vektorDb: 'KuechenKern-vektoren-mixarium' })).catch((f) => { semMod = null; throw f; }));
 const semBereit = (o) => semUi().then((u) => u.bereit(o));
 function semVorbereiten() { semUi().then((u) => u.vorbereiten()).catch(() => melde(L('Die Sinn-Suche ließ sich nicht laden.', 'The meaning search could not be loaded.'))); }
 const semBeimStart = () => semUi().then((u) => u.beimStart()).catch(() => {});
@@ -375,7 +375,7 @@ async function semLauf(f) {
   sem.laeuft = true; const da = !!sem.korpus?.length;   /* ein leerer Index gilt nie als geladen (Klaus 26.12.2026) */
   denkt('#suche', da ? L('Modell sucht …', 'Model is searching …') : L('Modell lädt …', 'Model is loading …')); semStatus(da ? L('sucht nach Bedeutung …', 'searching by meaning …') : L('Sinn-Suche wird vorbereitet (beim ersten Mal lädt das Sprachmodell) …', 'Preparing meaning search (the language model loads the first time) …'));
   try {
-    const c = await semBereit(); if (Z.suche.trim().toLowerCase() !== f) return;
+    const c = await semBereit({ suche: true }); if (Z.suche.trim().toLowerCase() !== f) return;
     sem.nochmal = 0; sem.erneut = false;
     const st = await semMitFrist(sucheBedeutungStufen(window.SbkimMatch, f, c, { ohne: sichtbar().map((r) => r.uid) })); sem.ids = st.oben; sem.weniger = st.weniger; sem.kos = st.kos; sem.fuer = f; if (Z.suche.trim().toLowerCase() !== f) return;
     const nWort = sichtbar().length, dazu = semTreffer().length, rest = semWeniger().length;
