@@ -94,7 +94,7 @@ export default {
   'Das Sprachmodell im Ordner „KI-Modelle“ ging nicht. Es wird neu aus dem Netz geladen; der Ordner bleibt, wie er ist.': 'Языковая модель в папке «KI-Modelle» не сработала. Она загружается заново; папка остаётся без изменений.',
   'Sprachmodell wird neu geladen: {0} von {1} MB': 'Языковая модель загружается заново: {0} из {1} МБ',
   'Sinn-Suche bereit · {0} Getränke gelesen': 'Поиск по смыслу готов · прочитано напитков: {0}',
-  'Sinn-Suche bereit': 'Поиск по смыслу готов',
+  'Die Suche nach Bedeutung kam nicht zum Ende. Die Wortsuche läuft weiter.': 'Поиск по смыслу не завершился. Поиск по словам продолжает работать.',
   'Die Sinn-Suche ließ sich nicht laden.': 'Не удалось загрузить поиск по смыслу.',
   'Modell sucht …': 'Модель ищет …',
   'Modell lädt …': 'Модель загружается …',

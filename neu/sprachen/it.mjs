@@ -94,7 +94,7 @@ export default {
   'Das Sprachmodell im Ordner „KI-Modelle“ ging nicht. Es wird neu aus dem Netz geladen; der Ordner bleibt, wie er ist.': 'Il modello linguistico nella cartella «KI-Modelle» non ha funzionato. Viene scaricato di nuovo; la cartella resta com’è.',
   'Sprachmodell wird neu geladen: {0} von {1} MB': 'Nuovo download del modello linguistico: {0} di {1} MB',
   'Sinn-Suche bereit · {0} Getränke gelesen': 'Ricerca per significato pronta · {0} bevande lette',
-  'Sinn-Suche bereit': 'Ricerca per significato pronta',
+  'Die Suche nach Bedeutung kam nicht zum Ende. Die Wortsuche läuft weiter.': 'La ricerca per significato non si è conclusa. La ricerca per parola continua a funzionare.',
   'Die Sinn-Suche ließ sich nicht laden.': 'Non è stato possibile caricare la ricerca per significato.',
   'Modell sucht …': 'Il modello cerca …',
   'Modell lädt …': 'Il modello si carica …',

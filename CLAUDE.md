@@ -2172,7 +2172,7 @@ Klaus' Befund betraf die **Rezeptbuch-APK 0.43.0**: dort war beim Einschalten ke
   - Für das Sprach-Werkzeug muss es `const { L, … } = c;` heißen, mit L zuerst.
   - Die sieben neuen Texte sind in sechs Sprachen maschinell übersetzt, dazu „{0} nicht lesbar“.
 - **Kern-Pin:**
-  - `KERN-PIN.json` zeigt auf den **Entwurfs-Commit** `a525be1` im Rezeptbuch, Zweig `claude/sinn-lesen-sichtbar`. Das Werkzeug schreibt dort immer „main“.
+  - `KERN-PIN.json` zeigt auf den **Entwurfs-Commit** `ae9731e` im Rezeptbuch, Zweig `claude/sinn-lesen-sichtbar`. Das Werkzeug schreibt dort immer „main“.
   - ⚠ Vor dem Merge den Pin auf main umstellen: `node tools/kern-nachziehen.mjs <Klon auf main>`.
 - **Proben:** `tests/smoke_neu_sinn_lesen.mjs` mit fünf Teilen, Modul 03 und 04 gestellt: **32 grün · 0 ROT**.
   - Auf main: Teil 1 1 · 8, Teil 2 0 · 7, Teil 3 2 · 3, Teil 5 3 · 1; Teil 4 ist grün, weil dort nichts geschieht.
@@ -2185,3 +2185,20 @@ Klaus' Befund betraf die **Rezeptbuch-APK 0.43.0**: dort war beim Einschalten ke
   - am Gerät nichts;
   - die Ursache in Klaus' Rezeptbuch-APK ist nicht belegt;
   - transformers.js kann beim Lesen nach dem Start aus dem Netz kommen, das Modell nicht.
+
+### Nachtrag R8 (Klaus 26.12.2026): leerer Index, Frist, Zahl, „Weniger passend“ bei Worttreffern
+
+- Wie im Rezeptbuch, Kern-Pin `ae9731e`. Einzelheiten und Messwerte stehen in dessen CLAUDE.md.
+- Ein leerer Index gilt nie als bereit (`sem.korpus?.length`).
+- Jede Suche endet nach `SEM_SUCHFRIST` = 30 s mit einer Meldung.
+- „bereit“ kommt immer mit Zahl.
+- Der Hinweis auf „KI prüft“ bei „passt zu“ steht auch ohne Treffer.
+- **„Weniger passend“ bei Worttreffern:** nur Einträge ab `SINN_BODEN` = 0,80, höchstens `SINN_WENIGER_WORT` = 5 (Kern). Gemessen an den 13 Getränken, vorher → jetzt: mango 9 → 2, ananas 8 → 2, heiß 11 → 4, zitrone 8 → 0, minze 12 → 1.
+  - **Ersetzt** ist „füllt auf (9 = 13 − 2 − 2)“ in `smoke_neu_sinn_wort`.
+- **Folge, gemessen:** Oben und unten standen schon nach Kosinus. Die Worttreffer stehen in der Folge des Bestands, etwa bei „ananas“: 0,8413 · 0,833 · 0,816 · 0,8376. Daran ist nichts geändert; die Frage liegt bei Klaus.
+- **Proben:**
+  - `smoke_neu_sinn_lesen` **43 grün · 0 ROT**. Die Teile 6–8 sind auf main rot: 0 · 5, 1 · 2, 1 · 2.
+  - Gegenproben, voll gefahren: `sinn_lesen` 19, `sinn_wort` 7, `sinn_vollbild` 16, je gefangen · 0 · 0 · 0.
+  - ⚠ Nach meinem ersten Commit hatte `gegenprobe_sinn_vollbild` **vier tote Anker**, weil Code nach `neu/sinn-lesen.mjs` gewandert war. Jetzt sind sie nachgezogen.
+  - „der Kern lässt Worttreffer unten stehen“ ist seit R8 nur noch ein Fall des Kern-Tests im Rezeptbuch.
+  - `npm test` 276 · 0. Nachbarn grün: sinn_wort 21, sinn_vollbild 28, pwa 101, zusatz 92.

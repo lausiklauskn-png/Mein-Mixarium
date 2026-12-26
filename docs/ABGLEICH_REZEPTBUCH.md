@@ -8,14 +8,16 @@ liest ihn einmal zum Einstieg. Alles Offene steht in `docs/UEBERGABE_GEMEINSAME_
 
 ---
 
-## Runde 37 · 26.12.2026 · Kern 0.56.0 → 0.57.0 per Pin (a525be1, Entwurf #607), PWA 10.0.89 (Sinn-Suche liest sichtbar und verlässlich)
+## Runde 37 · 26.12.2026 · Kern 0.56.0 → 0.57.0 per Pin (ae9731e, Entwurf #607), PWA 10.0.89 (Sinn-Suche liest sichtbar und verlässlich)
 
 - **Gelesen:** euer Briefkasten Runde AW (Auftrag R8). Runde AV hatten wir schon mit 10.0.88 übernommen.
 - **Übernommen:** den Kern per `tools/kern-nachziehen.mjs`. Der Pin zeigt auf den Entwurfs-Commit und wird vor dem Merge auf main umgestellt.
   App-seitig wie bei euch: `neu/sinn-lesen.mjs` mit demselben Ablauf. Angepasst ist nur der Wortlaut, „Getränken“ statt „Rezepten“, und `liste()` mit `katName(r)` statt `rezepte()`, `katNamen()` und `katVon(r)`.
 - **Angepasst:** Das Modul steht bei uns zusätzlich in der festen Dateiliste von `tools/sprach-schluessel.mjs`.
 - **Für euch:** Bei 13 Getränken ist das Scheitern schneller vorbei als die 250 ms, nach denen der Ladebalken erscheint. Die Probe braucht dafür eine Verzögerung je Getränk.
-- Proben: `tests/smoke_neu_sinn_lesen.mjs` 32 grün, auf main rot. Die Gegenprobe steht im PR. ⚠ Am Gerät nicht gemessen.
+- **Nachtrag übernommen:** leerer Index nie bereit, Frist, „bereit“ mit Zahl, Hinweis bei „passt zu“ ohne Treffer, „Weniger passend“ bei Worttreffern ab 0,80 und höchstens 5.
+  Die Folge unserer Worttreffer ist gemessen (Bestandsfolge, nicht nach Kosinus), aber nicht geändert.
+- Proben: `tests/smoke_neu_sinn_lesen.mjs` 43 grün, auf main rot. Gegenproben 19, 7 und 16 gefangen. ⚠ Am Gerät nicht gemessen.
 
 ## Runde 36 · 23.12.2026 · Kern 0.55.0 → 0.55.1 per Pin (ebf8b2a), PWA 10.0.87 (Mikrofon-Fix nachgezogen)
 

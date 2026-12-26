@@ -94,7 +94,7 @@ export default {
   'Das Sprachmodell im Ordner „KI-Modelle“ ging nicht. Es wird neu aus dem Netz geladen; der Ordner bleibt, wie er ist.': '“KI-Modelle”文件夹中的语言模型无法使用。正在重新下载；文件夹保持不变。',
   'Sprachmodell wird neu geladen: {0} von {1} MB': '正在重新下载语言模型：{0}/{1} MB',
   'Sinn-Suche bereit · {0} Getränke gelesen': '语义搜索已就绪 · 已读取 {0} 款饮品',
-  'Sinn-Suche bereit': '语义搜索已就绪',
+  'Die Suche nach Bedeutung kam nicht zum Ende. Die Wortsuche läuft weiter.': '语义搜索未能完成。按词搜索仍可使用。',
   'Die Sinn-Suche ließ sich nicht laden.': '无法加载语义搜索。',
   'Modell sucht …': '模型正在搜索 …',
   'Modell lädt …': '模型正在加载 …',

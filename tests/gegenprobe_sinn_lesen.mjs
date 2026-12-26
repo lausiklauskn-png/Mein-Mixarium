@@ -7,16 +7,19 @@ import { spawn } from 'node:child_process';
 const WURZEL = process.cwd();
 const APP = 'neu/app.mjs', LES = 'neu/sinn-lesen.mjs';
 const FAELLE = [
+  { teil: '6', name: 'Meldung ohne Zahl', datei: LES, alt: "semStatus(''); melde(fuelle(L('Sinn-Suche bereit · {0} Getränke gelesen', 'Meaning search ready · {0} drinks read'), sem.korpus?.length || 0));", neu: "semStatus(''); melde('Sinn-Suche bereit');", rot: 'nach Aus/An' },
+  { teil: '7', name: 'Suche ohne Frist', datei: APP, alt: 'const st = await semMitFrist(sucheBedeutungStufen(', neu: 'const st = await ((x) => x)(sucheBedeutungStufen(', rot: 'nach der Frist' },
+  { teil: '8', name: 'kein Hinweis ohne Treffer', datei: APP, alt: 'const st = semTreffer(), passt = an && !st.length && istPasstFrage(Z.suche) ?', neu: 'const st = semTreffer(), passt = false ?', rot: 'Hinweis auf „KI prüft“' },
   { teil: '1', name: 'alle gescheitert: trotzdem bereit', datei: LES, alt: "      if (k.gesamt && k.fehler >= k.gesamt) { sem.korpus = null; sem.sig = ''; throw semLesenFehler(k); }\n", neu: '', rot: 'Keines von 13' },   /* „kein bereit“ hält auch der Teil-Riegel (13 von 13); gefallen ist die Zahl */
   { teil: '1', name: 'einige gescheitert: nicht gemeldet', datei: LES, alt: "sem.teil = k.fehler ? semTeilText(k) : '';", neu: "sem.teil = '';", rot: 'scheitern einige' },
   { teil: '1', name: 'mit Fehlschlägen trotzdem eine Signatur', datei: LES, alt: "sem.sig = k.fehler ? '' : sig;", neu: 'sem.sig = sig;', rot: 'die nächste Suche versucht' },
   { teil: '1', name: 'Meldung ohne Grund', datei: LES, alt: "const semGrund = (k) => String(k.fehlerText || '').slice(0, 160);", neu: "const semGrund = () => '';", rot: 'den Grund' },
-  { teil: '1', name: 'Statuszeile der Suche ohne Lesefehler', datei: APP, alt: 'semStatus(e && e.lesen ? e.message : e && e.art ?', neu: 'semStatus(e && e.art ?', rot: 'Statuszeile mit Zahl' },
+  { teil: '1', name: 'Statuszeile der Suche ohne Lesefehler', datei: APP, alt: 'semStatus(e && (e.lesen || e.frist) ? e.message : e && e.art ?', neu: 'semStatus(e && e.frist ? e.message : e && e.art ?', rot: 'Statuszeile mit Zahl' },
   { teil: '1', name: 'beim Scheitern kein Lesen zu sehen', datei: LES, alt: "semStatus(t); w.text(t); w.anteil(n ? i / n : null); } });", neu: "semStatus(t); w.anteil(n ? i / n : null); } });", rot: 'das Lesen ist sichtbar' },
   { teil: '2', name: 'keine Selbstheilung', datei: LES, alt: 'if (!heilen || sem.geheilt) {', neu: 'if (true) {', rot: 'die App sagt, dass das Modell im Ordner' },
   { teil: '2', name: 'Heilung behält den Ordner', datei: LES, alt: "          try { delete globalThis.SBKIM_MODEL_ROOT; } catch { globalThis.SBKIM_MODEL_ROOT = undefined; }\n          korpusVergessen();", neu: '          korpusVergessen();', rot: 'ohne SBKIM_MODEL_ROOT' },
   { teil: '2', name: 'Heilung auch beim Start', datei: LES, alt: 'await semBereit({ heilen: false });', neu: 'await semBereit();', rot: 'Start: kein Neustart' },
-  { teil: '1', name: 'das Lese-Modul liegt auf dem Startweg', datei: APP, alt: "import { sucheBedeutungStufen, frischLaden as semFrisch } from '../kern/suche/bedeutung.mjs';", neu: "import { sucheBedeutungStufen, frischLaden as semFrisch } from '../kern/suche/bedeutung.mjs'; import './sinn-lesen.mjs';", rot: 'beim Start nicht geladen' },
+  { teil: '1', name: 'das Lese-Modul liegt auf dem Startweg', datei: APP, alt: "import { sucheBedeutungStufen, frischLaden as semFrisch, istPasstFrage } from '../kern/suche/bedeutung.mjs';", neu: "import { sucheBedeutungStufen, frischLaden as semFrisch, istPasstFrage } from '../kern/suche/bedeutung.mjs'; import './sinn-lesen.mjs';", rot: 'beim Start nicht geladen' },
   { teil: '3', name: 'kein Lesen beim Start', datei: APP, alt: "  if (E.sinn) setTimeout(() => (window.requestIdleCallback", neu: "  if (false) setTimeout(() => (window.requestIdleCallback", rot: 'nach dem Start, ohne Tipp' },
   { teil: '3', name: 'der Cache zählt nicht als „auf dem Gerät“', datei: LES, alt: 'return modellImCache(); }', neu: 'return false; }', rot: 'nach dem Start, ohne Tipp' },
   { teil: '3', name: 'Lesen beim Start ohne Fortschritt im Balken', datei: LES, alt: "semStatus(t); w.text(t); w.anteil(n ? i / n : null); } });", neu: "semStatus(t); } });", rot: 'Fortschritt ist sichtbar' },
