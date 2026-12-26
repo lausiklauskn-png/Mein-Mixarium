@@ -2133,13 +2133,12 @@ Sprachwechsel), bekam das Mikrofon danach trotzdem geöffnet, und es schloss nie
 - ⚠ **Benannte Grenzen:** am Gerät nicht gemessen · Whisper rechnet in der Probe nicht (die Stufe ist gestellt) · die Handbuch-Bilder zeigen weiter
   „10.0.86“ im Kopf (nicht neu gebaut) · die alte App (`index.html`/QC) ist nicht angefasst, `md5sum` beider gleich.
 
-## 🔎 Bedeutungssuche auch neben Worttreffern (Auftrag R7, Klaus 25.12.2026, ENTWURF, wie Mein Rezeptbuch Draft #606, keine neue Fassung)
+## 🔎 Bedeutungssuche auch neben Worttreffern (Auftrag R7, Klaus 25.12.2026, PWA 10.0.88, Kern 0.56.0 wie Mein Rezeptbuch 0.43.0)
 
 Klaus (Fund der Workflow-Hauptsitzung): *„bricht ja die Bedeutungssuche ab, weil sie schon etwas gefunden hat. Also würde sie nie die Bedeutungssuche
 anspringen.“* **Ersetzt** ist die Regel vom 24.11. („zuerst Wortsuche; nach Bedeutung nur, wenn sie nichts findet“).
-- **Kern** per `tools/kern-nachziehen.mjs` vom Entwurfs-Zweig des Rezeptbuchs (`KERN-PIN.json` nennt Zweig und Commit; **vor dem Merge auf den
-  main-Commit des Rezeptbuchs nachziehen**). Neu: `sucheBedeutungStufen(…, { ohne })` – Worttreffer fallen aus oben und unten heraus, die Schwelle misst
-  weiter am besten Treffer überhaupt, unten wird bis 12 aufgefüllt (hier höchstens 13 − Worttreffer − oben). Kern-Fassung bleibt 0.55.1.
+- **Kern 0.56.0** per `tools/kern-nachziehen.mjs` von Mein Rezeptbuch main @ 6f99d63 (#606). Neu: `sucheBedeutungStufen(…, { ohne })` – Worttreffer fallen aus oben und unten heraus, die Schwelle misst
+  weiter am besten Treffer überhaupt, unten wird bis 12 aufgefüllt (hier höchstens 13 − Worttreffer − oben).
 - **App:** Worttreffer sofort (`#wort-treffer`); Bedeutung nur, wenn die Sinn-Suche an ist **und** das Modell schon geladen (`sem.korpus`); mit Worttreffern
   und ohne Modell kein Laden, keine Meldung (Riegel in `semPlanen` und `semLauf`). Darunter **„Passt auch nach Bedeutung“**; mit Worttreffern wird nur
   `#sinn-teil` neu gezeichnet (die Worttreffer bleiben dieselben Elemente, der innere Scroll-Kasten bleibt stehen). Statuszeile „2 nach Wort · 2 nach
@@ -2152,5 +2151,5 @@ anspringen.“* **Ersetzt** ist die Regel vom 24.11. („zuerst Wortsuche; nach 
   am besten Treffer überhaupt“ prüft der Kern-Test im Rezeptbuch). `smoke_neu_kategorien` Zusicherung „findet die Wortsuche etwas, wird nicht nach Bedeutung
   gesucht“ **benannt ersetzt** durch „steht genau einmal da, Statuszeile nennt beides“ (78 grün). `npm test` 276 · 0; `smoke_neu_sinn_vollbild` 28,
   `gegenprobe_sinn_vollbild` 16 · 0 · 0 · 0 (ein Anker nachgezogen); `smoke_neu_pwa` 101, `smoke_neu_zusatz` 92, `smoke_neu_sprachen` 88.
-- ⚠ **Benannte Grenzen:** am Gerät nicht gemessen · das echte Modell lief nur in Node · **Lighthouse nicht gemessen** (der Lauf wurde in dieser Sitzung
-  von der Berechtigungsprüfung abgelehnt).
+- ⚠ **Benannte Grenzen:** am Gerät nicht gemessen · das echte Modell lief nur in Node · Lighthouse (Handy, nachgemessen in der Hauptsitzung, je 5 Läufe
+  abwechselnd, Median): main 69 · FCP 3,15 s · LCP 9,17 s · TBT 22 ms → 69 · 3,15 s · 9,17 s · 20 ms, gleichauf.
