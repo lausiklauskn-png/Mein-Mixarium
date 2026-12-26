@@ -7,7 +7,7 @@ import { spawn } from 'node:child_process';
 const WURZEL = process.cwd();
 const CSS = 'neu/app.css', APP = 'neu/app.mjs', ZU = 'neu/zusatz.mjs';
 const FAELLE = [
-  { teil: '1', name: 'Schwelle weg (wieder bis zu 12 oben)', datei: APP, alt: 'const st = await sucheBedeutungStufen(window.SbkimMatch, f, c);', neu: 'const st = await sucheBedeutungStufen(window.SbkimMatch, f, c, { min: 0, abstand: 1, hoechstens: 12 });', rot: 'zwei Treffer statt zwölf' },
+  { teil: '1', name: 'Schwelle weg (wieder bis zu 12 oben)', datei: APP, alt: 'const st = await sucheBedeutungStufen(window.SbkimMatch, f, c, { ohne:', neu: 'const st = await sucheBedeutungStufen(window.SbkimMatch, f, c, { min: 0, abstand: 1, hoechstens: 12, ohne:', rot: 'zwei Treffer statt zwölf' },
   { teil: '1', name: 'nichts eingeklappt darunter', datei: APP, alt: 'sem.ids = st.oben; sem.weniger = st.weniger;', neu: 'sem.ids = st.oben; sem.weniger = [];', rot: 'Weniger passend · 10' },
   { teil: '1', name: 'Statuszeile ohne „weniger passend“', datei: APP, alt: "+ (rest ? ' · ' + fuelle(L('{0} weniger passend', '{0} less fitting'), rest) : '');", neu: ";", rot: 'die Statuszeile nennt beides' },
   { teil: '1', name: 'kein Hinweis auf „KI prüft“', datei: ZU, alt: 'const passt = !da && istPasstFrage(Z.suche) ?', neu: 'const passt = false ?', rot: 'so etwas beurteilen kann' },
