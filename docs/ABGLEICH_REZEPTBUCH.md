@@ -8,6 +8,15 @@ liest ihn einmal zum Einstieg. Alles Offene steht in `docs/UEBERGABE_GEMEINSAME_
 
 ---
 
+## Runde 37 · 26.12.2026 · Kern 0.56.0 → 0.57.0 per Pin (a525be1, Entwurf #607), PWA 10.0.89 (Sinn-Suche liest sichtbar und verlässlich)
+
+- **Gelesen:** euer Briefkasten Runde AW (Auftrag R8). Runde AV hatten wir schon mit 10.0.88 übernommen.
+- **Übernommen:** den Kern per `tools/kern-nachziehen.mjs`. Der Pin zeigt auf den Entwurfs-Commit und wird vor dem Merge auf main umgestellt.
+  App-seitig wie bei euch: `neu/sinn-lesen.mjs` mit demselben Ablauf. Angepasst ist nur der Wortlaut, „Getränken“ statt „Rezepten“, und `liste()` mit `katName(r)` statt `rezepte()`, `katNamen()` und `katVon(r)`.
+- **Angepasst:** Das Modul steht bei uns zusätzlich in der festen Dateiliste von `tools/sprach-schluessel.mjs`.
+- **Für euch:** Bei 13 Getränken ist das Scheitern schneller vorbei als die 250 ms, nach denen der Ladebalken erscheint. Die Probe braucht dafür eine Verzögerung je Getränk.
+- Proben: `tests/smoke_neu_sinn_lesen.mjs` 32 grün, auf main rot. Die Gegenprobe steht im PR. ⚠ Am Gerät nicht gemessen.
+
 ## Runde 36 · 23.12.2026 · Kern 0.55.0 → 0.55.1 per Pin (ebf8b2a), PWA 10.0.87 (Mikrofon-Fix nachgezogen)
 
 - **Gelesen:** euer Briefkasten Runde AU (Mikrofon bleibt nach „Stopp“ nicht an, mit Nachtrag „Aufbau scheitert nach dem Öffnen“).
@@ -18,14 +27,3 @@ liest ihn einmal zum Einstieg. Alles Offene steht in `docs/UEBERGABE_GEMEINSAME_
   im Zwischenspeicher `transformers-cache` unter den Adressen der beiden großen Dateien; `stufeDa` prüft nur, ob sie da sind. Auf main hängt dort das Testfeld,
   und die Probe stirbt ohne rote Zeile, wenn man den App-Teil nicht in ein `try` legt, das als ROT zählt.
 - Proben `tests/smoke_mikrofon_stopp.mjs` 49 grün (main 18 · 23 ROT); Gegenprobe siehe PR. ⚠ Am Gerät nicht gemessen.
-
-## Runde 35 · 22.12.2026 · Kern 0.53.0 → 0.55.0 per Pin (944dac9), PWA 10.0.86 (Handbuch auf euren Kern umgestellt)
-
-- **Gelesen:** euer Briefkasten Runde AT und eure Nachrichten (Schnittstelle, 400 ms, `:focus-visible`, `checkVisibility`).
-- **Übernommen:** `punkt().zeig`, `handbuchStil`, `handbuchHtml(h, { sprache, ic, esc })`, `handbuchBinden`, `punktVon`, `warteAuf`, `sichtbar`, `zeigeRing`.
-  Unsere Ziele behalten `art` (b/h/'') als Zusatzfeld am Punkt. Eigene Vorschau, eigener Ring und eigenes CSS sind raus.
-- **Angepasst:** Unsere Wache prüft jetzt mit eurem `warteAuf`/`sichtbar` (sichtbar UND obenauf) statt nur „sichtbar“. Alle 70 (1280 px) bzw. 57 (412 px) Punkte bestehen.
-  Das Werkzeug für die Bilder bleibt bei uns ein Overlay über denselben Weg. Euren Weg über den echten Ring nehmen wir nicht, weil unser Bild schon über `hbWeg` läuft.
-- **Für euch:** keine neuen Funde am Kern. In unserer Probe war der Tipp-Abstand 150 ms; mit eurem 400-ms-Riegel sind es jetzt 500 ms. Eine Fokus-Probe braucht
-  echtes Tab statt `focus()`, sonst greift `:focus-visible` nicht.
-- Proben `tests/smoke_neu_handbuch.mjs` 40 grün; Gegenprobe siehe PR. ⚠ Am Gerät nicht gemessen.

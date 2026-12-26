@@ -22,10 +22,10 @@ import { anlegen as ordAnlegen, umbenennen as ordUmbenennen, loeschen as ordLoes
 import { einkaufMit, zuordnungAufraeumen, ladenListe } from '../kern/modell/einkauf.mjs';
 import { rezeptAusText } from '../kern/import/text.mjs';
 import { woche, tagIso, planen, entplanen, ausAltemMenu, planAufraeumen } from '../kern/modell/plan.mjs';
-import { ladeBausteine, korpus as semKorpus, sucheBedeutungStufen, passage as semPassage, frischLaden as semFrisch, mitWaechter as semWaechter } from '../kern/suche/bedeutung.mjs';
+import { sucheBedeutungStufen, frischLaden as semFrisch } from '../kern/suche/bedeutung.mjs';
 import * as LAB from '../getraenke/labor.mjs';
 import { hinweiseEinrichten } from '../kern/oberflaeche/hinweis.mjs';
-import { wartenEinrichten, modellFortschritt, bytesMitAnteil } from '../kern/oberflaeche/warten.mjs';
+import { wartenEinrichten, bytesMitAnteil } from '../kern/oberflaeche/warten.mjs';
 import { text as spText, fuelle, ladeTabelle } from '../kern/oberflaeche/sprache.mjs';
 import { schluessel as schluesselLager, ANBIETER, erklaerung as schlErklaerung, formPasst, pruefeSchluessel, schluesselAdresse } from '../kern/ki/schluessel.mjs';
 import { STUFEN } from '../kern/ki/claude.mjs';
@@ -57,7 +57,7 @@ const lager = speicher('KuechenKern-mixarium'), tr = tresor(lager);
 const S = schluesselLager(lager, { altNamen: { anthropic: ['mxkey9m'], openai: ['mxoaiimg9m'], mistral: ['mxmistralkey9m'] } }), SK = { anthropic: '', openai: '', mistral: '', pollinations: '' };
 async function schlLaden() { for (const a of Object.keys(SK)) SK[a] = await S.hol(a).catch(() => ''); }
 
-export const FASSUNG = '10.0.88';
+export const FASSUNG = '10.0.89';
 const $ = (s, w = document) => w.querySelector(s);
 const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -317,7 +317,7 @@ function sinnTeil(l = sichtbar()) {
 
 /* ── Sinn-Suche (Kern: suche/bedeutung.mjs; Vorbild Mein Rezeptbuch). Lädt Modul 03 und 04 aus sbkim/ ERST beim Einschalten,
    sonst kein SBKIM-Baustein. Beim ersten Mal kommt das Sprachmodell aus dem Netz; danach rechnet das Gerät. ── */
-const sem = { ids: [], weniger: [], fuer: '', status: '', uhr: null, laeuft: false, korpus: null, sig: '', erneut: false, laden: null, nochmal: 0 };
+const sem = { ids: [], weniger: [], fuer: '', status: '', uhr: null, laeuft: false, korpus: null, sig: '', erneut: false, laden: null, nochmal: 0, teil: '', ohneOrdner: false, geheilt: false };
 /* Runde 4c (Klaus 22.12.2026, wie Mein Rezeptbuch 0.40.0): hängt das Laden (Handy kurz zu, danach tot bis zum Neustart), endet es über den Wächter
    (SEM_FRIST ohne Fortschritt) oder bei der Rückkehr in den Vordergrund, wenn seitdem nichts mehr kam. Dann wird Modul 03 frisch geladen, einmal von
    selbst neu versucht, sonst steht in der Statuszeile „Erneut versuchen“. globalThis.__semFrist: kürzere Frist nur für Proben. */
@@ -335,20 +335,14 @@ function semTreffer(welche = sem.ids) {
 const semWeniger = () => semTreffer(sem.weniger);
 /* Ladebalken (Klaus 23.11., Kern 0.17): jede Wartezeit zeigt Balken und Zeile, damit die App nie abgestürzt wirkt. */
 const W = wartenEinrichten(document);
-function semBereit() {
-  return W.mit(L('Sinn-Suche: Sprachmodell wird geladen …', 'Meaning search: loading the language model …'), async (w) => {
-    const ab = modellFortschritt((a, g, t) => { w.anteil(a); if (t) w.text(fuelle(L('Sprachmodell wird geladen: {0} von {1} MB', 'Loading the language model: {0} of {1} MB'), g, t)); });
-    try { await SR.bedeutungBereit((a, g, t) => { w.anteil(a); w.text(fuelle(L('Sprachmodell wird geladen: {0} von {1} MB', 'Loading the language model: {0} of {1} MB'), Math.round(g / 1e6), Math.round(t / 1e6))); }); }
-    catch (e) { console.warn('Ablage der Sinn-Suche:', (e && e.message) || e); }   /* ohne Ablage lädt Modul 03 wie bisher */
-    try { await ladeBausteine('../sbkim/'); sem.laden = semWaechter(window.SbkimEmbedding.init(), { frist: semFrist() }); await sem.laden.zusage; } finally { ab(); sem.laden = null; }
-    w.anteil(null); w.text(L('Sinn-Suche wird vorbereitet …', 'Preparing meaning search …'));
-    const rs = A.getraenke.filter(G.istSichtbar), sig = rs.map((r) => r.uid + '\u0001' + semPassage(sicht(r), katNameVon(r))).join('\u0002');   /* der Index folgt dem Inhalt: ein bearbeitetes Getränk wird neu gerechnet */
-    if (!sem.korpus || sem.sig !== sig) { sem.korpus = await semKorpus(rs.map(sicht), (r) => katNameVon(r), { einbetten: (t) => window.SbkimEmbedding.embedPassage(t), fortschritt: (i, n) => { const t = fuelle(L('Sinn-Suche wird vorbereitet: {0} von {1} Getränken', 'Preparing meaning search: {0} of {1} drinks'), i, n); semStatus(t); w.text(t); w.anteil(n ? i / n : null); } }); sem.sig = sig; }
-    return sem.korpus;
-  });
-}
-/* Einschalten ohne Frage: vorbereiten; scheitert es, bietet die Meldung „Erneut versuchen“. */
-function semVorbereiten() { semBereit().then(() => melde(L('Sinn-Suche bereit', 'Meaning search ready'))).catch(async () => { await semFrischNachFehler(); melde(L('Die Sinn-Suche ließ sich nicht laden.', 'The meaning search could not be loaded.'), L('Erneut versuchen', 'Try again'), () => TUN['sinn-erneut']()); }); }
+/* Lesen, Selbstheilung, Lesen beim Start (R8, Klaus 26.12.2026, wie Mein Rezeptbuch 0.44.0; CLAUDE.md): neu/sinn-lesen.mjs, erst geladen, wenn die
+   Sinn-Suche gebraucht wird. */
+let semMod = null;
+const semUi = () => (semMod ||= import('./sinn-lesen.mjs').then((m) => m.sinnLesen({ L, sem, W, SR, melde, semStatus, an: () => !!E.sinn, liste: () => A.getraenke.filter(G.istSichtbar).map(sicht),
+  katName: katNameVon, frist: semFrist, erneut: () => TUN['sinn-erneut'](), frischNachFehler: semFrischNachFehler })).catch((f) => { semMod = null; throw f; }));
+const semBereit = (o) => semUi().then((u) => u.bereit(o));
+function semVorbereiten() { semUi().then((u) => u.vorbereiten()).catch(() => melde(L('Die Sinn-Suche ließ sich nicht laden.', 'The meaning search could not be loaded.'))); }
+const semBeimStart = () => semUi().then((u) => u.beimStart()).catch(() => {});
 /* Nach einem Fehler oder Abbruch Modul 03 frisch laden: die alte Ladung bliebe sonst offen, und jeder neue Versuch wartete auf sie. */
 async function semFrischNachFehler() { sem.korpus = null; sem.sig = ''; try { await semFrisch('../sbkim/'); } catch (e) { console.warn('Sinn-Suche neu laden:', (e && e.message) || e); } }
 document.addEventListener('visibilitychange', () => {
@@ -371,12 +365,12 @@ async function semLauf(f) {
     const nWort = sichtbar().length, dazu = semTreffer().length, rest = semWeniger().length;
     sem.status = (nWort ? fuelle(L('{0} nach Wort', '{0} by word'), nWort) + ' · ' + (dazu ? fuelle(L('{0} nach Bedeutung', '{0} by meaning'), dazu) : L('nach Bedeutung nichts dazu', 'nothing more by meaning'))
       : dazu ? fuelle(L('Nach Wort nichts gefunden · {0} nach Bedeutung', 'Nothing found by word · {0} by meaning'), dazu) : L('Auch nach Bedeutung nichts gefunden', 'Nothing found by meaning either'))
-      + (rest ? ' · ' + fuelle(L('{0} weniger passend', '{0} less fitting'), rest) : '');
+      + (rest ? ' · ' + fuelle(L('{0} weniger passend', '{0} less fitting'), rest) : '') + (sem.teil ? ' · ' + sem.teil : ''); sem.erneut = !!sem.teil;
     /* Mit Worttreffern wird NUR der Teil darunter neu gezeichnet: die Worttreffer bleiben dieselben Elemente an derselben Stelle, die Liste springt nicht. */
     const t = $('#sinn-teil'), o = $('#kartenort'); if (nWort && t) t.innerHTML = sinnTeil(); else if (o) o.innerHTML = kartenHtml();
   } catch (e) { console.warn('Sinn-Suche:', (e && e.message) || e); await semFrischNachFehler();
     if (e && e.art && sem.nochmal < 1 && Z.suche.trim().toLowerCase() === f0) { sem.nochmal++; setTimeout(() => semLauf(f0), 0); return; }   /* unterbrochen oder hängend: einmal von selbst neu (nach dem finally, das sem.laeuft freigibt) */
-    semStatus(e && e.art ? L('Das Laden des Sprachmodells wurde unterbrochen.', 'Loading the language model was interrupted.') : L('Die Sinn-Suche ist gerade nicht verfügbar. Die Wortsuche läuft weiter.', 'Meaning search is not available right now. Word search keeps working.'), true); } finally { sem.laeuft = false; denkt('#suche', ''); }
+    semStatus(e && e.lesen ? e.message : e && e.art ? L('Das Laden des Sprachmodells wurde unterbrochen.', 'Loading the language model was interrupted.') : L('Die Sinn-Suche ist gerade nicht verfügbar. Die Wortsuche läuft weiter.', 'Meaning search is not available right now. Word search keeps working.'), true); } finally { sem.laeuft = false; denkt('#suche', ''); }
 }
 function willkommen() {
   return `<div class="willkommen einladung"><img class="leer-bild" src="../icons/mixarium-leerkarte.jpg" alt="" loading="lazy"><h3>${L('Noch keine Getränke', 'No drinks yet')}</h3><div class="reihe"><button class="knopf" data-a="neu">${I('plus')}${L('Getränk', 'Drink')}</button><button class="knopf hell" data-a="beispiele">${I('box')}${L('Beispiele', 'Examples')}</button></div></div>`;
@@ -2302,6 +2296,7 @@ async function start() {
   if (erster) { try { await ausAlterApp(true); } catch (e) { /* nichts Altes da */ } if (!A.getraenke.some(G.istSichtbar) && !geteilt.has('leer')) { if (teilAdresse) leerFuerTeil = true; else await startGetraenke(); } sichern(); zeichne(true); lager.dauerhaft(); }
   if (teilAdresse) await empfangen(teilAdresse, { leer: leerFuerTeil, keineApp: geteilt.has('keine-app') });
   bilderNachladenPlanen();
+  if (E.sinn) setTimeout(() => (window.requestIdleCallback || ((f) => setTimeout(f, 50)))(() => semBeimStart(), { timeout: 10000 }), 2500);   /* Sinn-Suche an: im Leerlauf lesen */
   tresorAutoPlanen(8000);   /* Tresor-Ordner: höchstens einmal am Tag, im Leerlauf nach dem Start – nur wenn einer gewählt ist */
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && E.buch) bibUi().then((u) => u.speichern()).catch(() => {}); if (!E.tresorOrdner) return; if (document.visibilityState === 'hidden') tresorTeilLaden().then((t) => t.auto()).catch(() => {}); else setTimeout(bonsPruefen, 1500); });
   addEventListener('pagehide', () => { if (E.buch && BIB.ui) BIB.ui.speichern(); });   /* Bibliothek: das offene Buch beim Verlassen in seine Datei */

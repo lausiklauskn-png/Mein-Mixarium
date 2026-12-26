@@ -2153,3 +2153,35 @@ anspringen.“* **Ersetzt** ist die Regel vom 24.11. („zuerst Wortsuche; nach 
   `gegenprobe_sinn_vollbild` 16 · 0 · 0 · 0 (ein Anker nachgezogen); `smoke_neu_pwa` 101, `smoke_neu_zusatz` 92, `smoke_neu_sprachen` 88.
 - ⚠ **Benannte Grenzen:** am Gerät nicht gemessen · das echte Modell lief nur in Node · Lighthouse (Handy, nachgemessen in der Hauptsitzung, je 5 Läufe
   abwechselnd, Median): main 69 · FCP 3,15 s · LCP 9,17 s · TBT 22 ms → 69 · 3,15 s · 9,17 s · 20 ms, gleichauf.
+
+## 🔎 Sinn-Suche liest sichtbar und verlässlich (Auftrag R8, Klaus 26.12.2026, PWA 10.0.89, Kern 0.57.0 wie Mein Rezeptbuch 0.44.0, Draft #607)
+
+Klaus' Befund betraf die **Rezeptbuch-APK 0.43.0**: dort war beim Einschalten kein Lesen zu sehen, und neue Rezepte fand er nur nach Wort. Im Mixarium
+(APK und PWA) sah er das Lesen. Der Code hier war aber derselbe, also galt die Lücke auch hier. Gebaut wie im Rezeptbuch.
+- **Ersetzt:**
+  - das stille `catch { continue; }` in `korpus()` (Kern): Fehlschläge werden jetzt gezählt und mit dem ersten Grund gemeldet, der Fortschritt läuft auch beim Scheitern weiter;
+  - „Sinn-Suche bereit“ nach einem leeren Korpus;
+  - die Regel „gelesen wird nur beim Einschalten und bei einer Suche“;
+  - `SR.bedeutungBereit` und `init` bei jeder Suche (jetzt einmal je Ladung).
+- **Einige Getränke nicht lesbar:** Meldung „n von m Getränken konnten nicht gelesen werden (Grund)“ mit „Erneut versuchen“. Die nächste Suche versucht sie noch einmal.
+- **Alle nicht lesbar:** ein Fehler, kein „bereit“.
+- **Modell aus dem Ordner „KI-Modelle“ geht nicht:** Die App lädt es einmal ohne den Ordner frisch aus dem Netz und sagt das. Der Ordner bleibt, wie er ist. Beim Start lädt sie nie von selbst neu; dort steht „Erneut versuchen“.
+- **Lesen beim Start:** Ist die Sinn-Suche an und liegt das Modell in der Ablage (`liegtDa`) oder im Cache (`modellImCache`), liest die App im Leerlauf, mit Ladebalken, danach „Sinn-Suche bereit · n Getränke gelesen“. Sonst liest sie beim Start nicht.
+- **Bauart:**
+  - Die Logik steht in `neu/sinn-lesen.mjs` und lädt erst, wenn die Sinn-Suche gebraucht wird. Das Modul steht auch in `tools/sprach-schluessel.mjs` und im Service Worker.
+  - Für das Sprach-Werkzeug muss es `const { L, … } = c;` heißen, mit L zuerst.
+  - Die sieben neuen Texte sind in sechs Sprachen maschinell übersetzt, dazu „{0} nicht lesbar“.
+- **Kern-Pin:**
+  - `KERN-PIN.json` zeigt auf den **Entwurfs-Commit** `a525be1` im Rezeptbuch, Zweig `claude/sinn-lesen-sichtbar`. Das Werkzeug schreibt dort immer „main“.
+  - ⚠ Vor dem Merge den Pin auf main umstellen: `node tools/kern-nachziehen.mjs <Klon auf main>`.
+- **Proben:** `tests/smoke_neu_sinn_lesen.mjs` mit fünf Teilen, Modul 03 und 04 gestellt: **32 grün · 0 ROT**.
+  - Auf main: Teil 1 1 · 8, Teil 2 0 · 7, Teil 3 2 · 3, Teil 5 3 · 1; Teil 4 ist grün, weil dort nichts geschieht.
+  - Gegenprobe `tests/gegenprobe_sinn_lesen.mjs`: nur App-Fälle. Die Kern-Fälle stehen im Rezeptbuch, weil der Kern byte-gleich ist. Ergebnis **16 gefangen · 0 · 0 · 0**.
+    ⚠ Der erste Lauf meldete **15 · 0 · 1**: ein Fall trug noch den Namen der roten Zeile aus dem Rezeptbuch („das neue Rezept“).
+  - `npm test` 276 · 0, Kern-Pin geprüft, Sprach-Schlüssel 0 fehlen. Nachbarn grün: sinn_wort 21, sinn_vollbild 28, start_bilder 21, pwa 101, sprachen 88, zusatz 92.
+  - Lighthouse (Handy-Profil, je 5 Läufe abwechselnd, Median, zwei Runden): FCP 3,15/3,15 s beide Male; LCP 9,10 → 9,25 s und 9,10 → 9,19 s, die Spannen überlappen.
+    ⚠ Im Rezeptbuch ergab main gegen main 0,1 s Abstand. Der Startweg ist roh um 1,7 KB gewachsen (bedeutung.mjs +1,8, app.mjs −1,0).
+- ⚠ **Nicht gemessen:**
+  - am Gerät nichts;
+  - die Ursache in Klaus' Rezeptbuch-APK ist nicht belegt;
+  - transformers.js kann beim Lesen nach dem Start aus dem Netz kommen, das Modell nicht.
