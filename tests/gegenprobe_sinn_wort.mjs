@@ -8,6 +8,9 @@ import { spawn } from 'node:child_process';
 const WURZEL = process.cwd();
 const APP = 'neu/app.mjs', ZU = 'neu/zusatz.mjs', KERN = 'kern/suche/bedeutung.mjs';
 const FAELLE = [
+  { teil: '4', name: 'Worttreffer nicht nach Passung', datei: APP, alt: "  const l = wortFolge(sichtbar()), sinn = semTreffer();", neu: "  const l = sichtbar(), sinn = semTreffer();", rot: 'neu gezeichnet bei derselben Frage' },
+  /* benannte Grenze: E.sinn in wortFolge und das Zurücksetzen von sem.fuer beim Ausschalten decken einander – ein gemeinsamer Fall */
+  { teil: '4', name: 'nach Passung auch bei Sinn-Suche aus', stellen: [{ datei: APP, alt: "const wortFolge = (l) => (E.sinn && sem.korpus?.length && sem.kos &&", neu: "const wortFolge = (l) => (sem.kos &&" }, { datei: APP, alt: "sinn() { if (E.sinn) { E.sinn = false; sem.ids = []; sem.weniger = []; sem.fuer = '';", neu: "sinn() { if (E.sinn) { E.sinn = false; sem.ids = []; sem.weniger = [];" }], rot: 'Sinn-Suche ausgeschaltet: wieder die eigene' },
   { teil: '1', name: 'Bedeutung wieder nur ohne Worttreffer', datei: APP, alt: "if (!E.sinn || !q || sem.fuer !== q) return [];", neu: "if (!E.sinn || !q || sem.fuer !== q || sichtbar().length) return [];", rot: 'danach kommen Bedeutungstreffer' },
   { teil: '1', name: 'die App gibt die Worttreffer nicht an den Kern', datei: APP, alt: "{ ohne: sichtbar().map((r) => r.uid) }", neu: '{}', rot: '„Weniger passend“ mit Worttreffern' },   /* bis R8: „füllt auf“ */
   /* „der Kern lässt Worttreffer unten stehen“ ist seit R8 ein Fall des Kern-Tests im Rezeptbuch (der Kern ist byte-gleich): unten ist gedeckelt,
@@ -15,7 +18,7 @@ const FAELLE = [
   /* benannte Grenze: der Filter in semTreffer und der im Kern decken einander oben – nur zusammen sabotiert sieht der Browser ein Doppel */
   { teil: '1', name: 'oben doppelt (Kern und App ohne Filter)', stellen: [{ datei: KERN, alt: ".filter((id) => id && !weg.has(id))", neu: '.filter((id) => id)' }, { datei: APP, alt: "G.istSichtbar(r) && !da.has(r.uid) && erlaubt.has(r.uid)", neu: 'G.istSichtbar(r) && erlaubt.has(r.uid)' }], rot: 'nichts doppelt' },
   { teil: '1', name: 'Überschrift bleibt „Nach Bedeutung“', datei: ZU, alt: "${titel ? esc(titel) : L('Nach Bedeutung', 'By meaning')}", neu: "${L('Nach Bedeutung', 'By meaning')}", rot: 'Passt auch nach Bedeutung' },
-  { teil: '1', name: 'alles wird neu gezeichnet', datei: APP, alt: 'if (nWort && t) t.innerHTML = sinnTeil();', neu: 'if (false) t.innerHTML = sinnTeil();', rot: 'dieselben Elemente' },
+  { teil: '1', name: 'alles wird neu gezeichnet', datei: APP, alt: 'if (nWort && t) { wortUmsortieren(); t.innerHTML = sinnTeil(); }', neu: 'if (false) {}', rot: 'dieselben Elemente' },
   { teil: '1', name: 'Statuszeile ohne die Zahl nach Wort', datei: APP, alt: 'sem.status = (nWort ?', neu: 'sem.status = (false ?', rot: 'nennt beides' },
   /* benannte Grenze: die Riegel in semPlanen und semLauf decken einander – ein gemeinsamer Fall */
   { teil: '2', name: 'mit Worttreffern lädt das Modell', stellen: [{ datei: APP, alt: "  if (sichtbar().length && !sem.korpus?.length) { sem.ids = []; sem.weniger = []; sem.fuer = ''; semStatus(''); return; }", neu: '' }, { datei: APP, alt: '  if (sichtbar().length && !sem.korpus?.length) return;', neu: '' }], rot: 'init nicht gerufen' },

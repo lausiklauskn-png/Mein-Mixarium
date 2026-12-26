@@ -2202,3 +2202,14 @@ Klaus' Befund betraf die **Rezeptbuch-APK 0.43.0**: dort war beim Einschalten ke
   - ⚠ Nach meinem ersten Commit hatte `gegenprobe_sinn_vollbild` **vier tote Anker**, weil Code nach `neu/sinn-lesen.mjs` gewandert war. Jetzt sind sie nachgezogen.
   - „der Kern lässt Worttreffer unten stehen“ ist seit R8 nur noch ein Fall des Kern-Tests im Rezeptbuch.
   - `npm test` 276 · 0. Nachbarn grün: sinn_wort 21, sinn_vollbild 28, pwa 101, zusatz 92.
+
+### „Nach Passung“: Worttreffer nach Kosinus (Klaus 26.12.2026, wie Mein Rezeptbuch 15615a1)
+
+- **Was gilt:** Ist die Sinn-Suche an und der Index gelesen, stehen die Worttreffer nach Kosinus absteigend (Kern `nachPassung`). Ein Treffer ohne Vektor kommt ans Ende. Ist die Sinn-Suche aus, bleibt die eigene Reihenfolge.
+- ⚠ **Ausnahme vom „nichts springt“ aus R7:** `wortUmsortieren()` stellt dieselben Elemente um. Die Scrollposition bleibt; gemessen wird am inneren Kasten, der scrollt.
+- **Gemessen** mit dem echten Modell bei „ananas“: Bora Bora vor Sunrise vor Creamwave vor Kokostraum.
+- **Proben:**
+  - `smoke_neu_sinn_wort` Teil 4.
+  - In Teil 1 heißt die Zusicherung jetzt „dieselben Elemente“ statt „erstes Element“.
+  - Gegenprobe `sinn_wort` mit **9 gefangen · 0 · 0 · 0**. Benannte Grenze: `E.sinn` in `wortFolge` und das Zurücksetzen von `sem.fuer` decken einander.
+- **Nicht gebaut:** „Aus und An verwerfen den Index“. Der Grund ist derselbe wie im Rezeptbuch: Die Probe kann ihn nicht unterscheiden. Hier war er schon gebaut und ist wieder entfernt.
