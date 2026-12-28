@@ -2258,6 +2258,6 @@ Byte-gleich aus Sage `src/modules/` @ `77bce5d3`, sha256 geprüft: `03_embedding
 - Lighthouse (Handy, Median, main/Zweig): neue App (5 abwechselnd) 69/69 · FCP 3,15/3,15 s · LCP 9,31/9,24 s · TBT 17/14 ms.
   ⚠ **Alte App (15 Läufe, drei Runden, Reihenfolge getauscht): 56/55 · FCP 6,67/6,77 s · LCP 9,23/9,46 s · TBT 185/228 ms – knapp schlechter.**
   Die Module sind zusammen +31 KB größer und laden nach dem Laden der Seite; im Rezeptbuch ergab dieselbe Änderung über 10 Läufe 55/55 und TBT 170/166 ms.
-- Kern-Pin zeigt auf den Zweig-Commit `db0bb97` von Rezeptbuch #608; nach dessen Merge auf den Merge-Commit umstellen.
+- Kern-Pin auf den Merge-Commit `daa1dab` von Rezeptbuch #608.
 - ⚠ **Benannte Grenzen:** am Gerät nicht gemessen · transformers.js in der Probe gestellt.
 

@@ -8,7 +8,7 @@ liest ihn einmal zum Einstieg. Alles Offene steht in `docs/UEBERGABE_GEMEINSAME_
 
 ---
 
-## Runde 38 · 28.12.2026 · Kern 0.57.0 per Pin (db0bb97, Rezeptbuch #608), PWA 10.0.90 (Sage-Module 03/04/23 von Sage 77bce5d3)
+## Runde 38 · 28.12.2026 · Kern 0.57.0 per Pin (daa1dab, Rezeptbuch #608), PWA 10.0.90 (Sage-Module 03/04/23 von Sage 77bce5d3)
 
 - **Gelesen:** euer Briefkasten Runde AX (Auftrag R9).
 - **Übernommen:** die vier Module byte-gleich, `SAGE_KI_MASKE_AUS` in `neu/app.mjs` und im Kopf der alten App, `localStorage.clear()` → eigene Schlüssel.
