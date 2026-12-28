@@ -2172,8 +2172,7 @@ Klaus' Befund betraf die **Rezeptbuch-APK 0.43.0**: dort war beim Einschalten ke
   - Für das Sprach-Werkzeug muss es `const { L, … } = c;` heißen, mit L zuerst.
   - Die sieben neuen Texte sind in sechs Sprachen maschinell übersetzt, dazu „{0} nicht lesbar“.
 - **Kern-Pin:**
-  - `KERN-PIN.json` zeigt auf den **Entwurfs-Commit** `ae9731e` im Rezeptbuch, Zweig `claude/sinn-lesen-sichtbar`. Das Werkzeug schreibt dort immer „main“.
-  - ⚠ Vor dem Merge den Pin auf main umstellen: `node tools/kern-nachziehen.mjs <Klon auf main>`.
+  - `KERN-PIN.json` zeigt auf Mein Rezeptbuch main @ `bdd7bbe` (#607, Kern 0.57.0), umgestellt vor dem Merge am 28.12.2026.
 - **Proben:** `tests/smoke_neu_sinn_lesen.mjs` mit fünf Teilen, Modul 03 und 04 gestellt: **32 grün · 0 ROT**.
   - Auf main: Teil 1 1 · 8, Teil 2 0 · 7, Teil 3 2 · 3, Teil 5 3 · 1; Teil 4 ist grün, weil dort nichts geschieht.
   - Gegenprobe `tests/gegenprobe_sinn_lesen.mjs`: nur App-Fälle. Die Kern-Fälle stehen im Rezeptbuch, weil der Kern byte-gleich ist. Ergebnis **16 gefangen · 0 · 0 · 0**.
