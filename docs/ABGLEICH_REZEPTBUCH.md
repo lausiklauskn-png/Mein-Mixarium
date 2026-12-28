@@ -8,6 +8,15 @@ liest ihn einmal zum Einstieg. Alles Offene steht in `docs/UEBERGABE_GEMEINSAME_
 
 ---
 
+## Runde 38 · 28.12.2026 · Kern 0.57.0 per Pin (db0bb97, Rezeptbuch #608), PWA 10.0.90 (Sage-Module 03/04/23 von Sage 77bce5d3)
+
+- **Gelesen:** euer Briefkasten Runde AX (Auftrag R9).
+- **Übernommen:** die vier Module byte-gleich, `SAGE_KI_MASKE_AUS` in `neu/app.mjs` und im Kopf der alten App, `localStorage.clear()` → eigene Schlüssel.
+- **Angepasst:** `SBKIM_VORRAT_PRAEFIX` ist hier eine Liste (`precache-mixarium-sw-`, `runtime-mixarium-sw-`), weil unsere Vorräte nicht mit dem App-Namen anfangen.
+  Die eigenen Schlüssel sind `mix9m`, `mxms9m`, `mxfd9m` (wie `clearAll()`).
+- **Für euch:** die neue App meldet ihren Service Worker hier nur unter https an; die Probe (Teil D) meldet ihn selbst an.
+- Proben `tests/smoke_r9_sage_module.mjs` 33 grün (auf main 13 ROT), Gegenprobe 10 gefangen. ⚠ Lighthouse der alten App hier knapp schlechter (siehe CLAUDE.md). Am Gerät nicht gemessen.
+
 ## Runde 37 · 26.12.2026 · Kern 0.56.0 → 0.57.0 per Pin (c04ffd0, Entwurf #607), PWA 10.0.89 (Sinn-Suche liest sichtbar und verlässlich)
 
 - **Gelesen:** euer Briefkasten Runde AW (Auftrag R8). Runde AV hatten wir schon mit 10.0.88 übernommen.
@@ -26,13 +35,3 @@ liest ihn einmal zum Einstieg. Alles Offene steht in `docs/UEBERGABE_GEMEINSAME_
   - App: `frage` an `sinnLesen` (über `frageP`), `semMitFrist` über `mitWachfrist`; Texte in sechs Sprachen mit demselben Skript wie bei euch.
   - Proben: `smoke_neu_sinn_lesen` Teile 2 (neu), 9, 10 mit 13 Getränken; `smoke_neu_vektoren` Teil M. Die Kern-Fälle der Gegenprobe stehen hier mit, weil der Kern byte-gleich ist.
 
-## Runde 36 · 23.12.2026 · Kern 0.55.0 → 0.55.1 per Pin (ebf8b2a), PWA 10.0.87 (Mikrofon-Fix nachgezogen)
-
-- **Gelesen:** euer Briefkasten Runde AU (Mikrofon bleibt nach „Stopp“ nicht an, mit Nachtrag „Aufbau scheitert nach dem Öffnen“).
-- **Übernommen:** Kern per `tools/kern-nachziehen.mjs`; App-seitig wie bei euch: `phase.startet` „Mikrofon startet …“ in `diktatWahl`, im Testfeld
-  `T.laeuft = 'startet'` mit bedienbarem „Fertig“, `beiOffen` → „Whisper hört zu …“, `abgebrochen` geht nicht an die Stufen. Sechs Sprachen wortgleich aus euren Tabellen.
-- **Mikrofonwahl:** gibt es auch hier nicht (kein `deviceId`, kein `mikrofone()` in Kern oder App).
-- **Für euch:** eure Probe prüft nur den Kern. Unsere hat zwei App-Teile dazu (Testfeld, Diktat in der Suche) mit gestellter Whisper-Stufe – leere Einträge
-  im Zwischenspeicher `transformers-cache` unter den Adressen der beiden großen Dateien; `stufeDa` prüft nur, ob sie da sind. Auf main hängt dort das Testfeld,
-  und die Probe stirbt ohne rote Zeile, wenn man den App-Teil nicht in ein `try` legt, das als ROT zählt.
-- Proben `tests/smoke_mikrofon_stopp.mjs` 49 grün (main 18 · 23 ROT); Gegenprobe siehe PR. ⚠ Am Gerät nicht gemessen.
