@@ -12,6 +12,9 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
+<script>/* Vor den SBKIM-Modulen (Sage 77bce5d3): Getränke sind keine persönlichen Inhalte, der KI-Richter (Modul 04) braucht keine Maske;
+   Modul 23 räumt beim Neu-Laden nur die eigenen Vorräte weg (precache-/runtime-mixarium-sw-…, BAUREGELN § 5a). */
+window.SAGE_KI_MASKE_AUS=true;window.SBKIM_VORRAT_PRAEFIX=["precache-mixarium-sw-","runtime-mixarium-sw-"];</script>
 <!-- charset steht bewusst als ALLERERSTE Zeile im Kopf: es muss in den ersten
      1024 Bytes stehen, sonst raet der Browser die Kodierung und liest neu
      (Lighthouse "charset"). Vorher stand es hinter den eingebetteten
@@ -15896,7 +15899,7 @@ function helpAction(type){
     } else if(type==='reset'){
       if(confirm(T('hlpResetMsg')||'⚠️ Alle Rezepte und Einstellungen werden gelöscht.\n\nHast du ein Backup erstellt?\n\nFortsetzen und alle Daten löschen?')){
         if(typeof clearAll==='function') clearAll();
-        else { localStorage.clear(); location.reload(); }
+        else { ['mix9m','mxms9m','mxfd9m'].forEach(function(k){localStorage.removeItem(k);}); location.reload(); }   /* nur die EIGENEN Schlüssel: alle Apps unter github.io teilen sich den localStorage (Sage BAUREGELN § 5a) */
       }
     }
   }, 150);

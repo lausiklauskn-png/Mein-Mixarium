@@ -2215,7 +2215,7 @@ Klaus' Befund betraf die **Rezeptbuch-APK 0.43.0**: dort war beim Einschalten ke
 
 ## 💾 Vektoren der Sinn-Suche überleben den Neustart (Klaus 26.12.2026: „Es muss funktionieren.“, wie Mein Rezeptbuch c04ffd0)
 
-Bauregel für alle Apps: `Mein-Rezeptbuch/docs/BAUREGEL_VEKTOREN_NACHLESEN.md`.
+Bauregel für alle Apps: Sage [`docs/BAUREGEL_BEDEUTUNGSSUCHE.md` @ `77bce5d3`](https://github.com/lausiklauskn-png/Sage-Protokol/blob/77bce5d360a0dee95245acdb76709a285a3b55b3/docs/BAUREGEL_BEDEUTUNGSSUCHE.md) (einzige Quelle seit 28.12.2026).
 - **Kern `kern/suche/vektorspeicher.mjs`** (Pin `c04ffd0`): IndexedDB `KuechenKern-vektoren-mixarium`, Fingerabdruck SHA-256, `MODELL_KENNUNG`, Abgleich nur des Unterschieds, blockweise gespeichert.
 - **App:** `sinn-lesen.mjs` bekommt `vektorDb`, `semLauf` ruft `semBereit({ suche: true })` auf.
   - Ist alles aktuell, lädt kein Modell und es gibt keinen Ladebalken, nur „Sinn-Suche bereit · 13 Getränke gelesen“.
@@ -2234,10 +2234,30 @@ Bauregel für alle Apps: `Mein-Rezeptbuch/docs/BAUREGEL_VEKTOREN_NACHLESEN.md`.
 
 ## ⏳ Frist je Einbettung in Wachzeit · vom Gerät neu laden · Netz nur nach Frage (Klaus 26.12.2026, wie Mein Rezeptbuch 2f82164)
 
-Bauregel: Mein-Rezeptbuch `docs/BAUREGEL_VEKTOREN_NACHLESEN.md` (Abschnitte 4, 10, 11; einzige Quelle wird Sage `docs/BAUREGEL_BEDEUTUNGSSUCHE.md`).
+Bauregel: Sage [`docs/BAUREGEL_BEDEUTUNGSSUCHE.md` @ `77bce5d3`](https://github.com/lausiklauskn-png/Sage-Protokol/blob/77bce5d360a0dee95245acdb76709a285a3b55b3/docs/BAUREGEL_BEDEUTUNGSSUCHE.md) (Kennung, Fristen, Funde; einzige Quelle).
 - Jede Einbettung hat 20 s Frist, gezählt nur, solange die Seite sichtbar ist; das Lesen des Bestands hat keine Gesamtfrist. Die Suchfrist 30 s gilt nur für eine Suche, auch in Wachzeit.
 - Hängt es: alter Worker beendet, Modul 03 vom Gerät neu. Hängt es wieder und kam das Modell aus dem Ordner „KI-Modelle“: Frage „Neu aus dem Netz laden (ca. 120 MB)?“. Nie ungefragt, nie beim Start.
   ⚠ **Ersetzt** die Selbstheilung „einmal ohne den Ordner aus dem Netz“ vom selben Tag.
 - Kennung `…|dim384|q8|praefix-e5-1|transformers-2.17.2`; ein Eintrag ohne Kennung gilt als heutiges Modell (e5-small 761b726d). Ohne Ablage lädt Modul 03 „main“ von Hugging Face (benannte Grenze).
 - Modul 03 aus Sage (#1226) wird erst nachgezogen, wenn es auf Sage main ist.
 - Proben: `smoke_neu_sinn_lesen` (Teile 2, 9, 10), `smoke_neu_vektoren` (M), Gegenproben `gegenprobe_sinn_lesen`, `gegenprobe_vektoren`. ⚠ Am Gerät nicht gemessen.
+
+## 🧩 Sage-Module nachgezogen: 03 eigener Vorrat · 04 Maske · 23 nur Eigenes (Auftrag R9, 28.12.2026, PWA 10.0.90, Kern 0.57.0 wie Mein Rezeptbuch #608)
+
+Byte-gleich aus Sage `src/modules/` @ `77bce5d3`, sha256 geprüft: `03_embedding.js` `1293977f…2078` · `04_match.js` `53086b41e9a3…` ·
+`23_rendezvous.js` `494e2542ab08…` · `23_rendezvous_ui.js` `4220e1650e1c…`. Nicht mitgenommen: Sage-Entwürfe #1222–#1224.
+- **04:** `window.SAGE_KI_MASKE_AUS = true` in `neu/app.mjs` (beim Start) und im Kopf der alten App (QC und `index.html`, byte-gleich). Ohne ihn sperrt 04 den
+  KI-Richter. „KI prüft“ der neuen App läuft über `kern/suche/richter.mjs`, nur auf Knopfdruck.
+- **23:** Kopf der alten App `window.SBKIM_VORRAT_PRAEFIX = ["precache-mixarium-sw-", "runtime-mixarium-sw-"]` (die Vorräte fangen nicht mit dem App-Namen an);
+  `localStorage.clear()` in `helpAction('reset')` → die drei eigenen Schlüssel wie `clearAll()` (`mix9m`, `mxms9m`, `mxfd9m`). `app-sw.js` v135 → v136.
+- **03:** eine vollständige Kopie im „transformers-cache“ geht vor, wenn die Wurzel nicht antwortet; beim Rückfall wird nur die eigene gelöscht. Modellkennung unverändert.
+- **Texte geprüft:** „Netz nur auf Knopfdruck“ steht hier nur bei TheCocktailDB, Beispielpaketen und KI, das stimmt. ⚠ Modul 23 sagt „Verbunden wird erst auf deinen
+  Knopfdruck“, `sbkim/sbkim-init.js` lauscht in der alten App beim Öffnen am Relais (`listenNostr`): Sage-Code, an die Hauptsitzung gemeldet.
+- Proben: `tests/smoke_r9_sage_module.mjs` **33 grün · 0 ROT** (auf main 13 ROT), Gegenprobe `tests/gegenprobe_r9_sage_module.mjs` **10 gefangen · 0 · 0 · 0**.
+  `npm test` 276 · 0. Nachbarn grün: zusatz 92, sinn_lesen 61, vektoren 43, sinn_wort 31, sinn_vollbild 28, a5_suchfeld 8, rollout_a1a4 14.
+- Lighthouse (Handy, Median, main/Zweig): neue App (5 abwechselnd) 69/69 · FCP 3,15/3,15 s · LCP 9,31/9,24 s · TBT 17/14 ms.
+  ⚠ **Alte App (15 Läufe, drei Runden, Reihenfolge getauscht): 56/55 · FCP 6,67/6,77 s · LCP 9,23/9,46 s · TBT 185/228 ms – knapp schlechter.**
+  Die Module sind zusammen +31 KB größer und laden nach dem Laden der Seite; im Rezeptbuch ergab dieselbe Änderung über 10 Läufe 55/55 und TBT 170/166 ms.
+- Kern-Pin auf den Merge-Commit `daa1dab` von Rezeptbuch #608.
+- ⚠ **Benannte Grenzen:** am Gerät nicht gemessen · transformers.js in der Probe gestellt.
+
