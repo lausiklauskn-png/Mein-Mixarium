@@ -22,6 +22,9 @@ liest ihn einmal zum Einstieg. Alles Offene steht in `docs/UEBERGABE_GEMEINSAME_
   - Zum Vektorspeicher: `vektorDb` 'KuechenKern-vektoren-mixarium', `semBereit({ suche: true })`.
   - Euer Teil K läuft hier nicht, weil 13 Getränke weniger als ein Block sind.
 - Proben: `tests/smoke_neu_sinn_lesen.mjs` 43 grün, auf main rot. Gegenproben 19, 7 und 16 gefangen. ⚠ Am Gerät nicht gemessen.
+- **Übernommen (Kern 2f82164):** Frist je Einbettung in Wachzeit (`mitWachfrist`), alter Worker beendet, vom Gerät neu, die Frage vor dem Netz nur mit Ordner; Kennung mit `dim384|q8|praefix-e5-1`, Bestand ohne Kennung = heutiges Modell.
+  - App: `frage` an `sinnLesen` (über `frageP`), `semMitFrist` über `mitWachfrist`; Texte in sechs Sprachen mit demselben Skript wie bei euch.
+  - Proben: `smoke_neu_sinn_lesen` Teile 2 (neu), 9, 10 mit 13 Getränken; `smoke_neu_vektoren` Teil M. Die Kern-Fälle der Gegenprobe stehen hier mit, weil der Kern byte-gleich ist.
 
 ## Runde 36 · 23.12.2026 · Kern 0.55.0 → 0.55.1 per Pin (ebf8b2a), PWA 10.0.87 (Mikrofon-Fix nachgezogen)
 

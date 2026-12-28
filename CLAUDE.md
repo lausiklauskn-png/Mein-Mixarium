@@ -2232,3 +2232,13 @@ Bauregel für alle Apps: `Mein-Rezeptbuch/docs/BAUREGEL_VEKTOREN_NACHLESEN.md`.
   - Voll gefahren: `gegenprobe_sinn_lesen` 19, `sinn_wort` 9, `sinn_vollbild` 16, je gefangen · 0 · 0 · 0.
   - `npm test` 276 · 0. Nachbarn grün: sinn_lesen 43, sinn_wort 31, sinn_vollbild 28, pwa 101, zusatz 92.
 - ⚠ **Grenze:** Am Gerät ist nichts gemessen.
+
+## ⏳ Frist je Einbettung in Wachzeit · vom Gerät neu laden · Netz nur nach Frage (Klaus 26.12.2026, wie Mein Rezeptbuch 2f82164)
+
+Bauregel: Mein-Rezeptbuch `docs/BAUREGEL_VEKTOREN_NACHLESEN.md` (Abschnitte 4, 10, 11; einzige Quelle wird Sage `docs/BAUREGEL_BEDEUTUNGSSUCHE.md`).
+- Jede Einbettung hat 20 s Frist, gezählt nur, solange die Seite sichtbar ist; das Lesen des Bestands hat keine Gesamtfrist. Die Suchfrist 30 s gilt nur für eine Suche, auch in Wachzeit.
+- Hängt es: alter Worker beendet, Modul 03 vom Gerät neu. Hängt es wieder und kam das Modell aus dem Ordner „KI-Modelle“: Frage „Neu aus dem Netz laden (ca. 120 MB)?“. Nie ungefragt, nie beim Start.
+  ⚠ **Ersetzt** die Selbstheilung „einmal ohne den Ordner aus dem Netz“ vom selben Tag.
+- Kennung `…|dim384|q8|praefix-e5-1|transformers-2.17.2`; ein Eintrag ohne Kennung gilt als heutiges Modell (e5-small 761b726d). Ohne Ablage lädt Modul 03 „main“ von Hugging Face (benannte Grenze).
+- Modul 03 aus Sage (#1226) wird erst nachgezogen, wenn es auf Sage main ist.
+- Proben: `smoke_neu_sinn_lesen` (Teile 2, 9, 10), `smoke_neu_vektoren` (M), Gegenproben `gegenprobe_sinn_lesen`, `gegenprobe_vektoren`. ⚠ Am Gerät nicht gemessen.

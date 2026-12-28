@@ -8,7 +8,8 @@ const WURZEL = process.cwd();
 const VS = 'kern/suche/vektorspeicher.mjs', LES = 'neu/sinn-lesen.mjs';
 const FAELLE = [
   { teil: 'L', name: 'Datenbank ohne Tabelle wird nicht nachgerüstet', datei: VS, alt: '      if (!db.objectStoreNames.contains(LADEN)) { const v = db.version + 1; db.close(); db = await auf(v); }', neu: '', rot: 'trotzdem 13 gespeichert' },
-  { teil: 'E', name: 'andere Modellkennung wird benutzt', datei: VS, alt: "if (e.m !== kennung) { anderesModell++; weg.push(e.uid); continue; }", neu: '', rot: 'alle 13 neu eingebettet' },
+  { teil: 'M', name: 'Bestand ohne Kennung gilt als fremdes Modell', datei: VS, alt: "if ((e.m ?? MODELL_KENNUNG) !== kennung)", neu: "if (e.m !== kennung)", rot: 'ohne Kennung: kein Getränk neu' },
+  { teil: 'E', name: 'andere Modellkennung wird benutzt', datei: VS, alt: "if ((e.m ?? MODELL_KENNUNG) !== kennung) { anderesModell++; weg.push(e.uid); continue; }", neu: '', rot: 'alle 13 neu eingebettet' },
   { teil: 'G', name: 'kaputter Vektor wird benutzt', datei: VS, alt: '&& e.vec instanceof Float32Array && e.vec.length === VEKTOR_DIM && e.vec.every(Number.isFinite)', neu: '&& !!e.vec', rot: 'die drei kaputten' },
   { teil: 'H', name: 'Speicher voll wird nicht bemerkt', datei: VS, alt: 'catch { aus = true; return false; }', neu: 'catch { return false; }', rot: 'die App sagt es' },
   { teil: 'A', name: 'auch ohne Unterschied wird das Modell geladen', datei: LES, alt: 'if (!vor.zuLesen && !suche) k = await lesen(null);', neu: 'if (false) k = await lesen(null);', rot: 'das Modell wird gar nicht erst gestartet' },
