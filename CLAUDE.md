@@ -2277,4 +2277,4 @@ Byte-gleich aus Sage `src/modules/` @ `77bce5d3`, sha256 geprüft: `03_embedding
 - Proben: `tests/smoke_neu_abgleich.mjs` 77 (A Sprache, B Liste und Rot, C nur Liste, Löschen, Beenden, D nichts geht verloren; E „Rückgängig“ bei Liste und Karte), `tests/getraenke/geraete-abgleich.test.mjs` 12, der Kern in Mein Rezeptbuch.
 - Unabhängig geprüft 29.12.2026: neun Funde, alle behoben und als Probe festgehalten (sechs davon im Kern).
 - ⚠ **Benannte Grenzen:** am Gerät und über den echten Server nicht gemessen · bei geschlossener App läuft nichts · Titel, Datum und Gästezahl einer Getränkekarte: speichern zwei zugleich, gilt das spätere Formular ganz ·
-  zweimal dasselbe von Hand notiert steht zweimal da · die Datenschutzseite braucht noch den Satz dazu, vorher wird nicht veröffentlicht.
+  zweimal dasselbe von Hand notiert steht zweimal da. Die Datenschutzseite nennt den Abgleich (Abschnitt 3a, acht Sprachen, von Klaus freigegeben 29.12.2026).
