@@ -11,7 +11,7 @@ liest ihn einmal zum Einstieg. Alles Offene steht in `docs/UEBERGABE_GEMEINSAME_
 ## Runde 39 · 29.12.2026 · Kern 0.58.0 per Pin (Entwurf Rezeptbuch #609), PWA 10.0.91: Abgleich zwischen Geräten, Einkaufsliste per Sprache
 
 - **Gelesen:** euer Briefkasten Runde AY.
-- **Übernommen:** `kern/abgleich/`, `kern/modell/einkauf-sprache.mjs`, `speicher.schreibeMit`; Fenster, Rot und Mikrofone wie bei euch. Der Pin zeigt auf den Entwurfs-Commit und wird vor dem Merge auf main umgestellt.
+- **Übernommen:** `kern/abgleich/`, `kern/modell/einkauf-sprache.mjs`, `speicher.schreibeMit`; Fenster, Rot und Mikrofone wie bei euch. Der Pin zeigt auf main (a45b280, #609). Rezepte liegen dort 15 Tage auf dem Server (`teilTage`), Getränke hier sieben (Vorgabe des Servers, so steht es auch in der Datenschutzerklärung).
 - **Angepasst:** eigener Übersetzer `getraenke/abgleich.mjs` (`arten`), weil hier fertige Posten mit Mengen auf der Liste stehen und Getränkekarten dazukommen; eigenes Kennwort, damit sich die beiden Apps nicht vermischen.
 - **Für euch:** nichts Offenes. ⚠ Am Gerät und über den echten Server nicht gemessen.
 
