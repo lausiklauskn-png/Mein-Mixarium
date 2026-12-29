@@ -2261,3 +2261,20 @@ Byte-gleich aus Sage `src/modules/` @ `77bce5d3`, sha256 geprüft: `03_embedding
 - Kern-Pin auf den Merge-Commit `daa1dab` von Rezeptbuch #608.
 - ⚠ **Benannte Grenzen:** am Gerät nicht gemessen · transformers.js in der Probe gestellt.
 
+## 🔄 Abgleich zwischen Geräten · Einkaufsliste per Sprache · Neues in Rot (Klaus 29.12.2026, PWA 10.0.91, Kern 0.58.0 wie Mein Rezeptbuch #609)
+
+- **Klaus:** „die Rezepte … über Tablet und Handy abgleichen … genauso wie das Portemonnaie“ · „Das, was dann noch zusätzlich kommt, wird rot markiert“ · „füge 10 Eier hinzu“.
+- **Ab Werk aus.** Einstellungen › Sichern › „Mit anderen Geräten abgleichen“ (auch „Abgleichen“ an der Einkaufsliste). Erstes Gerät mit dem Zugangscode, jedes weitere mit vier Ziffern und Prüfzahl;
+  „Einkaufsliste und Getränke“ oder „Nur die Einkaufsliste“. Verschlüsselt über den eigenen Server (Repo Datei-Post, `briefkasten.mjs`; `tests/briefkasten/` ist die Kopie), jeder Teil liegt dort höchstens sieben Tage.
+- **Aufteilung:** Ablauf und Mischen im Kern (`kern/abgleich/`, nur per Pin), Übersetzer `getraenke/abgleich.mjs` (rein), Fenster und Takt `neu/abgleich.mjs` (lädt nur, wenn er an ist). Die Regeln des Kerns stehen in der
+  `CLAUDE.md` von Mein Rezeptbuch (Abschnitt „Abgleich zwischen Geräten“) und gelten hier genauso.
+- **⛔ Hier anders:** (1) Auf der Liste stehen fertige Posten mit Mengen. Die Menge ist die Summe der Beiträge je Gerät (`von` am Posten); so geht nichts verloren, wenn zwei Leute zum selben Posten dazutun.
+  (2) Die App ändert Getränke und Posten an Ort und Stelle. Darum behält ein geändertes Getränk sein Objekt (`anOrt`), und „Rückgängig“ vergleicht mit Abschriften. (3) `alcohol: false` ist eine Angabe und reist als Wort
+  „nein“. Entferntes lebt mit genau dem wieder auf, was jemand ungesehen dazugetan hat. (4) Eigenes Kennwort `mixarium-abgleich-1`, nie ändern: ein Rezeptbuch kann sich nicht versehentlich verbinden. (5) Das Siegel liegt als `abgSiegel` nur auf der Platte, nie in einer Sicherung.
+- **⛔ Regeln für Neues:** Geschrieben wird nur über `gespeichert()`. Wer den ganzen Stand austauscht, geht durch `ersetzeSammlung(s, buch)`. „Rückgängig“ immer als `melde(…, L('Rückgängig', 'Undo'), …)`. Ein Formular merkt sich,
+  wovon es ausging (`Z.fenster.von`, `anfang`), nur Angefasstes gilt; haben beide denselben Text geändert, bleiben beide Fassungen.
+- Rot (`E.ekNeu`, nur auf diesem Gerät), bis abgehakt oder × getippt; war etwas abgehakt und wird mehr gebraucht, ist es wieder offen. Am Handy stehen die Knöpfe über der Liste in je einer Zeile.
+- Proben: `tests/smoke_neu_abgleich.mjs` 77 (A Sprache, B Liste und Rot, C nur Liste, Löschen, Beenden, D nichts geht verloren; E „Rückgängig“ bei Liste und Karte), `tests/getraenke/geraete-abgleich.test.mjs` 12, der Kern in Mein Rezeptbuch.
+- Unabhängig geprüft 29.12.2026: neun Funde, alle behoben und als Probe festgehalten (sechs davon im Kern).
+- ⚠ **Benannte Grenzen:** am Gerät und über den echten Server nicht gemessen · bei geschlossener App läuft nichts · Titel, Datum und Gästezahl einer Getränkekarte: speichern zwei zugleich, gilt das spätere Formular ganz ·
+  zweimal dasselbe von Hand notiert steht zweimal da. Die Datenschutzseite nennt den Abgleich (Abschnitt 3a, acht Sprachen, von Klaus freigegeben 29.12.2026).

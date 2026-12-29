@@ -3,7 +3,7 @@
 //      eine geteilte Kopie bleibt beim Rückfall liegen, nur die eigene wird weggeräumt. transformers.js gestellt (jsDelivr ist hier gesperrt).
 //  B · Modul 04: die App setzt SAGE_KI_MASKE_AUS, bevor 04 lädt → KI-Richter nicht gesperrt; „KI prüft“ (neu) nur auf Knopfdruck; die alte App sendet beim Laden nichts.
 //  C · Modul 23 + Zurücksetzen der alten App: nur EIGENE Vorräte und Schlüssel verschwinden, die anderer Apps unter github.io bleiben.
-//  D · Wechsel des Offline-Vorrats (neuer Service Worker 10.0.90): der alte eigene Vorrat geht, das Modell im „transformers-cache“ bleibt und wird gefunden.
+//  D · Wechsel des Offline-Vorrats (neuer Service Worker, Fassung aus neu/sw.js gelesen): der alte eigene Vorrat geht, das Modell im „transformers-cache“ bleibt und wird gefunden.
 // Aufruf: node tests/smoke_r9_sage_module.mjs   (NUR=A,B,C,D; am Gerät NICHT gemessen)
 import { createRequire } from 'node:module';
 import http from 'node:http'; import { readFile } from 'node:fs/promises'; import { extname, join } from 'node:path';
@@ -147,7 +147,7 @@ try {
   }
 
   if (NUR.includes('D')) {
-    console.log('D · neuer Offline-Vorrat (Service Worker 10.0.90): das Modell bleibt und wird gefunden');
+    console.log('D · neuer Offline-Vorrat (neuer Service Worker): das Modell bleibt und wird gefunden');
     const k = await browser.newContext({ locale: 'de-DE' }); const p = await k.newPage(); const hf = [];
     await p.route(/^https?:\/\/(?!localhost)/, (r) => { if (/huggingface/.test(r.request().url())) hf.push(r.request().url()); r.abort(); });
     await p.goto(BASIS + '/impressum.html');
@@ -155,7 +155,7 @@ try {
       const c = await caches.open('transformers-cache'); for (const d of DATEIEN) await c.put(`https://huggingface.co/${MODELL}/resolve/main/${d}`, new Response('x')); }, { MODELL, DATEIEN });
     await p.goto(BASIS + '/neu/'); await p.waitForSelector('.mx .titel', { timeout: 30000 });
     await p.evaluate(() => navigator.serviceWorker.register('./sw.js'));   /* die App meldet ihn nur unter https an */
-    const neu = await warteAuf(p, async () => (await caches.keys()).includes('mixarium-neu-10.0.90') && !(await caches.keys()).includes('mixarium-neu-10.0.89'), 30000);
+    const neu = await warteAuf(p, async () => (await caches.keys()).includes((await (await fetch('./sw.js')).text()).match(/'(mixarium-neu-[\d.]+)'/)[1]) && !(await caches.keys()).includes('mixarium-neu-10.0.89'), 30000);
     const namen = await p.evaluate(() => caches.keys());
     ok(neu, 'der neue Vorrat steht, der alte eigene ist weg', namen.join(', '));
     ok(namen.includes('rezeptbuch-neu-0.44.0'), 'der Vorrat einer anderen App bleibt', namen.join(', '));
