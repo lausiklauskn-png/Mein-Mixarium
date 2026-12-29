@@ -57,7 +57,7 @@ const lager = speicher('KuechenKern-mixarium'), tr = tresor(lager);
 const S = schluesselLager(lager, { altNamen: { anthropic: ['mxkey9m'], openai: ['mxoaiimg9m'], mistral: ['mxmistralkey9m'] } }), SK = { anthropic: '', openai: '', mistral: '', pollinations: '' };
 async function schlLaden() { for (const a of Object.keys(SK)) SK[a] = await S.hol(a).catch(() => ''); }
 
-export const FASSUNG = '10.0.90';
+export const FASSUNG = '10.0.91';
 /* Modul 04 (Sage 77bce5d3) verdeckt vor dem KI-Richter Namen; Getränke sind keine persönlichen Inhalte. Gesetzt, bevor die Sinn-Suche 04 lädt.
    „KI prüft“ dieser App läuft ohnehin über kern/suche/richter.mjs, nur auf Knopfdruck. */
 window.SAGE_KI_MASKE_AUS = true;
@@ -77,7 +77,7 @@ const navZahl = (v) => { try {
   if (v === 'einkauf') return (A.einkauf || []).filter((x) => !x.ok).length;
   if (v === 'labor') return LAB.imLabor(A.getraenke).length;
 } catch (e) { /* keine Zahl */ } return 0; };
-const navZahlHtml = (v) => { const z = navZahl(v); return z ? `<span class="nzahl" aria-label="${esc(fuelle(L('{0} Einträge', '{0} entries'), z))}">${z}</span>` : ''; };
+const navZahlHtml = (v) => { const z = navZahl(v); return z ? `<span class="nzahl${v === 'einkauf' && ekNeuZahl() ? ' neu' : ''}" aria-label="${esc(fuelle(L('{0} Einträge', '{0} entries'), z))}">${z}</span>` : ''; };
 const NAV = [['start', ['Getränke', 'Drinks'], 'drinks'], ['karte', ['Karte', 'Drinks list'], 'plan'], ['einkauf', ['Einkauf', 'Shopping'], 'cart'], ['labor', ['Labor', 'Lab'], 'lab'], ['mehr', ['Einstellungen', 'Settings'], 'settings']];
 const KAT_SYM = { all: 'drinks', mock: 'drinks', afckt: 'drinks', ckt: 'wine', smooth: 'glass', limo: 'citrus', tee: 'coffee', sirup: 'drop', bowle: 'users', knab: 'box', finger: 'box' };
 
@@ -134,12 +134,22 @@ function kostenText(r, n) {
   return t;
 }
 
+/* ── Abgleich mit anderen Geräten (Klaus 29.12.2026, wie Mein Rezeptbuch): neu/abgleich.mjs, Kern kern/abgleich/, Übersetzer getraenke/abgleich.mjs. Lädt nur, wenn er an ist (E.abgleich)
+   oder das Fenster geöffnet wird. ABG.siegel gehört zum gespeicherten Stand (A.abgSiegel nur auf der Platte): Sammlung und Merker werden zusammen geschrieben. Wer den ganzen Stand austauscht,
+   setzt das Siegel: '' = anderes Buch, 'ersetzt' = erst fragen. */
+const ABG = { ui: null, laedt: null, siegel: {} };
+const gespeichert = () => ({ ...A, abgSiegel: ABG.siegel });
+const abgUi = () => (ABG.laedt ||= import('./abgleich.mjs').then((m) => (ABG.ui = m.abgleichUi({ L, esc, I, frag, fuelle, Z, TUN, A: () => A, setzeA: (a) => { A = a; }, E, einstSichern, sichern, zeichne, melde, fZu, getr, lager, siegel: ABG.siegel, gespeichert, diktatLaeuft, sprache }))).catch((f) => { ABG.laedt = null; throw f; }));
+const abgStarten = () => abgUi().then((u) => u.start()).catch(() => {});
+
 let speicherUhr = 0;
-function sichern() { if (E.buch) bibPlanen(); /* Bibliothek: das offene Buch wird gebündelt in seine Datei geschrieben */ clearTimeout(speicherUhr); speicherUhr = setTimeout(() => { lager.schreibe(A).catch(() => melde(L('Speichern ist fehlgeschlagen. Bitte eine Sicherung anlegen.', 'Saving failed. Please make a backup.'))); }, 150); }
+function sichern() { ABG.ui?.geaendert(); if (E.buch) bibPlanen(); /* Bibliothek: das offene Buch wird gebündelt in seine Datei geschrieben */ clearTimeout(speicherUhr); speicherUhr = setTimeout(() => { lager.schreibe(gespeichert()).catch(() => melde(L('Speichern ist fehlgeschlagen. Bitte eine Sicherung anlegen.', 'Saving failed. Please make a backup.'))); }, 150); }
 function einstSichern() { lager.setz('einst', E).catch(() => {}); }
 /* Meldung, eine Zeile. Mit `knopf` trägt sie einen Knopf (z. B. „Rückgängig“) und bleibt länger stehen. */
 let toastTun = null;
-function melde(t, knopf = '', tun = null) { Z.toast = t; Z.toastKnopf = knopf; toastTun = knopf ? tun : null; zeichne(); clearTimeout(melde.uhr); melde.uhr = setTimeout(() => { Z.toast = ''; Z.toastKnopf = ''; toastTun = null; const o = $('.mxtoast'); if (o) o.remove(); }, knopf ? 7000 : 2600); }
+function melde(t, knopf = '', tun = null) { Z.toast = t; Z.toastKnopf = knopf;
+  const seit = tun && knopf === L('Rückgängig', 'Undo') ? ABG.ui?.marke() : null;   /* Abgleich: „Rückgängig“ setzt einen alten Stand zurück. Was inzwischen von einem anderen Gerät kam, muss darin wieder stehen, sonst gälte es als hier gelöscht. */
+  toastTun = !knopf ? null : seit == null ? tun : () => { const r = tun(), nach = () => { if (ABG.ui?.nachtragen(seit)) { sichern(); zeichne(true); } }; if (r?.then) r.then(nach, nach); else nach(); return r; }; zeichne(); clearTimeout(melde.uhr); melde.uhr = setTimeout(() => { Z.toast = ''; Z.toastKnopf = ''; toastTun = null; const o = $('.mxtoast'); if (o) o.remove(); }, knopf ? 7000 : 2600); }
 
 /* ── Auswahl ── */
 /* Ordner (Kern: modell/ordner.mjs; Vorbild Mein Rezeptbuch): eigene Sammlungen neben den Kategorien. Ist in der Leiste ein Ordner
@@ -252,6 +262,7 @@ function bild(r, klasse = '') {
 }
 function logo() { return `<img class="logo" src="../icons/mixarium-neu-192.png?v=2" alt="" width="34" height="34">`; }   /* das App-Zeichen (Klaus 24.11.), wie auf dem Startbildschirm */
 /* Spracheingabe (Küchen-Kern, `diktat`): nur wo der Browser sie kann. Der Ton geht zur Erkennung an den Dienst des Browsers. */
+const sprachCode = () => ({ de: 'de-DE', en: 'en-US', es: 'es-ES', fr: 'fr-FR', it: 'it-IT', pt: 'pt-PT', ru: 'ru-RU', zh: 'zh-CN' }[sprache()] || 'de-DE');
 const mikro = (ziel) => (SR.moeglich() ? `<button type="button" class="mikro" data-a="diktat" data-ziel="${ziel}" aria-pressed="false" aria-label="${L('Diktieren', 'Dictate')}" title="${L('Diktieren', 'Dictate')}">${I('mic')}</button>` : '');
 function suchfeld(voll) { return `<label class="suchfeld" ${voll ? 'style="width:100%;margin-top:12px"' : ''}>${I('search')}<input id="suche" type="search" value="${esc(Z.suche)}" placeholder="${L('Getränk oder Zutat suchen', 'Search drink or ingredient')}" aria-label="${L('Suchen', 'Search')}" autocomplete="off">${mikro('#suche')}<button type="button" class="sinn" data-a="sinn" aria-pressed="${!!E.sinn}" aria-label="${L('Sinn-Suche: auch nach Bedeutung suchen', 'Meaning search: also search by meaning')}" title="${L('Sinn-Suche', 'Meaning search')}">${I('sparkle')}</button></label>`; }
 const INST = installation(() => zeichne());   /* Knopf „Installieren“ oben; weg, sobald die Seite als App läuft oder installiert wurde (Klaus 24.11.) */
@@ -499,8 +510,10 @@ function ekAufraeumen() { if (A.einkaufLaeden) A.einkaufLaeden = zuordnungAufrae
 const mengeVon = (p) => (p.wert !== null ? zahl(G.zahlFormatieren(p.wert)) + (p.unit ? ' ' + p.unit : '') : [p.text, p.unit].filter(Boolean).join(' '));
 /* Die Einkaufsliste (Läden als Spalten), Ziehen, Mitscrollen und die Laden-Fenster laden erst mit der Liste oder beim ersten Gruppen-Ziehen:
    neu/einkauf-ziehen.mjs und neu/einkauf.css (wie Mein Rezeptbuch; Lighthouse: auf dem Startweg liegt davon nichts). */
+const ekNeuZahl = () => { const n = E.ekNeu; return n ? A.einkauf.filter((p) => n[p.id] && !p.ok).length : 0; };   /* von einem anderen Gerät dazugekommen, noch nicht gesehen */
 const EKZ = { m: null, laedt: null };
-const ekZiehen = () => (EKZ.laedt ||= import('./einkauf-ziehen.mjs').then((m) => m.stilLaden(FASSUNG).then(() => (EKZ.m = m.einkaufZiehen({ A: () => A, Z, TUN, EK, gruppen: G.GETRAENKE_WARENGRUPPEN, L, esc, I, fuelle, mikro, frag, gruppeVon, gruppeName, mengeVon, ekZeilen, zeichne, sichern, melde, frage, fZu, $ })))));
+const ekZiehen = () => (EKZ.laedt ||= import('./einkauf-ziehen.mjs').then((m) => m.stilLaden(FASSUNG).then(() => (EKZ.m = m.einkaufZiehen({ A: () => A, Z, TUN, EK, gruppen: G.GETRAENKE_WARENGRUPPEN, L, esc, I, fuelle, mikro, frag, gruppeVon, gruppeName, mengeVon, ekZeilen, zeichne, sichern, melde, frage, fZu, $, neuZahl: ekNeuZahl, neu: () => E.ekNeu || {}, abgleich: () => (E.abgleich ? ABG.ui?.lage() || {} : null), sprechenGeht: () => SR.moeglich(), sprache, hoertZu: diktatLaeuft, hoerenAus: diktatAus,
+  hoeren: (feld, stand, ziel) => (async () => { if (!(await SR.mikro('diktat'))) { melde(L('Ohne Mikrofon-Erlaubnis geht es nicht.', 'It does not work without microphone permission.')); return; } const c = sprachCode(); diktat(feld, c, stand, { beiFehler: (satz) => melde(satz), ...SR.diktatWahl(c, ziel) }); })() })))));
 function vEinkauf(br) {
   if (EKZ.m) return EKZ.m.html(br);
   ekZiehen().then(() => zeichne());
@@ -681,7 +694,7 @@ function vMehr() {
     ['ordnung', 'folder', WF.gelb, L('Ordnung', 'Order'), '',
       z(I('box'), L('Kategorien', 'Categories'), String(kats().length), 'data-a="kategorien"') + z(I('folder'), ordMehr(), String(A.ordner.length), 'data-a="ordner"') + z(I('image'), L('Bilder', 'Pictures'), String(bilder), 'data-go="bilder"') + z(I('noalc'), L('Ohne Alkohol', 'Alcohol-free'), ohneAlk() ? L('an', 'on') : L('aus', 'off'), `data-a="alk" aria-pressed="${ohneAlk()}"`)],
     ['sichern', 'safe', WF.gruen, L('Sichern', 'Backup'), L('Die Getränke liegen nur in diesem Gerät. Eine Sicherung als Datei schützt sie und bringt sie auf ein anderes Gerät; beim Einspielen werden Doppelte erkannt. Der Tresor hält dazu mehrere Stände im Gerät und hilft, wenn etwas falsch gelöscht wurde. Mit einem Tresor-Ordner liegen alle Sicherungen an einem Ort, den alle Apps teilen: von Hand gespeicherte, einmal am Tag eine automatische (die letzten fünf bleiben), einzelne Getränke und die Getränkebücher der Bibliothek (von jedem Buch bleiben die fünf neuesten Sicherheitskopien). KI-Schlüssel kommen nie in eine Sicherung.', 'The drinks are stored on this device only. A backup file protects them and takes them to another device; duplicates are detected when restoring. The vault additionally keeps several states on the device and helps when something was deleted by mistake. With a vault folder all backups are in one place that all apps share: those saved by hand, one automatic backup a day (the last five stay), single drinks and the drink books of the library (the five newest safety copies of each book stay). AI keys never go into a backup.'),
-      z(I('download'), toBereit() ? L('Sicherung in den Tresor-Ordner', 'Backup to the vault folder') : L('Sicherung speichern', 'Save a backup'), `${alle}`, 'data-a="sichern"') + toZeilen(z) + (kannTeilen() ? z(I('share'), L('Sicherung teilen', 'Share backup'), L('Quick Share, Bluetooth, E-Mail …', 'Quick Share, Bluetooth, email …'), 'data-a="sicherung-teilen"') : '') + z(I('upload'), L('Sicherung einspielen', 'Restore a backup'), '', 'data-a="einspielen"') + z(I('qr'), L('Mehrere Getränke per QR-Code', 'Several drinks by QR code'), L('ohne Bilder, etwa 4 bis 8 je Code', 'without pictures, about 4 to 8 per code'), 'data-a="qr-paket"') + z(I('safe'), L('Tresor', 'Vault'), '', 'data-a="tresor"') + ZU.buchZeilen(z) + z(I('back'), L('Aus der bisherigen App übernehmen', 'Take over from the previous app'), '', 'data-a="uebernehmen"')],
+      z(I('geraete'), L('Mit anderen Geräten abgleichen', 'Sync with other devices'), E.abgleich ? L('an', 'on') : L('aus', 'off'), 'data-a="abg-auf"') + z(I('download'), toBereit() ? L('Sicherung in den Tresor-Ordner', 'Backup to the vault folder') : L('Sicherung speichern', 'Save a backup'), `${alle}`, 'data-a="sichern"') + toZeilen(z) + (kannTeilen() ? z(I('share'), L('Sicherung teilen', 'Share backup'), L('Quick Share, Bluetooth, E-Mail …', 'Quick Share, Bluetooth, email …'), 'data-a="sicherung-teilen"') : '') + z(I('upload'), L('Sicherung einspielen', 'Restore a backup'), '', 'data-a="einspielen"') + z(I('qr'), L('Mehrere Getränke per QR-Code', 'Several drinks by QR code'), L('ohne Bilder, etwa 4 bis 8 je Code', 'without pictures, about 4 to 8 per code'), 'data-a="qr-paket"') + z(I('safe'), L('Tresor', 'Vault'), '', 'data-a="tresor"') + ZU.buchZeilen(z) + z(I('back'), L('Aus der bisherigen App übernehmen', 'Take over from the previous app'), '', 'data-a="uebernehmen"')],
     ['ki', 'sparkle', WF.violett, L('KI-Schlüssel', 'AI keys'), L('KI läuft nur mit deinem eigenen Schlüssel und nur, wenn du es auslöst. Anthropic (Claude) arbeitet im Labor und liest Fotos und Webseiten, OpenAI malt Bilder, Mistral liest Text (EU). Ein Schlüssel bleibt in diesem Gerät und kommt in keine Sicherung; die Kosten rechnet der Anbieter direkt mit dir ab.', 'AI runs only with your own key and only when you start it. Anthropic (Claude) works in the lab and reads photos and web pages, OpenAI draws pictures, Mistral reads text (EU). A key stays on this device and is in no backup; the provider bills you directly.'),
       `<div id="schl-liste">${Object.keys(ANBIETER).map((a) => z(I('schluessel'), ANBIETER[a].name, SK[a] ? L('gespeichert', 'saved') : L('noch keiner', 'none yet'), `data-a="schluessel" data-anbieter="${a}"`)).join('')}</div>` + z(I('uebersetzen'), L('Alle übersetzen', 'Translate all'), '', 'data-a="alle-ueb"')],
     ['beispiele', 'box', WF.petrol, L('Getränke holen', 'Get drinks'), '',
@@ -752,7 +765,7 @@ function fenster() {
 }
 const fZu = () => { diktatAus(); Z.fenster = null; zeichne(); };
 /* Frage mit Antwort als Zusage (für Abläufe, die warten): Ja → true; schließt oder wechselt das Fenster, gilt das als Nein. */
-let wartend = null;
+let wartend = null, letztesFenster = null;
 function frageP(titel, html, jaText) { return new Promise((fertig) => { const f = { titel, html: `${html}<div class="reihe ende"><button class="knopf hell" data-a="fenster-zu">${L('Abbrechen', 'Cancel')}</button><button class="knopf" data-a="fenster-ja">${esc(jaText)}</button></div>`, ja: () => { wartend = null; Z.fenster = null; zeichne(); fertig(true); } }; wartend = { f, fertig }; Z.fenster = f; zeichne(); }); }
 function frage(titel, text, jaText, ja, gefahr) { Z.fenster = { titel, html: `<p class="ftext">${text}</p><div class="reihe ende"><button class="knopf hell" data-a="fenster-zu">${L('Abbrechen', 'Cancel')}</button><button class="knopf ${gefahr ? 'rot' : ''}" data-a="fenster-ja">${jaText}</button></div>`, ja }; zeichne(); }
 
@@ -776,15 +789,21 @@ function editor(r, vorlage = false) {
    <label>${L('Notizen', 'Notes')}${mikro('#ed [name=notes]')}<textarea class="feld" name="notes" rows="2">${esc(r.notes || '')}</textarea></label>
    <div class="bildwahl"><span class="mini" id="edbild">${r.img ? `<img class="foto" src="${esc(r.img)}" alt="">` : platzbild(r)}</span><label class="knopf hell">${I('image')}${L('Foto wählen', 'Choose photo')}<input type="file" id="edfoto" accept="image/*" hidden></label></div>
    <div class="reihe ende">${neu ? '' : `<button type="button" class="knopf hell rotschrift" data-a="ed-loeschen">${I('trash')}${L('Löschen', 'Delete')}</button>`}<button type="button" class="knopf hell" data-a="fenster-zu">${L('Abbrechen', 'Cancel')}</button><button class="knopf" type="submit">${I('check')}${L('Speichern', 'Save')}</button></div></form>` };
-  zeichne();
+  zeichne(); if (r.uid && !neu) { Z.fenster.von = structuredClone(getr(r.uid)); Z.fenster.anfang = Object.fromEntries(new FormData($('#ed'))); }   /* wovon die Bearbeitung ausgeht: der Abgleich kann das Getränk inzwischen ändern */
 }
+const zweiSatz = (name) => fuelle(L('„{0}“ wurde auf zwei Geräten geändert. Beide Fassungen stehen im Buch.', '“{0}” was changed on two devices. Both versions are in the book.'), name);
 async function editorSpeichern(form, wahl = '') {
   const d = new FormData(form), f = Z.fenster, name = String(d.get('name') || '').trim();
   if (!name) return;
   const zeilen = (k) => String(d.get(k) || '').split('\n').map((x) => x.trim()).filter(Boolean);
   const fo = d.has('folder') ? String(d.get('folder') || '') : null;   /* das Feld gibt es nur, wenn es Ordner gibt */
   const felder = { name, cat: String(d.get('cat') || ''), ...(fo !== null && (fo === '' || findeOrdner(A.ordner, fo)) ? { folder: fo } : {}), glass: String(d.get('glass') || ''), temp: String(d.get('temp') || '') || undefined, servings: Math.max(1, Number(d.get('servings')) || 1), prepTime: d.get('prepTime') === '' ? null : Math.max(0, Number(d.get('prepTime')) || 0), alcohol: d.get('alcohol') === 'on', ings: zeilen('ings').map((t, i) => ({ id: i, ck: false, note: '', ...G.zutatAusText(t) })), steps: zeilen('steps').map((t, i) => ({ id: i, txt: t })), notes: String(d.get('notes') || '').trim(), img: f.img || '', modified: Date.now() };
-  let r = f.uid && getr(f.uid);
+  let r = f.uid && getr(f.uid), zwei = '', textFremd = false;
+  if (r && f.von && JSON.stringify(r) !== JSON.stringify(f.von)) {   /* inzwischen anderswo geändert (Abgleich): was hier niemand angefasst hat, gilt so, wie es jetzt im Buch steht */
+    const beruehrt = (k) => (k === 'img' ? (f.img || '') !== (f.von.img || '') : String(d.get(k) ?? '') !== String(f.anfang?.[k] ?? '')), TEXT = ['name', 'ings', 'steps'], jetzt = f.ueb ? { ...r, ...kernSicht(r, f.ueb) } : r, war = f.ueb ? { ...f.von, ...kernSicht(f.von, f.ueb) } : f.von, wie = (x, k) => JSON.stringify(k === 'ings' ? (x.ings || []).map((z) => [z.amt, z.unit, z.name].filter(Boolean).join(' ')) : k === 'steps' ? (x.steps || []).map((s) => s.txt) : x[k] ?? null);
+    if ([...TEXT, 'servings'].some((k) => beruehrt(k) && wie(war, k) !== wie(jetzt, k) && wie(felder, k) !== wie(jetzt, k))) { zwei = r.name; A.getraenke = [...A.getraenke, { ...structuredClone(r), uid: G.neueUid(A.knoten), id: A.getraenke.reduce((m, x) => Math.max(m, Number(x.id) || 0), 0) + 1, name: `${r.name} (${L('andere Fassung', 'other version')})`, modified: Date.now() }]; }
+    textFremd = !TEXT.some(beruehrt); for (const k of Object.keys(felder)) if (k !== 'modified' && !beruehrt(k)) felder[k] = TEXT.includes(k) ? jetzt[k] : r[k];
+  }
   if (!r && wahl !== 'eigen') {   /* R6: ein neues Getränk, das es ähnlich schon gibt – Hinweis im Formular, kein Zwischenfenster */
     const roh = G.getraenkNormalisieren({ ...felder, uid: '__neu' });
     if (wahl && f.doppel && getr(f.doppel.alt)) { const ziel = getr(f.doppel.alt), zus = { ...wendeAn(ziel, { ...roh, uid: ziel.uid, translations: undefined }, wahl), modified: Date.now() }; delete zus.beispiel; if (f.quelle && wahl !== 'bild') zus.source = f.quelle;
@@ -796,10 +815,10 @@ async function editorSpeichern(form, wahl = '') {
   if (r) {
     /* verglichen wird der Text, wie er im Formular stand und wie er jetzt dasteht (nicht das zerlegte Ergebnis: „1/2 Stück“ bleibt „1/2 Stück“) */
     const basis = f.ueb ? { ...r, ...kernSicht(r, f.ueb) } : r, zl = (t) => String(t || '').trim();
-    const textNeu = JSON.stringify([name, zeilen('ings'), zeilen('steps')]) !== JSON.stringify([zl(basis.name), (basis.ings || []).map((z) => zl([z.amt, z.unit, z.name].filter(Boolean).join(' '))).filter(Boolean), (basis.steps || []).map((s) => zl(s.txt)).filter(Boolean)]);
+    const textNeu = !textFremd && JSON.stringify([name, zeilen('ings'), zeilen('steps')]) !== JSON.stringify([zl(basis.name), (basis.ings || []).map((z) => zl([z.amt, z.unit, z.name].filter(Boolean).join(' '))).filter(Boolean), (basis.steps || []).map((s) => zl(s.txt)).filter(Boolean)]);
     const { name: _n, ings: _i, steps: _s, modified: _m, ...sonst } = felder;
     if (f.ueb) {   /* eine Übersetzung bearbeitet: Kategorie, Glas, Bild … gelten sofort; der Text wird erst nach der Frage gesetzt */
-      if (!textNeu) { getraenkSetzen({ ...r, ...sonst }); Z.fenster = null; melde(L('Gespeichert', 'Saved')); return zeichne(); }
+      if (!textNeu) { getraenkSetzen({ ...r, ...sonst }); Z.fenster = null; melde(zwei ? zweiSatz(zwei) : L('Gespeichert', 'Saved')); return zeichne(); }
       return fassungFrage(r, { name: felder.name, ings: felder.ings, steps: felder.steps }, f.ueb, sonst);
     }
     const vorher = { ...r };
@@ -815,7 +834,7 @@ async function editorSpeichern(form, wahl = '') {
   const kiAngebot = !f.uid && f.ausScan;
   sichern(); Z.fenster = null; Z.uid = r.uid; Z.view = 'getraenk'; Z.port = Number(r.servings) || 1;
   if (kiAngebot) melde(SK.openai ? L('Gespeichert. Ein schöneres Bild von der KI?', 'Saved. A nicer picture from AI?') : L('Gespeichert. Für ein KI-Bild fehlt noch der OpenAI-Schlüssel.', 'Saved. An AI picture still needs the OpenAI key.'), SK.openai ? L('KI-Bild erzeugen', 'Create AI picture') : L('Schlüssel eintragen', 'Enter key'), () => { bildErzeugen(false); });
-  else melde(L('Gespeichert', 'Saved'));
+  else melde(zwei ? zweiSatz(zwei) : L('Gespeichert', 'Saved'));
   zeichne();
 }
 /* ── R6 Doppelungen (Klaus 25.11., wie im Rezeptbuch 0.18): erkannt im Kern (modell/doppel.mjs) an Name, Zutaten und Bild; „mit Alkohol“
@@ -1192,8 +1211,9 @@ async function tresorHolen(id) {
 }
 /* Ersetzen (Datei und „Zurückholen“ im Tresor, ein Weg): Getränke, Ordner, Karten und Anlässe kommen aus der Sicherung,
    Einkauf, Kategorien, Läden und Plan, wenn sie welche trägt (Einkauf: E1, Klaus 25.11., wie im Rezeptbuch). Einstellungen, Knoten und Schlüssel bleiben. Den Tresor legt der Aufrufer an. */
-function ersetzeSammlung(s) {
-  A = sammlungAus(s, A);
+function ersetzeSammlung(s, buch = false) {
+  const liste = E.abgleich ? { einkauf: A.einkauf, einkaufLaeden: A.einkaufLaeden } : null; if (ABG.siegel.buch !== undefined) ABG.siegel.buch = buch ? '' : 'ersetzt';   /* Abgleich: ein anderes Buch ist keine Löschung; beim Ersetzen fragt die App, bevor das andere Gerät es übernimmt. Die gemeinsame Einkaufsliste gehört zu keinem Buch. */
+  A = { ...sammlungAus(s, A), ...liste }; if (buch) ABG.ui?.geoeffnet();
   sichern(); Z.fenster = null; Z.view = 'start'; Z.uid = null; Z.kat = 'all';
 }
 /* Die Sammlung, die „Ersetzen“ aus einer Sicherung `s` macht – ohne sie anzuwenden (Paket J: ein Buch aus einer Datei, das offene bleibt). */
@@ -1243,7 +1263,7 @@ function bibUi() {
     BIB.ui = m.bibliothek({ L, esc, ic: I, s: Z, mik: mikro, E: () => E, t: () => TT.t(), m: () => TT.m(), tresor: () => TT.bereit(), bereit: toBereit, stand: () => TT.stand(), klar: (w) => TT.klar(w), waehlen: () => TT.waehlen(), satz: () => TT.satz(),
       navNeu: () => zeichne(), fenster: (kopf, html) => { Z.flAuf = false; Z.fenster = { titel: L('Bibliothek', 'Library'), kopfHtml: kopf, html }; zeichne(); }   /* Leiste zu: sonst zeichnet der erste Tipp ins Fenster alles neu, und der getippte Name wäre weg */, fensterZu: () => { Z.fenster = null; zeichne(); }, melde, sichern: () => einstSichern(), W,
       groesse: (b) => (b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'), text: () => sicherungText(), leerText: bibLeerText,
-      lies: (text) => G.sicherungLesen(JSON.parse(text), { knoten: A.knoten }), ersetzeBuch: (text) => { ersetzeSammlung(JSON.parse(text)); zeichne(true); },
+      lies: (text) => G.sicherungLesen(JSON.parse(text), { knoten: A.knoten }), ersetzeBuch: (text) => { ersetzeSammlung(JSON.parse(text), true); zeichne(true); }, vorWechsel: () => ABG.ui?.vorWechsel(), umbenannt: (alt, neu) => ABG.ui?.umbenannt(alt, neu),
       dazu: (text) => W.mit(L('Datei wird eingelesen …', 'Reading the file …'), () => einspielenDatei(text)).then(() => zeichne(true)), tresorAuto: () => tresorAuto(L('vor dem Öffnen eines Buchs', 'before opening a book')), anzahl: () => A.getraenke.filter(G.istSichtbar).length });
     Object.assign(TUN, BIB.ui.A); return BIB.ui;
   })).catch((f) => { BIB.laedt = null; throw f; });
@@ -1313,9 +1333,9 @@ async function dateiGewaehlt(datei, herkunft = '', alt = false) {
 async function dateiErsetzen() {
   const w = dateiWahl; dateiWahl = null; Z.fenster = null; if (!w) return;
   if (!w.n) return melde(L('Keine Getränke in der Datei, nichts ersetzt', 'No drinks in the file, nothing replaced'));
-  await tresorAuto(L('vor dem Ersetzen', 'before replacing')); const vorher = A;
+  await tresorAuto(L('vor dem Ersetzen', 'before replacing')); const vorher = A, siegel = ABG.siegel.buch;
   ersetzeSammlung(w.roh);
-  melde(fuelle(L('Ersetzt: {0} Getränke', 'Replaced: {0} drinks'), A.getraenke.filter(G.istSichtbar).length), L('Rückgängig', 'Undo'), () => { A = vorher; sichern(); zeichne(true); });
+  melde(fuelle(L('Ersetzt: {0} Getränke', 'Replaced: {0} drinks'), A.getraenke.filter(G.istSichtbar).length), L('Rückgängig', 'Undo'), () => { A = vorher; if (siegel !== undefined && ABG.siegel.buch === 'ersetzt') ABG.siegel.buch = siegel; sichern(); zeichne(true); });
 }
 async function einleseFenster(w, datei) {
   let buecher = []; try { if (toBereit()) buecher = await TT.t().bibliothekListe(); } catch (f) { buecher = []; }
@@ -1401,6 +1421,7 @@ function kachelnPacken() {
 }
 function zeichne(frisch) {
   if (!A) return;   /* der Installieren-Knopf meldet sich womöglich, bevor die Sammlung geladen ist (Lighthouse 26.11.: Fehler in der Konsole) */
+  if (letztesFenster && Z.fenster !== letztesFenster) { const f = letztesFenster; letztesFenster = null; f.zu?.(); } if (Z.fenster) letztesFenster = Z.fenster;   /* ein Fenster mit `zu` erfährt, dass es zu ist (Abgleich: Verbinden abbrechen) */
   if (wartend && Z.fenster !== wartend.f) { const w = wartend; wartend = null; w.fertig(false); }
   /* Ein Fenster mit `zu` (der Rechner „Quanto costa?“) erfährt, dass es nicht mehr dasteht – gleich auf welchem Weg (Fertig, ×, Tipp daneben, Esc, Zurück, ein anderes Fenster). */
   if (zeichne.fenster && zeichne.fenster !== Z.fenster && zeichne.fenster.zu) { const f = zeichne.fenster; zeichne.fenster = null; f.zu(); }
@@ -1903,7 +1924,7 @@ const TUN = {
     Z.fokus = an; if (an && !breit()) history.pushState({ ...(history.state || {}), fokus: true }, ''); },   /* zeichne() gleicht das Vollbild ab; ohne Vollbild steht das Getränk trotzdem allein da */
   bildwerk() { Z.bildWerk = !Z.bildWerk; },
   stern(b) { const r = getr(Z.uid), n = Number(b.dataset.n); if (!r) return; const alt = (r.rating && Number(r.rating.stars)) || 0; r.rating = { comment: '', imps: [], ...(r.rating || {}), stars: alt === n ? 0 : n }; r.modified = Date.now(); sichern(); },
-  diktat(b) { (async () => { if (!diktatLaeuft() && !(await SR.mikro('diktat'))) { melde(L('Ohne Mikrofon-Erlaubnis geht es nicht.', 'It does not work without microphone permission.')); return; } const feld = $(b.dataset.ziel), code = { de: 'de-DE', en: 'en-US', es: 'es-ES', fr: 'fr-FR', it: 'it-IT', pt: 'pt-PT', ru: 'ru-RU', zh: 'zh-CN' }[sprache()] || 'de-DE'; diktat(feld, code, (an) => { const k = document.querySelector(`.mikro[data-ziel="${b.dataset.ziel}"]`); if (k) { k.setAttribute('aria-pressed', String(an)); k.classList.toggle('an', an); } }, { beiFehler: (satz) => melde(satz), ...SR.diktatWahl(code, b.dataset.ziel) }); })(); return false; },   /* SR: Google oder Whisper auf dem Gerät (Einstellungen › Spracherkennung) */
+  diktat(b) { (async () => { if (!diktatLaeuft() && !(await SR.mikro('diktat'))) { melde(L('Ohne Mikrofon-Erlaubnis geht es nicht.', 'It does not work without microphone permission.')); return; } const feld = $(b.dataset.ziel), code = sprachCode(); diktat(feld, code, (an) => { const k = document.querySelector(`.mikro[data-ziel="${b.dataset.ziel}"]`); if (k) { k.setAttribute('aria-pressed', String(an)); k.classList.toggle('an', an); } }, { beiFehler: (satz) => melde(satz), ...SR.diktatWahl(code, b.dataset.ziel) }); })(); return false; },   /* SR: Google oder Whisper auf dem Gerät (Einstellungen › Spracherkennung) */
   bildblatt() { Z.bildWerk = false; bildBlatt(); return false; },
   ausschnitt() { if (!zsOeffnen(Z.uid)) return ausschnittFenster(), false; Z.fenster = null; history.pushState({ v: 'bild' }, ''); },
   'zs-lage'(b) { const [x, y] = b.dataset.l.split(','); Z.zs.x = +x; Z.zs.y = +y; zsZeigen(); return false; },
@@ -1953,6 +1974,7 @@ const TUN = {
     melde(fuelle(L('{0} Bilder neu gespeichert · {1} MB gespart', '{0} pictures re-saved · {1} MB saved'), n, ((vor - nach) / 1048576).toFixed(1)), L('Rückgängig', 'Undo'), () => { A.getraenke = vorher; sichern(); zeichne(); }); })(); return false; },
   'ed-doppel'(b) { const f = $('#ed'); if (!f || !Z.fenster) return false; editorSpeichern(f, b.dataset.w); return false; }, 'fenster-ja'() { const f = Z.fenster; if (f && f.ja) f.ja(); return false; },
   'einkauf-dazu'() { const r = zeig(getr(Z.uid)); einkaufDazu(r, Z.port, r.name); sichern(); melde(L('Zutaten stehen auf der Einkaufsliste.', 'Ingredients are on the shopping list.')); return false; },
+  'abg-auf'() { abgUi().then((u) => u.auf()).catch(() => melde(L('Das hat nicht geklappt. Bitte noch einmal.', 'That did not work. Please try again.'))); return false; }, 'abg-jetzt'() { ABG.ui?.jetzt(); return false; }, 'ek-neu-gesehen'() { delete E.ekNeu; einstSichern(); },
   'einkauf-erledigt'() { A.einkauf = A.einkauf.filter((p) => !p.ok); ekAufraeumen(); sichern(); },
   'einkauf-leeren'() { frage(L('Liste leeren', 'Clear list'), L('Alle Posten werden entfernt.', 'All items will be removed.'), L('Leeren', 'Clear'), () => { A.einkauf = []; ekAufraeumen(); sichern(); fZu(); }, true); return false; },
   'einkauf-teilen'() { ekZiehen().then((m) => { const je = m.offenJeLaden(), mehr = ladenListe(A.einkaufLaeden).length > 1;
@@ -1995,7 +2017,7 @@ const TUN = {
   'bib-auf'() { Z.bibAuf = !Z.bibAuf; if (Z.bibAuf && E.navZu && breit()) { E.navZu = false; einstSichern(); } if (Z.bibAuf && BIB.ui) BIB.ui.neu(); },   /* aufklappen liest den Ordner neu */
   'to-liste'() { Z.fenster = null; tresorTeilLaden().then((t) => t.liste()).catch(() => {}); },
   uebernehmen() { ausAlterApp(false).then(() => zeichne(true)); return false; },
-  leeren() { Z.fenster = { titel: L('Sammlung leeren', 'Empty the collection'), html: `<p class="ftext">${L('Das entfernt alle Getränke, Getränkekarten und die Einkaufsliste aus dieser App. Einstellungen bleiben. Speichere vorher eine Sicherung, dann kannst du alles wieder einspielen.', 'This removes all drinks, drinks lists and the shopping list from this app. Settings stay. Save a backup first, then you can restore everything.')}</p><div class="reihe ende"><button class="knopf hell" data-a="fenster-zu">${L('Abbrechen', 'Cancel')}</button><button class="knopf hell" data-a="sichern">${I('download')}${L('Erst sichern', 'Back up first')}</button><button class="knopf rot" data-a="fenster-ja">${L('Jetzt leeren', 'Empty now')}</button></div>`, async ja() { await tresorAuto(L('vor „Sammlung leeren“', 'before emptying')); const e = G.sammlungLeeren(A); A = { ...e.sammlung, anlaesse: [] }; sichern(); Z.fenster = null; Z.view = 'start'; Z.uid = null; Z.kat = 'all'; melde(fuelle(L('{0} Getränke entfernt. Die App ist leer.', '{0} drinks removed. The app is empty.'), e.entfernt.getraenke)); } }; },
+  leeren() { Z.fenster = { titel: L('Sammlung leeren', 'Empty the collection'), html: `<p class="ftext">${E.abgleich ? L('Das entfernt alle Getränke und Getränkekarten. Die gemeinsame Einkaufsliste und die Einstellungen bleiben. Speichere vorher eine Sicherung, dann kannst du alles wieder einspielen.', 'This removes all drinks and drinks lists. The shared shopping list and the settings stay. Save a backup first, then you can restore everything.') : L('Das entfernt alle Getränke, Getränkekarten und die Einkaufsliste aus dieser App. Einstellungen bleiben. Speichere vorher eine Sicherung, dann kannst du alles wieder einspielen.', 'This removes all drinks, drinks lists and the shopping list from this app. Settings stay. Save a backup first, then you can restore everything.')}</p><div class="reihe ende"><button class="knopf hell" data-a="fenster-zu">${L('Abbrechen', 'Cancel')}</button><button class="knopf hell" data-a="sichern">${I('download')}${L('Erst sichern', 'Back up first')}</button><button class="knopf rot" data-a="fenster-ja">${L('Jetzt leeren', 'Empty now')}</button></div>`, async ja() { await tresorAuto(L('vor „Sammlung leeren“', 'before emptying')); const e = G.sammlungLeeren(A), liste = E.abgleich ? { einkauf: A.einkauf, einkaufLaeden: A.einkaufLaeden } : null; A = { ...e.sammlung, anlaesse: [], ...liste }; sichern(); Z.fenster = null; Z.view = 'start'; Z.uid = null; Z.kat = 'all'; melde(fuelle(L('{0} Getränke entfernt. Die App ist leer.', '{0} drinks removed. The app is empty.'), e.entfernt.getraenke)); } }; },
   handbuch() { hbOeffnen(); return false; },   /* Handbuch (Klaus 22.12.2026): Einleitung, Themen in Stichpunkten, je Punkt Vorschaubild und „Zeigen“ – lädt erst hier */
   ueber() { Z.fenster = { titel: 'Mein Mixarium', html: `<p class="ftext">${fuelle(L('Fassung {0}. Das ist die neue Gestaltung zum Ansehen und Beurteilen. Deine Daten liegen nur auf diesem Gerät. Ohne dein Zutun geht nichts ins Netz: geladen wird nur, wenn du ein Beispielpaket antippst.', 'Version {0}. This is the new design to look at and judge. Your data stays on this device only. Nothing goes online without you: something loads only when you tap an example package.'), FASSUNG)}</p>` }; },
   'anlass-neu'() { anlassFenster(null); return false; }, 'anlass-bearbeiten'() { anlassFenster(A.anlaesse.find((x) => x.id === Z.anlass)); return false; },
@@ -2068,7 +2090,7 @@ document.addEventListener('click', (ev) => {
   if (d.kat && !d.geh && d.kat === Z.kat && d.kat !== 'all' && !d.kat.startsWith('ordner:')) return katBearbeiten(d.kat);   /* Klaus 27.11.: zweiter Tipp auf die gewählte Kategorie */
   if (d.kat) { if (d.geh) { Z.fenster = null; Z.kat = d.kat; Z.uid = null; return geh('start'); } return setze(() => { Z.kat = d.kat; }, true); }
   if (d.e) return setze(() => { Z.einheit = d.e; });
-  if (d.h) { const p = A.einkauf.find((x) => String(x.id) === d.h); p.ok = !p.ok; Z.pop = p.ok ? p.id : null; sichern(); zeichne(); Z.pop = null; return; }
+  if (d.h) { const p = A.einkauf.find((x) => String(x.id) === d.h); p.ok = !p.ok; if (p.ok && E.ekNeu?.[d.h]) { delete E.ekNeu[d.h]; einstSichern(); } Z.pop = p.ok ? p.id : null; sichern(); zeichne(); Z.pop = null; return; }
   if (d.paket) return paketEinspielen(d.paket);
   if (d.anlass) { history.pushState({ v: 'karte' }, ''); return setze(() => { Z.anlass = Number(d.anlass); }, true); }
   if (d.posten) { const an = A.anlaesse.find((x) => x.id === Z.anlass), r = getr(d.posten); an.posten.push({ id: Date.now(), uid: r.uid, abschnitt: Number($('#pabschnitt').value) || 0, anzahl: Math.max(1, Number(an.gaeste) || Number(r.servings) || 1) }); sichern(); return fZu(); }
@@ -2284,7 +2306,7 @@ function bilderNachladenPlanen() {
 }
 async function start() {
   try {
-    A = await lager.lies(); let e = await lager.hol('einst');
+    A = await lager.lies(); let e = await lager.hol('einst'); if (A) { Object.assign(ABG.siegel, A.abgSiegel || {}); delete A.abgSiegel; }
     if (!A) { const v = await vorabLesen(); if (v) { A = v.sammlung; e = e || v.einst; await lager.schreibe(A); if (e) await lager.setz('einst', e); } }   // Umzug aus der ersten Vorab-Fassung
     if (e) E = { ...E, ...e, fl: { ...E.fl, ...(e.fl || {}) } };
     if (E.ton !== 'hell' && E.ton !== 'dunkel') E.ton = matchMedia('(prefers-color-scheme: dark)').matches ? 'dunkel' : 'hell';   /* „wie das Gerät“ gibt es als Wahl nicht mehr (Klaus 23.11.): einmal das Gerät, danach Sonne oder Mond */
@@ -2314,6 +2336,7 @@ async function start() {
   if (erster) { try { await ausAlterApp(true); } catch (e) { /* nichts Altes da */ } if (!A.getraenke.some(G.istSichtbar) && !geteilt.has('leer')) { if (teilAdresse) leerFuerTeil = true; else await startGetraenke(); } sichern(); zeichne(true); lager.dauerhaft(); }
   if (teilAdresse) await empfangen(teilAdresse, { leer: leerFuerTeil, keineApp: geteilt.has('keine-app') });
   bilderNachladenPlanen();
+  if (E.abgleich) (window.requestIdleCallback || ((f) => setTimeout(f, 500)))(abgStarten, { timeout: 3000 });
   if (E.sinn) setTimeout(() => (window.requestIdleCallback || ((f) => setTimeout(f, 50)))(() => semBeimStart(), { timeout: 10000 }), 2500);   /* Sinn-Suche an: im Leerlauf lesen */
   tresorAutoPlanen(8000);   /* Tresor-Ordner: höchstens einmal am Tag, im Leerlauf nach dem Start – nur wenn einer gewählt ist */
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && E.buch) bibUi().then((u) => u.speichern()).catch(() => {}); if (!E.tresorOrdner) return; if (document.visibilityState === 'hidden') tresorTeilLaden().then((t) => t.auto()).catch(() => {}); else setTimeout(bonsPruefen, 1500); });

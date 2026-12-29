@@ -92,7 +92,7 @@ export function bibliothek(app) {
         return;
       }
       if (String(E().buch?.name || '').toLowerCase() === r.alt.toLowerCase()) E().buch = { ...E().buch, name: r.name };   /* das offene Buch speichert ab jetzt in die neue Datei */
-      E().bibFolge = app.m().folgeUmbenennen(E().bibFolge, r.alt, r.name);
+      void app.umbenannt?.(r.alt, r.name)?.catch?.(() => {}); E().bibFolge = app.m().folgeUmbenennen(E().bibFolge, r.alt, r.name);
       app.sichern(true); neu();
       melde(fuelle(L('„{0}“ heißt jetzt „{1}“', '“{0}” is now called “{1}”'), r.alt, r.name));
     });
@@ -103,7 +103,7 @@ export function bibliothek(app) {
     app.fensterZu(); if (!(await app.klar(false))) return;
     return reihe(async () => {
       const t = app.t(), offen = E().buch?.name || null;
-      if (!offen) await app.tresorAuto();
+      if (!offen) await app.tresorAuto(); await app.vorWechsel?.();
       let r;
       try { r = await app.W.mit(L('Buch wird geöffnet …', 'Opening the book …'), () => t.buchWechseln(offen, offen ? app.text() : '', E().buch, name)); app.lies(r.text); }
       catch (f) { melde(fuelle(L('Das Buch ließ sich nicht öffnen: {0}', 'The book could not be opened: {0}'), fehlerText(f))); return; }
@@ -136,7 +136,7 @@ export function bibliothek(app) {
     if (!name) { melde(L('Bitte einen Namen eingeben.', 'Please enter a name.')); return; }
     app.fensterZu(); if (!(await app.klar())) return;
     return reihe(async () => {
-      const t = app.t(), offen = E().buch;
+      const t = app.t(), offen = E().buch; await app.vorWechsel?.();
       try {
         if (offen) { const r0 = await t.buchSpeichern(offen.name, app.text(), offen); E().buch = r0.merker; }
         else await app.tresorAuto();

@@ -18,3 +18,13 @@
 .mx .ek-laden .posten{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 @media (hover:hover){.mx .ek-laden .posten{cursor:grab}}
 .mx .ek-geist{background:var(--fl);border-radius:12px;box-shadow:0 14px 30px rgba(0,0,0,.28);opacity:.96}
+/* Abgleich mit anderen Geräten und Neues in Rot (Klaus 29.12.2026: „wird rot markiert“) */
+.mx #ek-abg-stand:not(:empty)::before{content:' · '}
+@media (max-width:699px){.mx #ek-abg-stand:not(.abg-fehler){display:none}}   /* am Handy zählt die Höhe; wann zuletzt abgeglichen wurde, steht im Fenster */
+.mx .posten.neu{box-shadow:inset 4px 0 0 0 #c62828}
+.mx .posten.neu .was,.mx .ek-neu{color:#b3261e}.mx .ek-neu{font-style:normal;font-weight:650}
+.mx .ek-neu-zeile{display:flex;align-items:center;gap:8px;margin:8px 0 0;padding:2px 10px;min-height:30px;border-radius:9px;color:#b3261e;font-size:13px;font-weight:650;border:1px solid currentColor}
+.mx .ek-neu-zeile .ico{width:14px;height:14px}
+.mx.dunkel :is(.posten.neu .was,.ek-neu,.ek-neu-zeile){color:#ff9d9d}
+/* Am Handy zählt die Höhe (Klaus 29.12.2026): die Knöpfe über der Liste stehen in je einer Zeile */
+@media (max-width:699px){.mx .ek-werk{gap:6px;flex-wrap:nowrap}.mx .ek-werk .knopf{padding:4px 8px;min-height:32px;font-size:12px;white-space:nowrap}.mx .ek-werk .knopf .ico{display:none}.mx .laeden{gap:6px;flex-wrap:wrap}.mx .laeden .chip{padding:4px 7px}}

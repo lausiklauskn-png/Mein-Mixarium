@@ -9,7 +9,7 @@ import { nachtragen } from '../kern/abgleich/gleich.mjs';
 
 /** app: { L, esc, I, frag, fuelle, Z, TUN, A(), setzeA, E, einstSichern, sichern, zeichne, melde, fZu, geh, getr, lager, siegel, gespeichert(), diktatLaeuft, sprache } */
 export function abgleichUi(app) {
-  const { L, esc, I, frag, fuelle, Z, TUN, E, melde, zeichne } = app, $ = (s) => document.querySelector(s);
+  const { L, esc, I, frag, fuelle, Z, TUN, E, melde, zeichne } = app; const $ = (s) => document.querySelector(s);
   let an = false, uhr = 0, bald = 0, zahlFrage = null, dreht = false, gefragt = false, fremdes = [], sagen = null;
 
   // ---------- Verbindung zum Kern ----------
@@ -19,7 +19,7 @@ export function abgleichUi(app) {
     kopieName: (name, geraet) => `${name} (${geraet || L('anderes Gerät', 'other device')})`,
     setze(z, { art, kopien = [], weg = [], still, erst, vorher }) {
       /* Für „Rückgängig“: was in dieser Zeit von anderen kam. Kopien, denn die App ändert Posten und Getränke an Ort und Stelle. */
-      const zeit = Date.now(), alt = new Set(vorher.rezepte), fest = (y) => ({ ...y, rezepte: y.rezepte.map((r) => (alt.has(r) ? r : structuredClone(r))), einkaufPosten: structuredClone(y.einkaufPosten), karten: structuredClone(y.karten) }); fremdes = [...fremdes.filter((y) => y.zeit > zeit - 60000), { zeit, vor: fest(vorher), nach: fest(z) }];
+      const zeit = Date.now(), gleich = new Set(vorher.rezepte), alle = new Set(z.rezepte), fest = (y) => ({ ...y, rezepte: y.rezepte.map((r) => (gleich.has(r) && alle.has(r) ? { ...r } : structuredClone(r))), einkaufPosten: structuredClone(y.einkaufPosten), karten: structuredClone(y.karten) }); fremdes = [...fremdes.filter((y) => y.zeit > zeit - 60000), { zeit, vor: fest(vorher), nach: fest(z) }];
       app.setzeA(inSammlung(app.A(), z)); if (still) return;
       if (art !== 'liste') { if (kopien.length) sagen = fuelle(L('„{0}“ wurde auf zwei Geräten geändert. Beide Fassungen stehen im Buch.', '“{0}” was changed on two devices. Both versions are in the book.'), kopien[0].name); else if (weg.length) sagen = weg.length === 1 ? fuelle(L('„{0}“ wurde auf einem anderen Gerät gelöscht', '“{0}” was deleted on another device'), weg[0].name) : fuelle(L('{0} Getränke wurden auf einem anderen Gerät gelöscht', '{0} drinks were deleted on another device'), weg.length); return; }
       if (erst) return; const neu = dazugekommen(vorher.einkaufPosten, z.einkaufPosten); let auf = false;
@@ -122,10 +122,10 @@ export function abgleichUi(app) {
     catch (e) { if (offen()) { if (f === 'abg-code') zeige('code', codeHtml(fehlerSatz(e), d.get('c')), CODEHILFE()); else zeige('dazu', dazuHtml(fehlerSatz(e))); } }
   });
 
-  return { auf, start, geaendert, vorWechsel: x.vorWechsel, umbenannt: x.umbenannt, lage: () => ({ ...x.lage(), stand: kurzStand(), schlecht: schlecht(), dreht }),
-    /** Für „Rückgängig“: merkt den Zeitpunkt und trägt danach ein, was seitdem von anderen Geräten kam (true = es war etwas dabei). Fünf Sekunden Vorlauf: der alte Stand kann etwas älter sein als die Meldung, zweimal eintragen schadet nicht. */
-    marke: () => Date.now() - 5000,
-    nachtragen(seit) { const z0 = alsZustand(app.A()); let z = z0; for (const y of fremdes) if (y.zeit >= seit) z = nachtragen(z, y.vor, y.nach); if (z === z0) return false; app.setzeA(inSammlung(app.A(), structuredClone(z))); return true; },
+  return { auf, start, geaendert, vorWechsel: x.vorWechsel, geoeffnet: x.geoeffnet, umbenannt: x.umbenannt, lage: () => ({ ...x.lage(), stand: kurzStand(), schlecht: schlecht(), dreht }),
+    /** Für „Rückgängig“: merkt den Zeitpunkt und trägt danach ein, was seitdem von anderen Geräten kam (true = es war etwas dabei). Der alte Stand kann etwas älter sein als die Meldung: was bis zu fünf Sekunden davor kam, zählt mit, aber nur wo hier seitdem nichts geändert wurde. */
+    marke: () => Date.now(),
+    nachtragen(seit) { const z0 = alsZustand(app.A()); let z = z0; for (const y of fremdes) if (y.zeit >= seit - 5000) z = nachtragen(z, y.vor, y.nach, false, y.zeit < seit); if (z === z0) return false; app.setzeA(inSammlung(app.A(), structuredClone(z))); return true; },
     /** Von Hand (⟳): sagt danach, was war. */
     async jetzt() { const l = await jetzt(), f = l?.liste ? l.liste.fehler : 'listeaus'; if (l?.buch?.frage && !$('.fenster .abg-frage')) await auf(); else if (f) melde(fehlerSatz(f)); else if (!offen()) { const n = Object.keys(E.ekNeu || {}).length; melde(n ? fuelle(L('Abgeglichen · {0} neu auf der Liste', 'Synced · {0} new on the list'), n) : L('Abgeglichen', 'Synced')); } } };
 }

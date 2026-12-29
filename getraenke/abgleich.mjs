@@ -18,7 +18,9 @@ const nurLaeden = (heft) => Object.fromEntries(Object.entries(heft).filter(([id]
 
 /** Die Sammlung, wie sie der Kern sehen will, und zurück. */
 export const alsZustand = (A) => ({ rezepte: A.getraenke || [], ordner: A.ordner || [], kategorien: obj(A.kategorien), plan: obj(A.plan), planPortionen: {}, notizen: [], karten: A.anlaesse || [], einkaufPosten: A.einkauf || [], einkaufLaeden: obj(A.einkaufLaeden) });
-export const inSammlung = (A, z) => ({ ...A, getraenke: z.rezepte, ordner: z.ordner, kategorien: z.kategorien, plan: z.plan, anlaesse: z.karten, einkauf: z.einkaufPosten, einkaufLaeden: z.einkaufLaeden });
+/** Ein Getränk, das sich ändert, bleibt dasselbe Objekt: wer es gerade in der Hand hat (Bild malen, Übersetzen), schreibt sonst in eine Fassung, die es nicht mehr gibt. */
+const anOrt = (alt, neu) => { for (const k of Object.keys(alt)) if (!(k in neu)) delete alt[k]; return Object.assign(alt, neu); };
+export function inSammlung(A, z) { const alt = new Map((A.getraenke || []).map((r) => [r.uid, r])), getraenke = z.rezepte === A.getraenke ? z.rezepte : z.rezepte.map((r) => { const a = alt.get(r.uid); return a && a !== r ? anOrt(a, r) : r; }); return { ...A, getraenke, ordner: z.ordner, kategorien: z.kategorien, plan: z.plan, anlaesse: z.karten, einkauf: z.einkaufPosten, einkaufLaeden: z.einkaufLaeden }; }
 
 export const liste = {
   art: 'liste', loeschbar: /^[el]:/,
@@ -55,8 +57,8 @@ function karteAus(id, o, da) {
 const alsGetraenk = (r) => ({ ...r, img: r.img || '', folder: r.folder ?? '', cat: r.cat || '', rating: r.rating || { stars: 0, comment: '', imps: [] }, flavors: Array.isArray(r.flavors) ? r.flavors : [], imgCrop: r.imgCrop || { x: 50, y: 50, scale: 1 }, prepTime: r.prepTime === undefined ? null : r.prepTime,
   ings: (r.ings || []).map((x, i) => ({ id: i, ck: false, note: '', ...x, amt: x.amt ?? '', unit: x.unit ?? '' })), steps: (r.steps || []).map((x, i) => ({ id: i, ...x })) });
 /* „Ohne Alkohol“ (alcohol: false) ist eine Angabe, kein leeres Feld: fehlt sie, rät die App aus den Zutaten. Der Kern lässt `false` weg, darum reist es als Wort. */
-const hin = new WeakMap(), her = new WeakMap();
-const mitWort = (r) => { if (r.alcohol !== false) return r; let x = hin.get(r); if (!x) { x = { ...r, alcohol: 'nein' }; hin.set(r, x); her.set(x, r); } return x; };
+const her = new WeakMap();   /* nur für den Rückweg; die Abschrift jedes Mal neu, denn die App ändert Getränke an Ort und Stelle */
+const mitWort = (r) => { if (r.alcohol !== false) return r; const x = { ...r, alcohol: 'nein' }; her.set(x, r); return x; };
 const ohneWort = (r) => her.get(r) || (r.alcohol === 'nein' ? { ...r, alcohol: false } : r);
 const fuerKern = (z) => (z.rezepte.some((r) => r.alcohol === false) ? { ...z, rezepte: z.rezepte.map(mitWort) } : z);
 export const buch = {
