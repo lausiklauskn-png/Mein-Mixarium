@@ -57,7 +57,7 @@ const lager = speicher('KuechenKern-mixarium'), tr = tresor(lager);
 const S = schluesselLager(lager, { altNamen: { anthropic: ['mxkey9m'], openai: ['mxoaiimg9m'], mistral: ['mxmistralkey9m'] } }), SK = { anthropic: '', openai: '', mistral: '', pollinations: '' };
 async function schlLaden() { for (const a of Object.keys(SK)) SK[a] = await S.hol(a).catch(() => ''); }
 
-export const FASSUNG = '10.0.91';
+export const FASSUNG = '10.0.92';
 /* Modul 04 (Sage 77bce5d3) verdeckt vor dem KI-Richter Namen; Getränke sind keine persönlichen Inhalte. Gesetzt, bevor die Sinn-Suche 04 lädt.
    „KI prüft“ dieser App läuft ohnehin über kern/suche/richter.mjs, nur auf Knopfdruck. */
 window.SAGE_KI_MASKE_AUS = true;
@@ -140,6 +140,10 @@ function kostenText(r, n) {
 const ABG = { ui: null, laedt: null, siegel: {} };
 const gespeichert = () => ({ ...A, abgSiegel: ABG.siegel });
 const abgUi = () => (ABG.laedt ||= import('./abgleich.mjs').then((m) => (ABG.ui = m.abgleichUi({ L, esc, I, frag, fuelle, Z, TUN, A: () => A, setzeA: (a) => { A = a; }, E, einstSichern, sichern, zeichne, melde, fZu, getr, lager, siegel: ABG.siegel, gespeichert, diktatLaeuft, sprache }))).catch((f) => { ABG.laedt = null; throw f; }));
+/* Gemeinsame Bücher auf dem Server (Klaus 29.12.2026, wie Mein Rezeptbuch 0.47.0): Fenster in neu/regal.mjs, Ablauf in kern/abgleich/regal.mjs. Lädt erst, wenn es jemand öffnet oder schon welche hat (E.regal).
+   Woran ein Buch zum gemeinsamen gehört, steht IM Buch (A.regal). Wer den ganzen Stand austauscht, setzt A.regal.s = '' (sonst gälte Fehlendes als weggenommen); eine Abschrift verliert die Marke. */
+const RG = { ui: null, laedt: null, zuletzt: 0 };
+const rgUi = () => (RG.laedt ||= import('./regal.mjs').then(async (m) => { RG.ui = m.regalUi({ L, esc, I, frag, Z, TUN, A: () => A, setzeA: (a) => { A = a; RG.zuletzt = Date.now(); ABG.ui?.geaendert(); if (E.buch) bibPlanen(); }, E: () => E, einstSichern, sichern, zeichne, melde, frage, fZu, getr, lager, gespeichert, diktatLaeuft, teilText: async (t) => { await teilen(L('Gemeinsame Bibliothek', 'Shared library'), t); return true; }, bib: { bereit: () => bibUi().then(() => TT.klar(true)), neuesBuch: (n) => bibUi().then((u) => u.leeresBuch(n)), da: (n) => BIB.ui?.da(n) !== false } }); await RG.ui.laden(); await bibUi().catch(() => {}); return RG.ui; }).catch((f) => { RG.laedt = null; throw f; }));
 const abgStarten = () => abgUi().then((u) => u.start()).catch(() => {});
 
 let speicherUhr = 0;
@@ -148,8 +152,8 @@ function einstSichern() { lager.setz('einst', E).catch(() => {}); }
 /* Meldung, eine Zeile. Mit `knopf` trägt sie einen Knopf (z. B. „Rückgängig“) und bleibt länger stehen. */
 let toastTun = null;
 function melde(t, knopf = '', tun = null) { Z.toast = t; Z.toastKnopf = knopf;
-  const seit = tun && E.abgleich && knopf === L('Rückgängig', 'Undo') ? Date.now() : null;   /* Abgleich: „Rückgängig“ setzt einen alten Stand zurück. Was inzwischen von einem anderen Gerät kam, muss darin wieder stehen, sonst gälte es als hier gelöscht. */
-  toastTun = !knopf ? null : seit == null ? tun : () => { const r = tun(), nach = () => { if (ABG.ui?.nachtragen(seit)) { sichern(); zeichne(true); } }; if (r?.then) r.then(nach, nach); else nach(); return r; }; zeichne(); clearTimeout(melde.uhr); melde.uhr = setTimeout(() => { Z.toast = ''; Z.toastKnopf = ''; toastTun = null; const o = $('.mxtoast'); if (o) o.remove(); }, knopf ? 7000 : 2600); }
+  const seit = tun && (E.abgleich || E.regal) && knopf === L('Rückgängig', 'Undo') ? Date.now() : null;   /* Abgleich: „Rückgängig“ setzt einen alten Stand zurück. Was inzwischen von einem anderen Gerät kam, muss darin wieder stehen, sonst gälte es als hier gelöscht. */
+  toastTun = !knopf ? null : seit == null ? tun : () => { const r = tun(), nach = () => { if (A.regal && RG.zuletzt >= seit - 5000) { A.regal = { ...A.regal, s: '' }; sichern(); }   /* inzwischen kam etwas vom gemeinsamen Buch: der alte Stand kennt es nicht, es gilt nicht als weggenommen */ if (ABG.ui?.nachtragen(seit)) { sichern(); zeichne(true); } }; if (r?.then) r.then(nach, nach); else nach(); return r; }; zeichne(); clearTimeout(melde.uhr); melde.uhr = setTimeout(() => { Z.toast = ''; Z.toastKnopf = ''; toastTun = null; const o = $('.mxtoast'); if (o) o.remove(); }, knopf ? 7000 : 2600); }
 
 /* ── Auswahl ── */
 /* Ordner (Kern: modell/ordner.mjs; Vorbild Mein Rezeptbuch): eigene Sammlungen neben den Kategorien. Ist in der Leiste ein Ordner
@@ -1213,7 +1217,8 @@ async function tresorHolen(id) {
    Einkauf, Kategorien, Läden und Plan, wenn sie welche trägt (Einkauf: E1, Klaus 25.11., wie im Rezeptbuch). Einstellungen, Knoten und Schlüssel bleiben. Den Tresor legt der Aufrufer an. */
 function ersetzeSammlung(s, buch = false) {
   const liste = E.abgleich ? { einkauf: A.einkauf, einkaufLaeden: A.einkaufLaeden } : null; if (ABG.siegel.buch !== undefined) ABG.siegel.buch = buch ? '' : 'ersetzt';   /* Abgleich: ein anderes Buch ist keine Löschung; beim Ersetzen fragt die App, bevor das andere Gerät es übernimmt. Die gemeinsame Einkaufsliste gehört zu keinem Buch. */
-  A = { ...sammlungAus(s, A), ...liste }; if (buch) ABG.ui?.geoeffnet();
+  const marke = buch ? (/^[0-9a-f]{16}$/.test(s.regal?.id) ? { id: s.regal.id, s: String(s.regal.s || '') } : null) : A.regal ? { ...A.regal, s: '' } : null;   /* gemeinsames Buch: die Marke steht im Buch; bei „Ersetzen“ gilt nicht als weggenommen, was die Datei nicht hat */
+  A = { ...sammlungAus(s, A), ...liste }; if (marke) A.regal = marke; else delete A.regal; if (buch) ABG.ui?.geoeffnet();
   sichern(); Z.fenster = null; Z.view = 'start'; Z.uid = null; Z.kat = 'all';
 }
 /* Die Sammlung, die „Ersetzen“ aus einer Sicherung `s` macht – ohne sie anzuwenden (Paket J: ein Buch aus einer Datei, das offene bleibt). */
@@ -1227,7 +1232,7 @@ function sammlungAus(s, A) {
 }
 
 /* ── Sicherung ── Format wie die alte App (version 10), damit beide Richtungen gehen. */
-function sicherungText(S = A) { return JSON.stringify({ version: G.SICHERUNG_VERSION, exported: new Date().toISOString(), app: 'Mein Mixarium ' + FASSUNG, knoten: S.knoten || undefined, recipes: S.getraenke, folders: S.ordner, menu: S.karten || [], kategorien: G.katListeFuerSicherung(S.kategorien), kategorienZustand: S.kategorien, einkauf: S.einkauf, einkaufLaeden: S.einkaufLaeden, plan: S.plan, anlaesse: S.anlaesse || [] }); }   // kategorienZustand/einkaufLaeden: neu, die bisherige App übergeht sie
+function sicherungText(S = A) { return JSON.stringify({ version: G.SICHERUNG_VERSION, exported: new Date().toISOString(), app: 'Mein Mixarium ' + FASSUNG, knoten: S.knoten || undefined, recipes: S.getraenke, folders: S.ordner, menu: S.karten || [], kategorien: G.katListeFuerSicherung(S.kategorien), kategorienZustand: S.kategorien, einkauf: S.einkauf, einkaufLaeden: S.einkaufLaeden, plan: S.plan, anlaesse: S.anlaesse || [], regal: S.regal || undefined }); }   // kategorienZustand/einkaufLaeden: neu, die bisherige App übergeht sie
 /* Eine Datei hinausgeben (Klaus 07.12.2026, wie Mein Rezeptbuch 0.24.0). Im Browser ein Download wie bisher; in der APK Androids
    Speichern-Dialog (Plugin AppDatei). „gespeichert“ steht nur da, wenn eine Datei liegt – vorher meldete die APK es auch ohne Datei. */
 async function dateiGeben(name, inhalt, typ, gut) {
@@ -1262,8 +1267,8 @@ function bibUi() {
   return (BIB.laedt = BIB.laedt || tresorTeilLaden().then((tt) => tt.bereit()).then(() => import('./bibliothek.mjs')).then((m) => {
     BIB.ui = m.bibliothek({ L, esc, ic: I, s: Z, mik: mikro, E: () => E, t: () => TT.t(), m: () => TT.m(), tresor: () => TT.bereit(), bereit: toBereit, stand: () => TT.stand(), klar: (w) => TT.klar(w), waehlen: () => TT.waehlen(), satz: () => TT.satz(),
       navNeu: () => zeichne(), fenster: (kopf, html) => { Z.flAuf = false; Z.fenster = { titel: L('Bibliothek', 'Library'), kopfHtml: kopf, html }; zeichne(); }   /* Leiste zu: sonst zeichnet der erste Tipp ins Fenster alles neu, und der getippte Name wäre weg */, fensterZu: () => { Z.fenster = null; zeichne(); }, melde, sichern: () => einstSichern(), W,
-      groesse: (b) => (b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'), text: () => sicherungText(), leerText: bibLeerText,
-      lies: (text) => G.sicherungLesen(JSON.parse(text), { knoten: A.knoten }), ersetzeBuch: (text) => { ersetzeSammlung(JSON.parse(text), true); zeichne(true); }, vorWechsel: () => ABG.ui?.vorWechsel(), umbenannt: (alt, neu) => ABG.ui?.umbenannt(alt, neu), eigenesBuch: () => { if (ABG.siegel.buch !== undefined) { ABG.siegel.buch = ''; ABG.ui?.geoeffnet(); } },
+      groesse: (b) => (b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'), regal: () => RG.ui, ohneMarke: () => { delete A.regal; }, text: (eigen) => sicherungText(eigen ? { ...A, regal: null } : A), leerText: bibLeerText,
+      lies: (text) => G.sicherungLesen(JSON.parse(text), { knoten: A.knoten }), ersetzeBuch: (text) => { ersetzeSammlung(JSON.parse(text), true); zeichne(true); }, vorWechsel: () => ABG.ui?.vorWechsel(), umbenannt: (alt, neu) => ABG.ui?.umbenannt(alt, neu), eigenesBuch: () => { delete A.regal; if (ABG.siegel.buch !== undefined) { ABG.siegel.buch = ''; ABG.ui?.geoeffnet(); } },
       dazu: (text) => W.mit(L('Datei wird eingelesen …', 'Reading the file …'), () => einspielenDatei(text)).then(() => zeichne(true)), tresorAuto: () => tresorAuto(L('vor dem Öffnen eines Buchs', 'before opening a book')), anzahl: () => A.getraenke.filter(G.istSichtbar).length });
     Object.assign(TUN, BIB.ui.A); return BIB.ui;
   })).catch((f) => { BIB.laedt = null; throw f; });
@@ -1772,6 +1777,8 @@ function ordnerSetzen(uid, oid) {
 }
 
 /* ── Bedienung ── */
+/** „Aktualisieren“ oben, gemeinsames Buch offen: Eigenes geht hinaus, Neues kommt herein; was es war, steht kurz da, bevor eine neue Fassung der App geholt wird. */
+const rgAktuell = () => rgUi().then((u) => u.aktualisieren(true)).catch(() => false);
 const TUN = {
   kategorien() { katFenster(); },
   ordner() { ordnerFenster(); },
@@ -1897,10 +1904,11 @@ const TUN = {
   alk() { A.einstellungen.ohneAlkohol = !ohneAlk(); const r = getr(Z.uid); if (ohneAlk() && r && G.hatAlkohol(r)) { Z.view = 'start'; Z.uid = null; } if (!ordWahl() && !kats().some((x) => x.c.id === Z.kat)) Z.kat = 'all'; sichern(); },
   kopf() { Z.kopfAuf = !Z.kopfAuf; Z.menue = null; },
   async installieren() { if (INST.kannFragen()) await INST.fragen(); else melde(istApple() ? L('Teilen → „Zum Home-Bildschirm“', 'Share → “Add to Home Screen”') : L('Browser-Menü ⋮ → „App installieren“', 'Browser menu ⋮ → “Install app”')); },
-  'pro-update'() { if (UPD.da()) { UPD.pruefen(true).then(() => { if (UPD.text()) UPD.laden(); }); return false; }
+  'rg-auf'() { rgUi().then((u) => u.auf()).catch(() => melde(L('Das ließ sich gerade nicht laden.', 'That could not be loaded right now.'))); return false; },
+  async 'pro-update'() { if (E.regal && await rgAktuell()) return false; if (UPD.da()) { UPD.pruefen(true).then(() => { if (UPD.text()) UPD.laden(); }); return false; }
     melde(L('Neue Fassungen kommen als neue App-Datei – die Seite dazu öffnet sich.', 'New versions come as a new app file – opening the page.')); setTimeout(() => { location.href = 'https://github.com/lausiklauskn-png/Mein-Mixarium/releases/latest'; }, 1200); return false; },
   'pro-update-laden'() { UPD.laden(); return false; },
-  async aktualisieren() { melde(L('Neueste Fassung wird geholt …', 'Fetching the latest version …')); const e = await aktualisieren({ cachePrefix: 'mixarium-neu-', probe: './sw.js' }); if (e === 'offline') melde(L('Ohne Netz – die App bleibt, wie sie ist', 'Offline – the app stays as it is')); else location.reload(); },
+  async aktualisieren() { if (E.regal && await rgAktuell()) await new Promise((r) => setTimeout(r, 2600)); melde(L('Neueste Fassung wird geholt …', 'Fetching the latest version …')); const e = await aktualisieren({ cachePrefix: 'mixarium-neu-', probe: './sw.js' }); if (e === 'offline') melde(L('Ohne Netz – die App bleibt, wie sie ist', 'Offline – the app stays as it is')); else location.reload(); },
   navzu() { E.navZu = !E.navZu; einstSichern(); },
   'nav-seite'() { nsLaden().then((m) => m.menueAuf()); return false; },
   'nav-seite-setzen'(b) { nsLaden().then((m) => m.setzen(b.dataset.seite)); return false; },
@@ -2017,7 +2025,7 @@ const TUN = {
   'bib-auf'() { Z.bibAuf = !Z.bibAuf; if (Z.bibAuf && E.navZu && breit()) { E.navZu = false; einstSichern(); } if (Z.bibAuf && BIB.ui) BIB.ui.neu(); },   /* aufklappen liest den Ordner neu */
   'to-liste'() { Z.fenster = null; tresorTeilLaden().then((t) => t.liste()).catch(() => {}); },
   uebernehmen() { ausAlterApp(false).then(() => zeichne(true)); return false; },
-  leeren() { Z.fenster = { titel: L('Sammlung leeren', 'Empty the collection'), html: `<p class="ftext">${E.abgleich ? L('Das entfernt alle Getränke und Getränkekarten. Die gemeinsame Einkaufsliste und die Einstellungen bleiben. Speichere vorher eine Sicherung, dann kannst du alles wieder einspielen.', 'This removes all drinks and drinks lists. The shared shopping list and the settings stay. Save a backup first, then you can restore everything.') : L('Das entfernt alle Getränke, Getränkekarten und die Einkaufsliste aus dieser App. Einstellungen bleiben. Speichere vorher eine Sicherung, dann kannst du alles wieder einspielen.', 'This removes all drinks, drinks lists and the shopping list from this app. Settings stay. Save a backup first, then you can restore everything.')}</p><div class="reihe ende"><button class="knopf hell" data-a="fenster-zu">${L('Abbrechen', 'Cancel')}</button><button class="knopf hell" data-a="sichern">${I('download')}${L('Erst sichern', 'Back up first')}</button><button class="knopf rot" data-a="fenster-ja">${L('Jetzt leeren', 'Empty now')}</button></div>`, async ja() { await tresorAuto(L('vor „Sammlung leeren“', 'before emptying')); const e = G.sammlungLeeren(A), liste = E.abgleich ? { einkauf: A.einkauf, einkaufLaeden: A.einkaufLaeden } : null; A = { ...e.sammlung, anlaesse: [], ...liste }; sichern(); Z.fenster = null; Z.view = 'start'; Z.uid = null; Z.kat = 'all'; melde(fuelle(L('{0} Getränke entfernt. Die App ist leer.', '{0} drinks removed. The app is empty.'), e.entfernt.getraenke)); } }; },
+  leeren() { Z.fenster = { titel: L('Sammlung leeren', 'Empty the collection'), html: `<p class="ftext">${E.abgleich ? L('Das entfernt alle Getränke und Getränkekarten. Die gemeinsame Einkaufsliste und die Einstellungen bleiben. Speichere vorher eine Sicherung, dann kannst du alles wieder einspielen.', 'This removes all drinks and drinks lists. The shared shopping list and the settings stay. Save a backup first, then you can restore everything.') : L('Das entfernt alle Getränke, Getränkekarten und die Einkaufsliste aus dieser App. Einstellungen bleiben. Speichere vorher eine Sicherung, dann kannst du alles wieder einspielen.', 'This removes all drinks, drinks lists and the shopping list from this app. Settings stay. Save a backup first, then you can restore everything.')}</p><div class="reihe ende"><button class="knopf hell" data-a="fenster-zu">${L('Abbrechen', 'Cancel')}</button><button class="knopf hell" data-a="sichern">${I('download')}${L('Erst sichern', 'Back up first')}</button><button class="knopf rot" data-a="fenster-ja">${L('Jetzt leeren', 'Empty now')}</button></div>`, async ja() { await tresorAuto(L('vor „Sammlung leeren“', 'before emptying')); const e = G.sammlungLeeren(A), liste = E.abgleich ? { einkauf: A.einkauf, einkaufLaeden: A.einkaufLaeden } : null; A = { ...e.sammlung, anlaesse: [], ...liste, ...(A.regal ? { regal: A.regal } : {}) }; sichern(); Z.fenster = null; Z.view = 'start'; Z.uid = null; Z.kat = 'all'; melde(fuelle(L('{0} Getränke entfernt. Die App ist leer.', '{0} drinks removed. The app is empty.'), e.entfernt.getraenke)); } }; },
   handbuch() { hbOeffnen(); return false; },   /* Handbuch (Klaus 22.12.2026): Einleitung, Themen in Stichpunkten, je Punkt Vorschaubild und „Zeigen“ – lädt erst hier */
   ueber() { Z.fenster = { titel: 'Mein Mixarium', html: `<p class="ftext">${fuelle(L('Fassung {0}. Das ist die neue Gestaltung zum Ansehen und Beurteilen. Deine Daten liegen nur auf diesem Gerät. Ohne dein Zutun geht nichts ins Netz: geladen wird nur, wenn du ein Beispielpaket antippst.', 'Version {0}. This is the new design to look at and judge. Your data stays on this device only. Nothing goes online without you: something loads only when you tap an example package.'), FASSUNG)}</p>` }; },
   'anlass-neu'() { anlassFenster(null); return false; }, 'anlass-bearbeiten'() { anlassFenster(A.anlaesse.find((x) => x.id === Z.anlass)); return false; },
@@ -2328,6 +2336,7 @@ async function start() {
   /* Link aus einem QR-Code (Format der bisherigen App), aus „Teilen“ (Text mit dem Link) oder als Start-Adresse der APK (Schema) */
   const teilAdresse = /^#(?:share|paket)=/.test(location.hash) ? location.href : (['url', 'text', 'title'].map((k) => teilLinkIn(geteilt.get(k))).find(Boolean) || await appStartLink());
   const geteilteAdresse = teilAdresse ? '' : (webAdresse(geteilt.get('url') || '') || webAdresse(geteilt.get('text') || ''));   /* über „Teilen“ an die installierte App geschickt */
+  const regalLink = /^#buecher=/.test(location.hash) ? location.href : '';   /* Einladung in eine gemeinsame Bibliothek */
   let leerFuerTeil = false;
   if (location.search || location.hash) history.replaceState(history.state, '', location.pathname);
   zeichne(true);
@@ -2337,6 +2346,8 @@ async function start() {
   if (teilAdresse) await empfangen(teilAdresse, { leer: leerFuerTeil, keineApp: geteilt.has('keine-app') });
   bilderNachladenPlanen();
   if (E.abgleich) (window.requestIdleCallback || ((f) => setTimeout(f, 500)))(abgStarten, { timeout: 3000 });
+  if (E.regal) (window.requestIdleCallback || ((f) => setTimeout(f, 500)))(() => rgUi().then((u) => u.aktualisieren(false, true)).catch(() => {}), { timeout: 5000 });
+  if (regalLink) rgUi().then((u) => u.link(regalLink)).catch(() => {});
   if (E.sinn) setTimeout(() => (window.requestIdleCallback || ((f) => setTimeout(f, 50)))(() => semBeimStart(), { timeout: 10000 }), 2500);   /* Sinn-Suche an: im Leerlauf lesen */
   tresorAutoPlanen(8000);   /* Tresor-Ordner: höchstens einmal am Tag, im Leerlauf nach dem Start – nur wenn einer gewählt ist */
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && E.buch) bibUi().then((u) => u.speichern()).catch(() => {}); if (!E.tresorOrdner) return; if (document.visibilityState === 'hidden') tresorTeilLaden().then((t) => t.auto()).catch(() => {}); else setTimeout(bonsPruefen, 1500); });

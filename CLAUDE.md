@@ -2278,3 +2278,14 @@ Byte-gleich aus Sage `src/modules/` @ `77bce5d3`, sha256 geprüft: `03_embedding
 - Unabhängig geprüft 29.12.2026: neun Funde, alle behoben und als Probe festgehalten (sechs davon im Kern).
 - ⚠ **Benannte Grenzen:** am Gerät und über den echten Server nicht gemessen · bei geschlossener App läuft nichts · Titel, Datum und Gästezahl einer Getränkekarte: speichern zwei zugleich, gilt das spätere Formular ganz ·
   zweimal dasselbe von Hand notiert steht zweimal da. Die Datenschutzseite nennt den Abgleich (Abschnitt 3a, acht Sprachen, von Klaus freigegeben 29.12.2026).
+
+## 👥 Gemeinsame Bücher auf dem Server (Klaus 29.12.2026, PWA 10.0.92, Kern 0.59.0 wie Mein Rezeptbuch 0.47.1)
+
+- **Klaus:** „Rezeptbuch und Mixarium, da kann ich auf eine Bibliothek zugreifen … aus sonst woher holen, von meinem Rechner oder vom Server … ein geteilter, jeder hat Zugang“. Gebaut von HS-NEU.
+- **Bedienung:** Bibliothek › „Vom Server“ oder ＋ › „Vom Server holen“ (`neu/regal.mjs`). **Derselbe Einladungslink gilt im Rezeptbuch und im Mixarium**, jede App sieht darin nur ihre Bücher (`sorte: 'mx'`). Hinaus geht nur auf
+  „Aktualisieren“ (oben oder im Fenster des Buchs), beim Öffnen kommt nur Neues herein.
+- **Ablauf und Regeln stehen im Kern** (`kern/abgleich/regal.mjs`, nie hier ändern) und in der CLAUDE.md des Rezeptbuchs. Hier wichtig: die Marke steht IM Buch (`A.regal`, in der Datei `regal`). **Wer den ganzen Stand austauscht, setzt
+  `A.regal.s = ''`**; eine Abschrift verliert die Marke. `zustand()` in `neu/regal.mjs` gibt dasselbe Objekt zurück, solange sich nichts geändert hat: daran erkennt der Kern, ob inzwischen jemand anderes geschrieben hat.
+- Auf dem Gerät bleiben Sterne, Kosten, Wochenplan, Getränkekarten, Einkaufsliste und die Reihenfolge von Ordnern und Kategorien.
+- Proben `tests/smoke_neu_regal.mjs` 31 (zwei gestellte Geräte, echter Briefkasten aus Datei-Post), Gegenprobe `tests/gegenprobe_regal.mjs` 5; der Kern hat eigene im Rezeptbuch.
+- ⚠ **Benannte Grenzen:** nicht am Gerät und nicht über den echten Server gemessen · ändern zwei zugleich das Bild desselben Getränks, gilt das spätere · einen Freund ausschließen geht nur mit einer neuen Bibliothek.

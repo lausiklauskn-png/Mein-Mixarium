@@ -14,7 +14,7 @@ import { fuelle } from '../kern/oberflaeche/sprache.mjs';
 
 /** app: { L, esc, ic, s, E(), t() (Tresor-Ordner des Kerns oder null), m() (Kern-Modul tresorordner), tresor() → Promise<t>, bereit(), stand(),
  *         klar(wahlAnbieten), waehlen(), satz(), navNeu(), fenster(kopf, inhalt), fensterZu, melde, sichern(true) (Merker speichern), W, text(),
- *         leerText(), lies(text) (prüft, wirft), ersetzeBuch(text), dazu(text), tresorAuto(), anzahl(), groesse(b) } */
+ *         regal() (Bücher auf dem Server oder null), leerText(), lies(text) (prüft, wirft), ersetzeBuch(text), dazu(text), tresorAuto(), anzahl(), groesse(b) } */
 export function bibliothek(app) {
   const { L, esc, ic, melde } = app;
   const E = () => app.E();
@@ -45,11 +45,11 @@ export function bibliothek(app) {
     if (!st.gewaehlt) return `<p class="bib-satz" data-bib="frei">${esc(app.satz())}</p><button class="bib-k" data-a="bib-ordner">${ic('ordner')}<span>${L('Tresor-Ordner wählen', 'Choose vault folder')}</span></button>`;
     if (st.erlaubnis === 'fragen') return `<button class="bib-k" data-a="bib-bestaetigen">${ic('schild')}<span>${L('Zugriff auf den Tresor-Ordner bestätigen', 'Confirm access to the vault folder')}</span></button>`;
     if (!gelesen) { gelesen = true; neuLesen(); }
-    const offen = E().buch?.name || '';
+    const offen = E().buch?.name || '', mk = app.regal?.()?.marken?.() || { hier: {}, neue: 0 }, zeichen = (n) => { const k = Object.keys(mk.hier).find((x) => x.toLowerCase() === n.toLowerCase()); return k === undefined ? '' : `<span class="bib-server${mk.hier[k] ? ' neu' : ''}" title="${mk.hier[k] ? L('Auf dem Server ist Neues', 'Something new on the server') : L('Liegt auch auf dem Server', 'Also on the server')}">${ic('leute')}</span>`; };
     const b = liste == null ? `<p class="bib-satz">…</p>`
-      : liste.length ? `<div class="bib-liste" role="list" aria-label="${L('Getränkebücher', 'Drink books')}">${geordnet().map((x) => `<div class="bib-buch" role="listitem" data-buch="${esc(x.name)}"><span class="bib-griff" aria-hidden="true" title="${L('Ziehen zum Umsortieren', 'Drag to reorder')}"></span><button class="bib-b" data-a="bib-buch" data-buch="${esc(x.name)}"${x.name === offen ? ' aria-current="true"' : ''} title="${esc(x.name)}">${esc(x.name)}</button></div>`).join('')}</div>`
+      : liste.length ? `<div class="bib-liste" role="list" aria-label="${L('Getränkebücher', 'Drink books')}">${geordnet().map((x) => `<div class="bib-buch" role="listitem" data-buch="${esc(x.name)}"><span class="bib-griff" aria-hidden="true" title="${L('Ziehen zum Umsortieren', 'Drag to reorder')}"></span><button class="bib-b" data-a="bib-buch" data-buch="${esc(x.name)}"${x.name === offen ? ' aria-current="true"' : ''} title="${esc(x.name)}">${esc(x.name)}</button>${zeichen(x.name)}</div>`).join('')}</div>`
         : `<p class="bib-satz" data-bib="leer">${L('Noch kein Buch. „＋ Neues Buch“ legt eines an.', 'No book yet. “＋ New book” creates one.')}</p>`;
-    return b + `<div class="bib-fuss"><button class="bib-k" data-a="bib-neu">${ic('plus')}<span>${L('Neues Buch', 'New book')}</span></button><button class="bib-k" data-a="bib-ordner" title="${esc(fuelle(L('Tresor-Ordner „{0}“', 'Vault folder “{0}”'), st.ort || ''))}">${ic('ordner')}<span>${L('Ordner ändern', 'Change folder')}</span></button></div>`;
+    return b + `<div class="bib-fuss"><button class="bib-k" data-a="bib-neu">${ic('plus')}<span>${L('Neues Buch', 'New book')}</span></button><button class="bib-k" data-a="rg-auf">${ic('leute')}<span>${L('Vom Server', 'From the server')}${mk.neue ? ` <b class="bib-neuzahl">${mk.neue}</b>` : ''}</span></button><button class="bib-k" data-a="bib-ordner" title="${esc(fuelle(L('Tresor-Ordner „{0}“', 'Vault folder “{0}”'), st.ort || ''))}">${ic('ordner')}<span>${L('Ordner ändern', 'Change folder')}</span></button></div>`;
   }
 
   /* ---------- ein Buch antippen: jedes Mal fragen ---------- */
@@ -58,7 +58,7 @@ export function bibliothek(app) {
     const offen = E().buch?.name || '';
     if (offen === name) {   /* das offene Buch: nichts zu wechseln, aber umbenennen (Paket H) */
       app.fenster(kopf('bibliothek', esc(name)), `<p class="ftext" id="bib-frage">${esc(fuelle(L('„{0}“ ist schon offen', '“{0}” is already open'), name))}</p>
-       <div class="reihe ende"><button class="knopf hell" data-a="fenster-zu">${L('Schließen', 'Close')}</button><button class="knopf" data-a="bib-umbenennen" data-buch="${esc(name)}">${ic('pencil')}${L('Umbenennen', 'Rename')}</button></div>`);
+       <div class="reihe ende">${app.regal?.()?.buchKnoepfe?.(name) || `<button class="knopf hell" data-a="fenster-zu">${L('Schließen', 'Close')}</button>`}<button class="knopf hell" data-a="bib-umbenennen" data-buch="${esc(name)}">${ic('pencil')}${L('Umbenennen', 'Rename')}</button></div>`);
       return;
     }
     app.fenster(kopf('bibliothek', esc(name)), `<p class="ftext" id="bib-frage">${esc(offen
@@ -72,7 +72,7 @@ export function bibliothek(app) {
      Langdruck mit dem Finger bleibt Ziehen. Die Datei wird verschoben, nicht neu geschrieben; Folge und Merker des offenen Buchs ziehen mit;
      ein vergebener Name wird nie überschrieben. Wie Mein Rezeptbuch 0.32 (Paket H). ---------- */
   function umbenennenFenster(name, vorschlag = name) {
-    app.fenster(kopf('pencil', esc(fuelle(L('„{0}“ umbenennen', 'Rename “{0}”'), name))), `${namensFeld('bib-umname', vorschlag)}
+    app.fenster(kopf('pencil', esc(fuelle(L('„{0}“ umbenennen', 'Rename “{0}”'), name))), `${namensFeld('bib-umname', vorschlag)}${app.regal?.()?.verbunden?.(name) ? `<p class="ftext" id="bib-loest">${L('Dieses Buch liegt auch auf dem Server. Mit einem anderen Namen wird es dein eigenes Buch, ohne Verbindung zum gemeinsamen.', 'This book is also on the server. With another name it becomes your own book, no longer connected to the shared one.')}</p>` : ''}
      <div class="reihe ende"><button class="knopf hell" data-a="fenster-zu">${L('Abbrechen', 'Cancel')}</button><button class="knopf" data-a="bib-umbenennen-los" data-buch="${esc(name)}">${L('Umbenennen', 'Rename')}</button></div>`);
     setTimeout(() => { const f = $('bib-umname'); if (f) { f.focus(); f.select(); } }, 30);
   }
@@ -91,7 +91,8 @@ export function bibliothek(app) {
          <div class="reihe ende"><button class="knopf hell" data-a="fenster-zu">${L('Abbrechen', 'Cancel')}</button><button class="knopf" data-a="bib-umbenennen" data-buch="${esc(alt)}" data-vorschlag="${esc(name)}">${L('Anderer Name', 'Other name')}</button></div>`);
         return;
       }
-      if (String(E().buch?.name || '').toLowerCase() === r.alt.toLowerCase()) E().buch = { ...E().buch, name: r.name };   /* das offene Buch speichert ab jetzt in die neue Datei */
+      if (String(E().buch?.name || '').toLowerCase() === r.alt.toLowerCase()) { E().buch = { ...E().buch, name: r.name }; app.ohneMarke?.(); }   /* das offene Buch speichert ab jetzt in die neue Datei */
+      void app.regal?.()?.loesen?.(r.alt)?.catch?.(() => {});
       void app.umbenannt?.(r.alt, r.name)?.catch?.(() => {}); E().bibFolge = app.m().folgeUmbenennen(E().bibFolge, r.alt, r.name);
       app.sichern(true); neu();
       melde(fuelle(L('„{0}“ heißt jetzt „{1}“', '“{0}” is now called “{1}”'), r.alt, r.name));
@@ -112,6 +113,7 @@ export function bibliothek(app) {
       E().buch = { ...E().buch, pruef: await app.m().inhaltPruef(app.text()) };
       app.sichern(true); app.navNeu();
       melde(fuelle(L('Buch „{0}“ · {1} Getränke', 'Book “{0}” · {1} drinks'), r.merker.name, app.anzahl()));
+      void app.regal?.()?.aktualisieren?.(false, true);   /* gemeinsames Buch: Neues vom Server kommt beim Öffnen herein, hinaus geht nichts */
     });
   }
   async function dazu(name) {
@@ -125,7 +127,8 @@ export function bibliothek(app) {
   /* ---------- neues Buch ---------- */
   function neuFenster(vorschlag = '') {
     const n = app.anzahl();
-    app.fenster(kopf('bibliothek', L('Neues Buch', 'New book')), `${namensFeld('bib-name', vorschlag, L('zum Beispiel: Cocktails & Longdrinks', 'for example: Cocktails & long drinks'))}
+    app.fenster(kopf('bibliothek', L('Neues Buch', 'New book')), `<div class="eliste bib-woher"><button class="ezeile" data-a="einspielen-datei">${ic('datei')}<span><b>${L('Von diesem Gerät holen', 'Get from this device')}</b><small>${L('eine Datei mit Getränken', 'a file with drinks')}</small></span>${ic('rechts')}</button><button class="ezeile" data-a="rg-auf">${ic('leute')}<span><b>${L('Vom Server holen', 'Get from the server')}</b><small>${L('gemeinsame Bücher mit Freunden', 'shared books with friends')}</small></span>${ic('rechts')}</button></div>
+     <p class="ftext bib-oder">${L('oder neu anlegen:', 'or create a new one:')}</p>${namensFeld('bib-name', vorschlag, L('zum Beispiel: Cocktails & Longdrinks', 'for example: Cocktails & long drinks'))}
      <div class="eliste"><label class="ezeile"><input type="radio" name="bib-inhalt" value="jetzt" checked><span><b>${L('mit den Getränken, die jetzt da sind', 'with the drinks that are here now')}</b><small>${esc(n === 1 ? L('1 Getränk', '1 drink') : fuelle(L('{0} Getränke', '{0} drinks'), n))}</small></span></label>
      <label class="ezeile"><input type="radio" name="bib-inhalt" value="leer"><span><b>${L('leer', 'empty')}</b><small>${L('das offene Buch wird vorher gespeichert', 'the open book is saved first')}</small></span></label></div>
      <div class="reihe ende"><button class="knopf hell" data-a="fenster-zu">${L('Abbrechen', 'Cancel')}</button><button class="knopf" data-a="bib-neu-los">${L('Anlegen', 'Create')}</button></div>`);
@@ -140,7 +143,7 @@ export function bibliothek(app) {
       try {
         if (offen) { const r0 = await t.buchSpeichern(offen.name, app.text(), offen); E().buch = r0.merker; }
         else await app.tresorAuto();
-        const r = await t.buchNeu(name, leer ? app.leerText() : app.text());
+        const r = await t.buchNeu(name, leer ? app.leerText() : app.text(true));   /* eine Abschrift gehört zu keinem gemeinsamen Buch */
         if (r.art === 'da') {
           app.fenster(`<h2>${esc(fuelle(L('„{0}“ gibt es schon', '“{0}” already exists'), r.name))}</h2>`, `<p class="ftext" id="bib-da">${L('Ein Buch mit diesem Namen liegt schon in der Bibliothek. Es wird nicht überschrieben.', 'A book with this name is already in the library. It is not overwritten.')}</p>
            <div class="reihe ende"><button class="knopf hell" data-a="fenster-zu">${L('Abbrechen', 'Cancel')}</button><button class="knopf hell" data-a="bib-neu" data-vorschlag="${esc(name)}">${L('Anderer Name', 'Other name')}</button><button class="knopf" data-a="bib-buch" data-buch="${esc(r.name)}">${L('Dieses Buch öffnen …', 'Open this book …')}</button></div>`);
@@ -152,6 +155,19 @@ export function bibliothek(app) {
         app.sichern(true); neu();
         melde(fuelle(L('Neues Buch „{0}“ angelegt und geöffnet', 'New book “{0}” created and opened'), r.name));
       } catch (f) { melde(fuelle(L('Das Buch ließ sich nicht anlegen: {0}', 'The book could not be created: {0}'), fehlerText(f))); }
+    });
+  }
+
+  /** Ein leeres Buch anlegen und öffnen (für ein Buch vom Server). Ist der Name vergeben, bekommt es eine Zahl. Rückgabe: der Name, oder null. */
+  async function leeresBuch(name) {
+    if (!(await app.klar())) { melde(L('Dafür braucht die Bibliothek einen Ordner.', 'The library needs a folder for this.')); return null; }
+    return reihe(async () => {
+      const t = app.t(), offen = E().buch; await app.vorWechsel?.();
+      try {
+        if (offen) { const r0 = await t.buchSpeichern(offen.name, app.text(), offen); E().buch = r0.merker; } else await app.tresorAuto();
+        let r = null; for (let i = 1; i < 50; i++) { r = await t.buchNeu(i === 1 ? name : `${name} ${i}`, app.leerText()); if (r.art !== 'da') break; } if (!r || r.art === 'da') return null;
+        E().buch = r.merker; app.ersetzeBuch(app.leerText()); E().buch = { ...E().buch, pruef: await app.m().inhaltPruef(app.text()) }; app.sichern(true); neu(); return r.merker.name;
+      } catch (f) { melde(fuelle(L('Das Buch ließ sich nicht anlegen: {0}', 'The book could not be created: {0}'), fehlerText(f))); return null; }
     });
   }
 
@@ -232,5 +248,5 @@ export function bibliothek(app) {
     'bib-ordner': async () => { if (await app.waehlen()) neu(); },
     'bib-bestaetigen': async () => { await app.klar(false); neu(); },
   };
-  return { html, A, speichern, angebot, neu };
+  return { html, A, speichern, angebot, neu, leeresBuch, da: (n) => liste == null || liste.some((x) => x.name.toLowerCase() === String(n).toLowerCase()) };
 }
