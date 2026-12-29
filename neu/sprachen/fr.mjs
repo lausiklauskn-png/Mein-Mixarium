@@ -1237,7 +1237,7 @@ export default {
   'zum Beispiel: Unsere Drinks': 'par exemple : Nos boissons',
   'Einladung oder Zugangscode': 'Invitation ou code d’accès',
   'Eigener Server': 'Votre propre serveur',
-  'Adresse': 'Adresse',
+  'Adresse': 'Adresse du serveur',
   'neu: {0}': 'nouvelles : {0}',
   'geändert: {0}': 'modifiées : {0}',
   'für alle gelöscht: {0}': 'supprimées pour tous : {0}',

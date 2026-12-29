@@ -1229,7 +1229,7 @@ export default {
   '„{0}“ dazulegen': 'Aggiungi «{0}»',
   'Freund einladen': 'Invita un amico',
   'Mehr …': 'Altro …',
-  'Link': 'Link',
+  'Link': 'Link d’invito',
   'Dein Name': 'Il tuo nome',
   'Den Namen sehen die anderen neben deinen Büchern.': 'Gli altri vedono questo nome accanto ai tuoi libri.',
   'Beitreten': 'Partecipa',

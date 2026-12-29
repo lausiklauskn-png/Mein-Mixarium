@@ -1229,7 +1229,7 @@ export default {
   '„{0}“ dazulegen': 'Juntar «{0}»',
   'Freund einladen': 'Convidar um amigo',
   'Mehr …': 'Mais …',
-  'Link': 'Link',
+  'Link': 'Link do convite',
   'Dein Name': 'O seu nome',
   'Den Namen sehen die anderen neben deinen Büchern.': 'Os outros veem este nome junto aos seus livros.',
   'Beitreten': 'Aderir',
