@@ -50,3 +50,18 @@ test('Zufall: drei Geräte, Abbrüche, am Ende überall dasselbe und keine Menge
     for (let i = 0; i < 40; i++) { const x = g[zuf(3)], w = zuf(6); S.sperre = zuf(4) ? null : () => zuf(3) === 0; if (w < 2) { const p = x.A.einkauf.find((y) => y.id === 1.5), n = 1 + zuf(5); if (p) { x.tun(() => { p.wert += n; }); soll += n; } } else if (w === 2) x.tun((A) => { A.einkauf.push(P(lauf * 1000 + nr++ + 0.5, 'P' + nr, 1)); }); else if (w === 3) x.tun((A) => { A.getraenke = [...A.getraenke, D(`g-${lauf}-${nr++}`, 'Neu ' + nr, [['1', 'cl', 'Gin']])]; }); else if (w === 4) x.tun((A) => { const p = A.einkauf[zuf(A.einkauf.length)]; if (p) p.ok = !p.ok; }); if (zuf(2)) await x.ab(); }
     S.sperre = null; await beide(...g); await beide(...g); const bild_ = (x) => fest([[...x.A.einkauf].map(({ von, fuer, ...p }) => ({ ...p, id: String(p.id) })).sort((p, q) => (p.id < q.id ? -1 : 1)), x.A.getraenke.map((r) => [r.uid, r.name]).sort()]); assert.equal(bild_(a), bild_(b)); assert.equal(bild_(b), bild_(c)); assert.equal(a.A.einkauf.find((p) => p.id === 1.5).wert, soll); }
 });
+
+/* ---------- Unabhängige Prüfung 29.12.2026: jeder Fund als Probe ---------- */
+test('Dieselbe Sicherung auf beiden, dann verbunden: die Mengen verdoppeln sich nicht', async () => {
+  const l = [P(1.5, 'Limetten', 4), P(2.5, 'Gin', 10)], mehr = kopie(l); mehr[1].wert = 12; const [a, b] = await paar({ einkauf: kopie(l) }, { einkauf: mehr }); for (const g of [a, b]) assert.deepEqual(g.liste(), ['Gin 12', 'Limetten 4']); b.tun((A) => { A.einkauf.find((p) => p.name === 'Gin').wert += 1; }); await beide(b, a); for (const g of [a, b]) assert.deepEqual(g.liste(), ['Gin 13', 'Limetten 4']);
+});
+test('Erledigtes entfernt, zugleich hat zu Hause jemand etwas dazugetan: genau das bleibt auf der Liste', async () => {
+  const [a, b] = await paar({ einkauf: [P(1.5, 'Limetten', 2)] }); b.tun((A) => { A.einkauf[0].wert += 1; }); await beide(b, a); assert.deepEqual(a.liste(), ['Limetten 3']); a.tun((A) => { A.einkauf[0].ok = true; }); await beide(a, b); a.tun((A) => { A.einkauf = []; }); b.tun((A) => { A.einkauf[0].wert += 3; A.einkauf[0].fuer.push('Mojito'); }); await a.ab(); await beide(b, a);
+  for (const g of [a, b]) { assert.deepEqual(g.liste(), ['Limetten 3']); assert.deepEqual(g.A.einkauf[0].fuer, ['Mojito']); } a.tun((A) => { A.einkauf = []; }); await beide(a, b); for (const g of [a, b]) assert.deepEqual(g.liste(), []);
+  const [c, d] = await paar({ einkauf: [P(1.5, 'Gin', 2)] }); c.tun((A) => { A.einkauf = []; }); await c.ab(); await beide(d, c); assert.deepEqual(d.liste(), [], 'ohne Dazugetanes bleibt Entferntes weg');
+});
+test('Getränkekarte gelöscht, zugleich setzt jemand etwas darauf: sie bleibt', async () => { const [a, b] = await paar({ getraenke: [D('g-1', 'Eins', [['1', 'cl', 'Gin']])], anlaesse: [{ id: 17, titel: 'Fest', datum: '', gaeste: 0, posten: [] }] }); a.tun((A) => { A.anlaesse = []; }); b.tun((A) => { A.anlaesse[0].posten.push({ id: 5, uid: 'g-1', abschnitt: 0, anzahl: 2 }); }); await a.ab(); await beide(b, a); for (const g of [a, b]) assert.equal(g.A.anlaesse[0]?.posten.length, 1); });
+test('Ein Getränk „ohne Alkohol“, an Ort und Stelle geändert, geht hinaus; Drittel gelten nicht als „mehr“', async () => {
+  const [a, b] = await paar({ getraenke: [D('g-1', 'Eins', [['1', 'cl', 'Saft']])] }), halt = b.get('g-1'); a.tun((A) => { A.getraenke[0].notes = 'kalt'; }); await beide(a, b); assert.equal(b.get('g-1').notes, 'kalt'); assert.equal(b.get('g-1'), halt, 'dasselbe Objekt'); a.tun((A) => { A.getraenke[0].notes = 'sehr kalt'; }); await beide(a, b); assert.equal(b.get('g-1').notes, 'sehr kalt');
+  assert.deepEqual(dazugekommen([P(1.5, 'x', 2 / 3)], [P(1.5, 'x', 0.6667)]), {});
+});

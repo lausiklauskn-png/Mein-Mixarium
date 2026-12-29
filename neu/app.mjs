@@ -148,7 +148,7 @@ function einstSichern() { lager.setz('einst', E).catch(() => {}); }
 /* Meldung, eine Zeile. Mit `knopf` trägt sie einen Knopf (z. B. „Rückgängig“) und bleibt länger stehen. */
 let toastTun = null;
 function melde(t, knopf = '', tun = null) { Z.toast = t; Z.toastKnopf = knopf;
-  const seit = tun && knopf === L('Rückgängig', 'Undo') ? ABG.ui?.marke() : null;   /* Abgleich: „Rückgängig“ setzt einen alten Stand zurück. Was inzwischen von einem anderen Gerät kam, muss darin wieder stehen, sonst gälte es als hier gelöscht. */
+  const seit = tun && E.abgleich && knopf === L('Rückgängig', 'Undo') ? Date.now() : null;   /* Abgleich: „Rückgängig“ setzt einen alten Stand zurück. Was inzwischen von einem anderen Gerät kam, muss darin wieder stehen, sonst gälte es als hier gelöscht. */
   toastTun = !knopf ? null : seit == null ? tun : () => { const r = tun(), nach = () => { if (ABG.ui?.nachtragen(seit)) { sichern(); zeichne(true); } }; if (r?.then) r.then(nach, nach); else nach(); return r; }; zeichne(); clearTimeout(melde.uhr); melde.uhr = setTimeout(() => { Z.toast = ''; Z.toastKnopf = ''; toastTun = null; const o = $('.mxtoast'); if (o) o.remove(); }, knopf ? 7000 : 2600); }
 
 /* ── Auswahl ── */
@@ -816,7 +816,7 @@ async function editorSpeichern(form, wahl = '') {
     /* verglichen wird der Text, wie er im Formular stand und wie er jetzt dasteht (nicht das zerlegte Ergebnis: „1/2 Stück“ bleibt „1/2 Stück“) */
     const basis = f.ueb ? { ...r, ...kernSicht(r, f.ueb) } : r, zl = (t) => String(t || '').trim();
     const textNeu = !textFremd && JSON.stringify([name, zeilen('ings'), zeilen('steps')]) !== JSON.stringify([zl(basis.name), (basis.ings || []).map((z) => zl([z.amt, z.unit, z.name].filter(Boolean).join(' '))).filter(Boolean), (basis.steps || []).map((s) => zl(s.txt)).filter(Boolean)]);
-    const { name: _n, ings: _i, steps: _s, modified: _m, ...sonst } = felder;
+    const { name: _n, ings: _i, steps: _s, modified: _m, ...sonst } = felder; if (f.ueb && f.anfang) for (const k of Object.keys(sonst)) if (k === 'img' ? (f.img || '') === (f.von?.img || '') : String(d.get(k) ?? '') === String(f.anfang[k] ?? '')) delete sonst[k];   /* nur Angefasstes: bis die Frage beantwortet ist, kann anderswo etwas dazukommen */
     if (f.ueb) {   /* eine Übersetzung bearbeitet: Kategorie, Glas, Bild … gelten sofort; der Text wird erst nach der Frage gesetzt */
       if (!textNeu) { getraenkSetzen({ ...r, ...sonst }); Z.fenster = null; melde(zwei ? zweiSatz(zwei) : L('Gespeichert', 'Saved')); return zeichne(); }
       return fassungFrage(r, { name: felder.name, ings: felder.ings, steps: felder.steps }, f.ueb, sonst);
@@ -1190,7 +1190,7 @@ async function bildErzeugen(gratis) {
     const img = await W.mit(gratis ? L('Gratis-Foto wird erzeugt …', 'Creating free photo …') : L('KI-Bild wird erzeugt (etwa 20 s) …', 'Creating AI picture (about 20 s) …'), async (w) => {
       const roh = gratis ? await gratisBild(frei, { art: 'getraenk', schluessel }) : await kiBild(schluessel, frei, { art: 'getraenk' });   // Getränke-Auftrag aus dem Kern (0.11)
       w.text(L('Bild wird gespeichert …', 'Saving the picture …')); return bildAusDatei(await (await fetch(roh)).blob()); });
-    bildArbeit.fertig(); bildSetzen(img); melde(L('Das neue Bild ist da.', 'The new picture is there.'));
+    bildArbeit.fertig(); bildSetzen(img, r.uid); melde(L('Das neue Bild ist da.', 'The new picture is there.'));
   } catch (f) { const t = L('Das hat nicht geklappt: ', 'That did not work: ') + (f && f.message ? f.message : L('unbekannter Fehler', 'unknown error')); bildArbeit.weg(); if (gratis && f && f.schluessel) melde(t, L('Schlüssel', 'key'), () => schluesselFenster('pollinations', 'gratis')); else melde(t); }
 }
 /* ── Tresor (Küchen-Kern): bis zu 5 automatische und 10 benannte Stände im Gerät. Schützt vor Versehen; gegen das Leeren
@@ -1263,7 +1263,7 @@ function bibUi() {
     BIB.ui = m.bibliothek({ L, esc, ic: I, s: Z, mik: mikro, E: () => E, t: () => TT.t(), m: () => TT.m(), tresor: () => TT.bereit(), bereit: toBereit, stand: () => TT.stand(), klar: (w) => TT.klar(w), waehlen: () => TT.waehlen(), satz: () => TT.satz(),
       navNeu: () => zeichne(), fenster: (kopf, html) => { Z.flAuf = false; Z.fenster = { titel: L('Bibliothek', 'Library'), kopfHtml: kopf, html }; zeichne(); }   /* Leiste zu: sonst zeichnet der erste Tipp ins Fenster alles neu, und der getippte Name wäre weg */, fensterZu: () => { Z.fenster = null; zeichne(); }, melde, sichern: () => einstSichern(), W,
       groesse: (b) => (b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'), text: () => sicherungText(), leerText: bibLeerText,
-      lies: (text) => G.sicherungLesen(JSON.parse(text), { knoten: A.knoten }), ersetzeBuch: (text) => { ersetzeSammlung(JSON.parse(text), true); zeichne(true); }, vorWechsel: () => ABG.ui?.vorWechsel(), umbenannt: (alt, neu) => ABG.ui?.umbenannt(alt, neu),
+      lies: (text) => G.sicherungLesen(JSON.parse(text), { knoten: A.knoten }), ersetzeBuch: (text) => { ersetzeSammlung(JSON.parse(text), true); zeichne(true); }, vorWechsel: () => ABG.ui?.vorWechsel(), umbenannt: (alt, neu) => ABG.ui?.umbenannt(alt, neu), eigenesBuch: () => { if (ABG.siegel.buch !== undefined) { ABG.siegel.buch = ''; ABG.ui?.geoeffnet(); } },
       dazu: (text) => W.mit(L('Datei wird eingelesen …', 'Reading the file …'), () => einspielenDatei(text)).then(() => zeichne(true)), tresorAuto: () => tresorAuto(L('vor dem Öffnen eines Buchs', 'before opening a book')), anzahl: () => A.getraenke.filter(G.istSichtbar).length });
     Object.assign(TUN, BIB.ui.A); return BIB.ui;
   })).catch((f) => { BIB.laedt = null; throw f; });
@@ -1968,9 +1968,9 @@ const TUN = {
   'doppel-buch'() { doppelImBuch(); return false; },
   /* Klaus 26.11.: „Qualität hoch, aber runterrechnen, wenn es ohne Qualitätsverlust geht.“ */
   'bilder-sparen'() { (async () => { const liste = A.getraenke.filter((r) => /^data:image\//.test(r.img || '')); if (!liste.length) return; let vor = 0, nach = 0, n = 0; const neu = new Map();
-    await W.mit(L('Bilder werden platzsparend gespeichert …', 'Saving pictures to save space …'), async (w) => { for (const [i, r] of liste.entries()) { w && w.anteil && w.anteil((i + 1) / liste.length); try { const x = await platzSparen(r.img); if (x) { vor += datenGroesse(r.img); nach += datenGroesse(x); neu.set(r.uid, x); n++; } } catch (e) { /* bleibt */ } } });
+    await W.mit(L('Bilder werden platzsparend gespeichert …', 'Saving pictures to save space …'), async (w) => { for (const [i, r] of liste.entries()) { w && w.anteil && w.anteil((i + 1) / liste.length); try { const img = r.img, x = await platzSparen(img); if (x && r.img === img) { vor += datenGroesse(r.img); nach += datenGroesse(x); neu.set(r.uid, [r.img, x]); n++; } } catch (e) { /* bleibt */ } } });
     if (!n) { melde(L('Die Bilder sind schon platzsparend gespeichert', 'The pictures are already saved compactly')); return; }
-    const vorher = A.getraenke; A.getraenke = A.getraenke.map((r) => (neu.has(r.uid) ? { ...r, img: neu.get(r.uid) } : r)); sichern(); zeichne();
+    const vorher = A.getraenke; A.getraenke = A.getraenke.map((r) => (neu.get(r.uid)?.[0] === r.img ? { ...r, img: neu.get(r.uid)[1] } : r)); sichern(); zeichne();   /* ein Bild, das inzwischen ein anderes ist, bleibt */
     melde(fuelle(L('{0} Bilder neu gespeichert · {1} MB gespart', '{0} pictures re-saved · {1} MB saved'), n, ((vor - nach) / 1048576).toFixed(1)), L('Rückgängig', 'Undo'), () => { A.getraenke = vorher; sichern(); zeichne(); }); })(); return false; },
   'ed-doppel'(b) { const f = $('#ed'); if (!f || !Z.fenster) return false; editorSpeichern(f, b.dataset.w); return false; }, 'fenster-ja'() { const f = Z.fenster; if (f && f.ja) f.ja(); return false; },
   'einkauf-dazu'() { const r = zeig(getr(Z.uid)); einkaufDazu(r, Z.port, r.name); sichern(); melde(L('Zutaten stehen auf der Einkaufsliste.', 'Ingredients are on the shopping list.')); return false; },

@@ -123,8 +123,7 @@ export function abgleichUi(app) {
   });
 
   return { auf, start, geaendert, vorWechsel: x.vorWechsel, geoeffnet: x.geoeffnet, umbenannt: x.umbenannt, lage: () => ({ ...x.lage(), stand: kurzStand(), schlecht: schlecht(), dreht }),
-    /** Für „Rückgängig“: merkt den Zeitpunkt und trägt danach ein, was seitdem von anderen Geräten kam (true = es war etwas dabei). Der alte Stand kann etwas älter sein als die Meldung: was bis zu fünf Sekunden davor kam, zählt mit, aber nur wo hier seitdem nichts geändert wurde. */
-    marke: () => Date.now(),
+    /** Für „Rückgängig“ (`seit`: wann die Meldung kam): trägt danach ein, was seitdem von anderen Geräten kam (true = es war etwas dabei). Der alte Stand kann etwas älter sein als die Meldung: was bis zu fünf Sekunden davor kam, zählt mit, aber nur wo hier seitdem nichts geändert wurde. */
     nachtragen(seit) { const z0 = alsZustand(app.A()); let z = z0; for (const y of fremdes) if (y.zeit >= seit - 5000) z = nachtragen(z, y.vor, y.nach, false, y.zeit < seit); if (z === z0) return false; app.setzeA(inSammlung(app.A(), structuredClone(z))); return true; },
     /** Von Hand (⟳): sagt danach, was war. */
     async jetzt() { const l = await jetzt(), f = l?.liste ? l.liste.fehler : 'listeaus'; if (l?.buch?.frage && !$('.fenster .abg-frage')) await auf(); else if (f) melde(fehlerSatz(f)); else if (!offen()) { const n = Object.keys(E.ekNeu || {}).length; melde(n ? fuelle(L('Abgeglichen · {0} neu auf der Liste', 'Synced · {0} new on the list'), n) : L('Abgeglichen', 'Synced')); } } };

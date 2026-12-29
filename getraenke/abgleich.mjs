@@ -24,6 +24,17 @@ export function inSammlung(A, z) { const alt = new Map((A.getraenke || []).map((
 
 export const liste = {
   art: 'liste', loeschbar: /^[el]:/,
+  /** Entfernt, und ein anderer hatte ungesehen etwas zum selben Posten dazugetan: genau das bleibt auf der Liste, offen. Das Gekaufte ist weg. */
+  beleben(id, d, neu) {
+    const mehr = neu.map(([f, w, sah]) => [f, f.startsWith('w:') ? rund(w - sah) : 0]).filter(([, w]) => w > 0); if (!id.startsWith('e:') || !mehr.length) return null;
+    const soll = { ok: null }, wofuer = new Set(neu.map(([f]) => f).filter((f) => f.startsWith('f:'))); for (const f of Object.keys(d)) if (f.startsWith('w:') || (wofuer.size && f.startsWith('f:') && !wofuer.has(f))) soll[f] = null; for (const [f, w] of mehr) soll[f] = w; return soll;
+  },
+  /** Beim ersten Verbinden: steht derselbe Posten drüben schon (dieselbe Sicherung auf beiden Geräten), ist er einer und nicht das Doppelte. Hier zählt nur, was darüber hinausgeht. */
+  angleichen(z, fern, ich) {
+    let anders = false; const einkaufPosten = posten(z).map((p) => { const d = fern[`e:${p.id}`]; if (!d || !lebt(d) || Object.keys(obj(p.von)).some((g) => g !== ich) || !Number.isFinite(p.wert)) return p;
+      const von = Object.fromEntries(Object.entries(offenAus(d)).filter(([f, w]) => f.startsWith('w:') && Number.isFinite(w)).map(([f, w]) => [f.slice(2), w])), da = rund(Object.values(von).reduce((s, w) => s + w, 0)); if (!da) return p; anders = true; return { ...p, wert: Math.max(p.wert, da), von }; });
+    return anders ? { ...z, einkaufPosten } : z;
+  },
   zeit: (z, jetzt, heft, gast) => KL.zeit(z, jetzt, heft, gast),
   flach(z, heft, ich) {
     const aus = KL.flach(alsKern(z.einkaufLaeden), nurLaeden(heft), ich);
@@ -63,6 +74,8 @@ const ohneWort = (r) => her.get(r) || (r.alcohol === 'nein' ? { ...r, alcohol: f
 const fuerKern = (z) => (z.rezepte.some((r) => r.alcohol === false) ? { ...z, rezepte: z.rezepte.map(mitWort) } : z);
 export const buch = {
   ...KB, loeschbar: /^(?:[raokn]|kn):/,
+  /** Getränkekarte gelöscht, und ein anderer hatte ungesehen etwas daraufgesetzt: sie bleibt. */
+  beleben: (id, _d, neu) => (id.startsWith('a:') && neu.some(([f]) => f.startsWith('p:')) ? {} : null),
   flach(z, heft, ich, mehr) { const aus = KB.flach(fuerKern(z), heft, ich, mehr); for (const a of Array.isArray(z.karten) ? z.karten : []) if (a && a.id != null) { const { id, posten: l, ...x } = a; aus[`a:${id}`] = { ...karteOhneLeere(x), ...Object.fromEntries((l || []).map(({ id: pid, ...p }) => [`p:${pid}`, p])) }; } return aus; },
   anwenden(z, heft, mehr) {
     const k = fuerKern(z), n = KB.anwenden(k, heft, { ...mehr, normal: alsGetraenk }), r = n.zustand === k ? { ...n, zustand: z } : { ...n, zustand: { ...n.zustand, rezepte: n.zustand.rezepte.map(ohneWort) }, weg: n.weg.map(ohneWort) }, alt = new Map((z.karten || []).map((a, i) => [String(a.id), i]));
@@ -76,4 +89,4 @@ export const buch = {
 export const ARTEN = { liste, buch };
 
 /** Was durch ein anderes Gerät dazukam: { kennung: 'neu' | 'mehr' }. */
-export function dazugekommen(vor, nach) { const alt = new Map((vor || []).map((p) => [String(p.id), p])), aus = {}; for (const p of nach || []) { const a = alt.get(String(p.id)); if (!a) aus[String(p.id)] = 'neu'; else if (typeof p.wert === 'number' && p.wert > (a.wert || 0) + 1e-6) aus[String(p.id)] = 'mehr'; } return aus; }
+export function dazugekommen(vor, nach) { const alt = new Map((vor || []).map((p) => [String(p.id), p])), aus = {}; for (const p of nach || []) { const a = alt.get(String(p.id)); if (!a) aus[String(p.id)] = 'neu'; else if (typeof p.wert === 'number' && p.wert > (a.wert || 0) + 1e-3 /* gerundet wird auf vier Stellen */) aus[String(p.id)] = 'mehr'; } return aus; }
