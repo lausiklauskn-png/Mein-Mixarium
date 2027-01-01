@@ -95,7 +95,7 @@ try {
     ok(await z.count() === 1, 'in „Sichern“ steht „Sicherung teilen“');
     await z.click().catch(() => {}); await p.waitForFunction(() => window.__geteilt, null, { timeout: 5000 }).catch(() => {});
     const g = await p.evaluate(() => window.__geteilt);
-    ok(g && /^mein-mixarium-\d{4}-\d\d-\d\d\.json$/.test(g.name) && g.typ === 'application/json' && JSON.parse(g.inhalt).recipes.length === 1, 'geteilt wird die Sicherung als Datei (mein-mixarium-Datum.json) mit dem Getränk', JSON.stringify(g && g.name));
+    ok(g && /^mein-mixarium-\d{4}-\d\d-\d\d-\d\dh\d\d\.json$/.test(g.name) && g.typ === 'application/json' && JSON.parse(g.inhalt).recipes.length === 1, 'geteilt wird die Sicherung als Datei (mein-mixarium-Datum-Uhrzeit.json) mit dem Getränk', JSON.stringify(g && g.name));
     await c.close(); }
 
   console.log('5 · P2 „Mein Mixarium Pro“: Pro-Zeile nur in der Hülle, rotes Schild „Update“ nur bei neuem Update');
@@ -109,7 +109,7 @@ try {
     await p.goto(ORT + '?leer'); await p.waitForSelector('.mx .titel'); await p.waitForTimeout(4600);
     const z = await p.evaluate(() => { const n = document.querySelector('.name'), q = n && n.querySelector('.pro-zeile'); return { zeile: q ? q.innerText.replace(/\s+/g, ' ').trim() : '', zweite: !!q && q.getBoundingClientRect().top > n.firstChild.parentElement.getBoundingClientRect().top + 8, schild: !!document.querySelector('.upd-schild'), farbe: document.querySelector('.upd-schild') ? getComputedStyle(document.querySelector('.upd-schild')).backgroundColor : '' }; });
     ok(/^Pro \d+\.\d+\.\d+(?![-.\w])/.test(z.zeile) && z.zweite, `Hülle (${name}): Zeile 2 „Pro“ + Versionsnummer X.Y.Z (seit 10.0.83 ohne „-vor“, Klaus 22.12.2026)`, JSON.stringify(z));
-    ok(neuDa ? z.schild && z.farbe === 'rgb(198, 40, 40)' && /Update$/.test(z.zeile) : !z.schild, neuDa ? 'Hülle mit Update: rotes Schild „Update“ hinter der Versionsnummer' : 'Hülle ohne Update: kein Schild', JSON.stringify(z));
+    ok(neuDa ? z.schild && z.farbe === 'rgb(198, 40, 40)' && z.zeile.endsWith(`Update ${neuDa}`) : !z.schild, neuDa ? 'Hülle mit Update: rotes Schild „Update“ mit der neuen Nummer hinter der Versionsnummer' : 'Hülle ohne Update: kein Schild', JSON.stringify(z));
     if (neuDa) { await p.click('.upd-schild'); await p.waitForTimeout(300); ok(await p.evaluate(() => window.__inst) === 1, 'ein Tipp aufs Schild startet die Installation über die Hülle'); }
     await c.close();
   }

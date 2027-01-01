@@ -1443,6 +1443,7 @@ function kachelnPacken() {
   }
 }
 function zeichne(frisch) {
+  if (RG.fuerAlle && (Z.uid !== RG.fuerAlle || !['getraenk', 'mix'].includes(Z.view))) RG.fuerAlle = null;   /* „für alle“ gilt nur, solange das Getränk offen ist; danach wird wieder gefragt */
   if (!A) return;   /* der Installieren-Knopf meldet sich womöglich, bevor die Sammlung geladen ist (Lighthouse 26.11.: Fehler in der Konsole) */
   if (letztesFenster && Z.fenster !== letztesFenster) { const f = letztesFenster; letztesFenster = null; f.zu?.(); } if (Z.fenster) letztesFenster = Z.fenster;   /* ein Fenster mit `zu` erfährt, dass es zu ist (Abgleich: Verbinden abbrechen) */
   if (wartend && Z.fenster !== wartend.f) { const w = wartend; wartend = null; w.fertig(false); }

@@ -2285,8 +2285,8 @@ Byte-gleich aus Sage `src/modules/` @ `77bce5d3`, sha256 geprüft: `03_embedding
 - **Bedienung:** Getränk › Winkel › Zeichen „Bibliothek“ (auch unter „⋯“, dort schon vor dem Einrichten). Ein Buch: gleich hinauf mit „Rückgängig“; mehrere: kurz fragen; steht es dort mit anderem Text: zweite Fassung oder für alle ersetzen.
 - **Ändern:** ein Getränk, das allen gehört, ändert niemand still. Die Änderung steht sofort in „… (eigene Fassung)“ (`eigen: 1`, geht nie hinaus), ein Tipp macht sie „Für alle“. ⛔ **Jeder Weg, der Text oder Bild eines Getränks ändert, ruft
   vorher `gemVorher(r)` und danach `geteiltesGeaendert(gem)`** (`neu/app.mjs`): Getränke ändern sich hier an Ort und Stelle, ohne Abschrift von vorher gäbe es nichts zu vergleichen. Die eigene Fassung ist dasselbe Objekt wie das geänderte.
-- Der Ablauf steht im Kern (`rezeptDazu`, `rezeptZurueck`, `geteilt`), nie hier ändern. Sterne sind persönlich und fragen nicht.
-- Proben `tests/smoke_neu_getraenk_server.mjs` 28 (GEGEN=1–4 rot).
+- Der Ablauf steht im Kern (`rezeptDazu`, `rezeptZurueck`, `geteilt`), nie hier ändern. Sterne sind persönlich und fragen nicht. „Für alle“ gilt nur, solange das Getränk offen ist (`zeichne` setzt `RG.fuerAlle` zurück); hat inzwischen jemand anderes geändert, wird nichts überschrieben.
+- Proben `tests/smoke_neu_getraenk_server.mjs` 31 (GEGEN=1–4 rot).
 - ⚠ **Benannte Grenzen:** nicht am Gerät und nicht über den echten Server gemessen · „Bilder löschen“ in der Bilderverwaltung fragt nicht, mit „Aktualisieren“ geht es hinaus · mit dem Code statt des Links verbinden (Rezeptbuch) gibt es hier noch nicht, das kommt mit dem QR-Code.
 
 ## 👥 Gemeinsame Bücher auf dem Server (Klaus 29.12.2026, PWA 10.0.92, Kern 0.59.0 wie Mein Rezeptbuch 0.47.1)

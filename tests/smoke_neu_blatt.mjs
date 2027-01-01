@@ -59,8 +59,9 @@ try {
     const k0 = await p.locator('[data-bt-ecke="0"]').boundingBox(); await p.mouse.move(k0.x + k0.width / 2, k0.y + k0.height / 2); await p.mouse.down(); await p.mouse.move(k0.x + 40, k0.y + 30, { steps: 5 }); await p.mouse.up();
     const e1 = await ecken(p);
     ok(Math.hypot(e1[0][0] - e0[0][0], e1[0][1] - e0[0][1]) > 0.03 && /von Hand/.test(await p.locator('[data-bt-befund]').innerText()), 'eine Ecke lässt sich mit dem Finger ziehen, und das steht dabei');
-    await p.click('[data-bt="finden"]');
-    ok(Math.max(...(await ecken(p)).map((q, i) => Math.hypot(q[0] - e0[i][0], q[1] - e0[i][1]))) < 0.005, '„Ecken finden“ setzt sie wieder auf das Blatt');
+    await p.click('[data-bt="finden"]'); await p.waitForFunction(() => /Blatt gefunden/.test(document.querySelector('[data-bt-befund]')?.innerText || ''));   /* gesucht wird im Hintergrund: erst lesen, wenn die App es gefunden meldet */
+    const weg = async () => Math.max(...(await ecken(p)).map((q, i) => Math.hypot(q[0] - e0[i][0], q[1] - e0[i][1]))); let w = 1; for (let i = 0; i < 40 && (w = await weg()) >= 0.005; i++) await p.waitForTimeout(50);   /* gemalt wird beim nächsten Bild, der Satz steht schon vorher da */
+    ok(w < 0.005, '„Ecken finden“ setzt sie wieder auf das Blatt', w.toFixed(3));
     // Ergebnis
     await p.click('[data-bt="modus"][data-m="ergebnis"]'); await p.waitForSelector('[data-bt-regler="schaerfe"]'); await p.waitForTimeout(200);
     const reg = await p.evaluate(() => [...document.querySelectorAll('[data-bt-regler]')].map((r) => r.dataset.btRegler));
