@@ -95,7 +95,7 @@ await ordnerWahl(p);
 pruefe('im Fenster ist der jetzige Ordner markiert; „aus dem Ordner nehmen“ steht da', await p.locator('#ord-wahl .ezeile[aria-pressed=true]').count() === 1 && (await p.locator('#ord-wahl .ezeile[aria-pressed=true]').innerText()).includes('Sommerfest') && await p.locator('#ord-wahl [data-oid=""]').count() === 1);
 await p.keyboard.press('Escape'); await p.waitForSelector('.fenster', { state: 'detached' }); await zurListe(p);
 await p.locator('.leiste .ord', { hasText: 'Sommerfest' }).click(); await bis(p, () => document.querySelectorAll('.karte').length === 1);
-pruefe('Tipp auf den Ordner zeigt sein Getränk; der Ordner ist in der Leiste gewählt, keine zweite Überschrift', await p.locator('.karte').count() === 1 && (await p.locator('.karte strong').innerText()).trim() === zweites && await p.locator('.haupt h3').count() === 0 && await p.locator('.leiste .ord[aria-pressed=true]', { hasText: 'Sommerfest' }).count() === 1);
+pruefe('Tipp auf den Ordner zeigt sein Getränk; der Ordner ist in der Leiste gewählt, keine zweite Überschrift', await p.locator('.karte').count() === 1 && (await p.locator('.karte strong').innerText()).trim() === zweites && await p.locator('.haupt h3:not(#erste h3)').count() === 0 && await p.locator('.leiste .ord[aria-pressed=true]', { hasText: 'Sommerfest' }).count() === 1);   /* die Karte „Erste Schritte“ (07.12.2026) hat ihre eigene Überschrift und steht hier noch */
 pruefe('Klaus 26.11.: der Kopf zählt nicht mehr (die Zahl steht an „Getränke“ in der Leiste)', await p.locator('.kopf .name small').count() === 0 && !/Getränk/.test(await p.locator('.kopf .name').innerText()), await p.locator('.kopf .name').innerText());
 
 console.log('4 · Neues Getränk aus dem Ordner heraus; Formular mit Ordner-Wahl');

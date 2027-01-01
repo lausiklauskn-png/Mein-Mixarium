@@ -917,6 +917,7 @@ h1,h2,h3,p{margin:0}
 .mx .fkopf .frag p{left:auto;right:-42px}
 /* Meldung mit Knopf („Rückgängig“): der Knopf bleibt ganz sichtbar, gekürzt würde nur der Text */
 .mx .mxtoast.mit{pointer-events:auto;gap:10px}
+.mx .mxtoast.mit{max-width:calc(100% - 32px)}
 .mx .mxtoast.mit span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .mx .mxtoast.mit button{flex:none;color:#fff;font-weight:700;border-left:1px solid rgba(255,255,255,.35);padding-left:10px}
 .mx:has(.schleier) .mxtoast.mit{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}   /* über einem offenen Fenster steht sie oben: unten liegen dessen Knöpfe */
@@ -1326,7 +1327,7 @@ body.nav-breit-zieht{cursor:col-resize;-webkit-user-select:none;user-select:none
 .mx .ein-ersetzen{margin:10px 0 0;text-align:center}
 .mx .textlink{background:none;border:0;padding:6px 4px;font:inherit;font-size:13px;color:var(--mut,inherit);text-decoration:underline;cursor:pointer;opacity:.85}
 /* Paket J+: Fenster der Bibliothek straffen – Kopf in einer Zeile, Namensfeld ohne Beschriftung, volle Breite, Mikrofon im Feld (senkrecht mittig) */
-.mx .bib-fkopf>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mx .bib-fkopf>span{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
 @media (max-width:479px){.mx .bib-vor{display:none}}
 .mx .bib-feld{position:relative;display:block;width:100%;margin:10px 0 2px}
 .mx .bib-feld input.feld{display:block;width:100%;padding:10px 44px 10px 12px;font-size:15px}

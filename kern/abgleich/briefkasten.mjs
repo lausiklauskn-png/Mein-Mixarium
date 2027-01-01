@@ -6,6 +6,12 @@
 //  - Geschrieben wird ein Teil nur auf den Stand, den man gelesen hat (409 = neu lesen, mischen). Nur 410 heißt „beendet“; 403, 404 und 500 trennen nie.
 /** Vorgabe; jede App und jedes Fach kann einen anderen Server nennen (`netz(server)`). */
 export const SERVER = 'https://dateien.family-projekt.de';
+/** Statt eines Servers: der Briefkasten auf demselben Handy (Klaus 30.12.2026: „innerhalb des Handys“). `handy:<App>` nennt die App, in der er liegt; dorthin kommt man nur über Android (paket/android/HandyFach.java.vorlage),
+ *  nie über das Netz. Die App reicht den Weg herein: ruf(adresse, { art, pfad, token, fach, stand, bytes }) → { status, stand, bytes } (Bytes als Base64). */
+const HANDY = /^handy:[a-z][a-z0-9_]*(\.[a-z0-9_]+)+$/;
+let handyRuf = null;
+export const handySetzen = (ruf) => { handyRuf = ruf; };
+export const istHandy = (server) => HANDY.test(String(server || ''));
 let FORMAT = 'kueche-abgleich-1';
 /** Kennwort des Formats: gehört zu jedem abgeleiteten Schlüssel. Eine App setzt es einmal beim Laden; danach nie ändern, sonst findet kein verbundenes Gerät sein Fach mehr. */
 export const formatSetzen = (f) => { FORMAT = String(f); };
@@ -47,25 +53,39 @@ export async function bildAuspacken(b, name, roh) { const a = await auf(b, name,
 /** `bereich`: wofür das Fach ist; ein Zugangscode kann auf einen Bereich begrenzt sein (Datei-Post: Rezepte und Akten sind getrennt). */
 export function netz(server = SERVER, bereich = 'kueche') {
   async function ruf(pfad, { method = 'GET', json, bytes, kopf = {}, frist = 30000 } = {}) {
+    if (istHandy(server)) { if (!handyRuf) nein('netz'); let r; try { r = await handyRuf(server, { art: method, pfad, token: kopf['x-fach-token'] || json?.token, ...(json?.fach ? { fach: json.fach } : {}), stand: Number(kopf['x-stand']) || 0, ...(bytes ? { bytes: b64(bytes) } : {}) }); } catch { nein('netz'); }
+      if (!r?.status || r.status >= 500) nein('netz'); return { status: r.status, ok: r.status < 300, stand: r.stand || 0, bytes: unb64(r.bytes || '') }; }
     const ende = new AbortController(), uhr = setTimeout(() => ende.abort(), frist);
     try { const r = await fetch(`${server}/api/briefkasten${pfad}`, { method, signal: ende.signal, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', headers: { ...(json ? { 'content-type': 'application/json' } : {}), ...kopf }, body: bytes || (json ? JSON.stringify(json) : undefined) });
       return { status: r.status, ok: r.ok, stand: Number(r.headers.get('x-stand')), bytes: new Uint8Array(await r.arrayBuffer()) }; }   /* der Inhalt gehört mit in die Frist */
     catch { return nein('netz'); } finally { clearTimeout(uhr); }
   }
   const lies = (r) => { let d = {}; try { d = JSON.parse(dec.decode(r.bytes)); } catch { /* kein JSON */ } if (!r.ok) throw new AbgleichFehler(typeof d.fehler === 'string' ? d.fehler : String(r.status)); return d; };
-  const mit = (b) => ({ 'x-fach-token': b.token });
+  const mit = (b, besitz) => ({ 'x-fach-token': b.token, ...(besitz ? { 'x-fach-besitz': besitz } : {}) }), ausweis = (k) => (typeof k === 'string' ? { kennung: k } : { pass: k.pass });   /* Zugangscode, oder der Schein nach den vier Ziffern */
   return {
+    /** Die vier Ziffern statt einer Einladung (Datei-Post `freischalten.mjs`): richtig → ein Schein für eigene Fächer, eine Stunde lang. Sie öffnen nie etwas Vorhandenes. */
+    frei: async (ziffern) => { try { return { pass: lies(await ruf(`/frei/${bereich}`, { method: 'POST', json: { ziffern } })).pass }; } catch (e) { throw e?.art === 'ziffern' ? new AbgleichFehler('freiziffern') : e; } },
+    /** `besitz`: Gäste einer Liste oder Bibliothek hängen am selben Fach; vergeben darf die Ziffern nur, wer auch das Geheimnis vom Anlegen kennt. */
+    freiLage: async (b, besitz) => lies(await ruf(`/${b.fach}/frei/${bereich}`, { kopf: mit(b, besitz) })),
+    freiSetzen: async (b, ziffern, besitz) => { lies(await ruf(`/${b.fach}/frei/${bereich}`, { method: 'PUT', json: { ziffern }, kopf: mit(b, besitz) })); },
+    /** Eine Tür vor ein Fach (kern/abgleich/tuer.mjs): eigener Weg, dort zählt der Server falsche Versuche. */
+    tuerAnlegen: async (b, t) => { lies(await ruf(`/${b.fach}/tuer`, { method: 'POST', json: { fach: t.fach, token: t.token }, kopf: mit(b) })); },
+    tuerListe: async (t) => lies(await ruf(`/tuer/${t.fach}`, { kopf: mit(t) })).teile || {},
+    tuerHolen: async (t, name) => { const r = await ruf(`/tuer/${t.fach}/teil/${name}`, { kopf: mit(t) }); if (r.status === 404) return null; if (!r.ok) lies(r); return r.bytes; },
+    tuerTeil: async (t, name, stand, bytes) => { const r = await ruf(`/tuer/${t.fach}/teil/${name}`, { method: 'PUT', bytes, kopf: { ...mit(t), 'x-stand': String(stand), 'content-type': 'application/octet-stream' } }); if (r.status !== 409) lies(r); },
     /** `tage`: wie lange ein Teil liegen bleibt (höchstens 15; ohne Angabe die Vorgabe des Servers, 7). Die Datenschutzerklärung der App nennt dieselbe Zahl. */
-    anlegen: async (kennung, b, tage) => lies(await ruf('/faecher', { method: 'POST', json: { kennung, bereich, fach: b.fach, token: b.token, ...(tage ? { teilTage: tage } : {}) } })),
+    anlegen: async (kennung, b, tage, besitz) => lies(await ruf('/faecher', { method: 'POST', json: { ...ausweis(kennung), bereich, fach: b.fach, token: b.token, ...(tage ? { teilTage: tage } : {}), ...(besitz ? { besitz } : {}) } })),
+    /** { teile, platz? }: `platz` nennt der Server nur, wer über die vier Ziffern kam (Bytes für alles zusammen). */
+    inhalt: async (b) => { const d = lies(await ruf(`/${b.fach}`, { kopf: mit(b) })); return { teile: d.teile || {}, platz: d.platz || 0 }; },
     liste: async (b) => lies(await ruf(`/${b.fach}`, { kopf: mit(b) })).teile || {},
     /** { stand, bytes } oder null, wenn es den Teil nicht gibt. */
     holen: async (b, name) => { const r = await ruf(`/${b.fach}/teil/${name}`, { kopf: mit(b), frist: 120000 }); if (r.status === 404) return null; if (!r.ok) lies(r); return { stand: r.stand, bytes: r.bytes }; },
     /** Ein Fach, dessen Teile liegen bleiben (gemeinsame Rezeptbücher). `besitz`: nur wer das kennt, kann es für alle beenden. Ein älterer Server kennt das nicht und würde nach Tagen löschen: dann lieber gar nicht. */
-    anlegenBleibt: async (kennung, b, besitz) => { const d = lies(await ruf('/faecher', { method: 'POST', json: { kennung, bereich, fach: b.fach, token: b.token, bleibt: true, besitz } })); if (d.bleibt !== true) { await ruf(`/${b.fach}`, { method: 'DELETE', kopf: mit(b) }).catch(() => {}); nein('altserver'); } return d; },
+    anlegenBleibt: async (kennung, b, besitz) => { const d = lies(await ruf('/faecher', { method: 'POST', json: { ...ausweis(kennung), bereich, fach: b.fach, token: b.token, bleibt: true, besitz } })); if (d.bleibt !== true) { await ruf(`/${b.fach}`, { method: 'DELETE', kopf: mit(b) }).catch(() => {}); nein('altserver'); } return d; },
     /** Neuer Stand, oder null bei 409 (jemand war schneller). */
     legen: async (b, name, stand, bytes) => { const r = await ruf(`/${b.fach}/teil/${name}`, { method: 'PUT', bytes, frist: 180000, kopf: { ...mit(b), 'x-stand': String(stand), 'content-type': 'application/octet-stream' } }); return r.status === 409 ? null : lies(r).stand; },
     teilWeg: async (b, name, stand) => { const r = await ruf(`/${b.fach}/teil/${name}`, { method: 'DELETE', kopf: { ...mit(b), 'x-stand': String(stand) } }); return r.ok; },
-    beenden: async (b, besitz) => { const r = await ruf(`/${b.fach}`, { method: 'DELETE', kopf: { ...mit(b), ...(besitz ? { 'x-fach-besitz': besitz } : {}) } }); if (!r.ok && r.status !== 404 && r.status !== 410) lies(r); },
+    beenden: async (b, besitz) => { const r = await ruf(`/${b.fach}`, { method: 'DELETE', kopf: mit(b, besitz) }); if (!r.ok && r.status !== 404 && r.status !== 410) lies(r); },
     ruf, lies, mit,
   };
 }
@@ -75,7 +95,7 @@ export function codeForm(t) { const s = String(t || '').toUpperCase().replace(/[
 /** Was jemand eintippt oder einfügt: eine Einladung (`https://…/#einladung=CODE`, auch mitten in einer Nachricht) nennt Server und Zugangscode, sonst nur der Code. */
 export function zugangLesen(t) { const m = /(https?:\/\/[^\s#]+)#einladung=([A-Za-z0-9-]+)/.exec(String(t || '')), c = codeForm(m ? m[2] : t); return c ? { code: c, server: m ? serverForm(m[1]) : null } : null; }
 /** Adresse eines eigenen Servers: nur https (auf dem eigenen Rechner auch http), ohne Pfad. null = keine Adresse. */
-export function serverForm(t) { const s = String(t || '').trim(); if (!s) return null; try { const u = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(s) ? s : `https://${s}`), hier = /^(?:localhost|127\.0\.0\.1|\[::1\])$/.test(u.hostname); return !u.username && (u.protocol === 'https:' || (u.protocol === 'http:' && hier)) && (hier || u.hostname.includes('.')) ? u.origin : null; } catch { return null; } }
+export function serverForm(t) { const s = String(t || '').trim(); if (!s) return null; if (istHandy(s)) return s; try { const u = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(s) ? s : `https://${s}`), hier = /^(?:localhost|127\.0\.0\.1|\[::1\])$/.test(u.hostname); return !u.username && (u.protocol === 'https:' || (u.protocol === 'http:' && hier)) && (hier || u.hostname.includes('.')) ? u.origin : null; } catch { return null; } }
 export async function codeKennung(code) { const k = await crypto.subtle.importKey('raw', enc.encode(code), 'PBKDF2', false, ['deriveBits']); return hex(new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode('datei-post:akte'), iterations: 600000 }, k, 512)).slice(32)); }
 
 // ---------- Verbinden ----------
