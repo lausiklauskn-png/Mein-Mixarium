@@ -2279,6 +2279,14 @@ Byte-gleich aus Sage `src/modules/` @ `77bce5d3`, sha256 geprüft: `03_embedding
 - ⚠ **Benannte Grenzen:** am Gerät und über den echten Server nicht gemessen · bei geschlossener App läuft nichts · Titel, Datum und Gästezahl einer Getränkekarte: speichern zwei zugleich, gilt das spätere Formular ganz ·
   zweimal dasselbe von Hand notiert steht zweimal da. Die Datenschutzseite nennt den Abgleich (Abschnitt 3a, acht Sprachen, von Klaus freigegeben 29.12.2026).
 
+## 🍹 Verbinden mit QR-Code (Klaus 01.01.2027: „den leichten Weg mit dem Scan machen … auch bei mein Rezeptbuch und Mixarium“, PWA 10.0.94, Kern 0.69.0 wie Mein Rezeptbuch 0.62.0)
+
+- `neu/verbinden-qr.mjs`: ein Gerät zeigt, das andere scannt, egal welches; wer schon verbunden ist, gibt. Zwei getrennte Wege: eigene Geräte („Mit anderen Geräten abgleichen“) und Freunde („Vom Server“, nur der Einladungslink). Ein Bild der einen Sorte öffnet nie ein Treffen der anderen.
+- ⛔ Übergeben wird erst, nachdem am gebenden Gerät die Zahl des anderen abgetippt ist (ein Versuch) und gewählt ist, was es bekommt; am nehmenden wird dieselbe Zahl bestätigt. Treffpunkt: `kern/abgleich/verbinden-qr.mjs` (aus der Familienakte, nie von Hand ändern).
+- ⚠ `zeichne()` schreibt die ganze Seite neu. Der Inhalt dieses Fensters ist darum EIN Element, das danach wieder eingehängt wird (`einhaengen`); sonst wären Kamera und halb getippte Zahl bei jeder Meldung weg.
+- Android: Kamera-Erlaubnis (nicht verpflichtend) und `KameraReste` (alte Fotos aus „Foto machen“ gehen beim Start). Der QR-Leser jsQR liegt mit Lizenz im Paket und lädt erst beim Scannen.
+- Proben `tests/smoke_neu_qr_verbinden.mjs` (GEGEN=1 bis 5), `tests/getraenke/verbinden-qr.test.mjs`. Kamera nur gestellt, nicht am Gerät.
+
 ## 🍹 Ein einzelnes Getränk in die gemeinsame Bibliothek (Klaus 01.01.2027, PWA 10.0.93, Kern 0.68.0 wie Mein Rezeptbuch 0.61.0)
 
 - **Klaus:** „ich kann ein Rezept in meine Bibliothek legen und es wird dann mit einem Klick auf den Server gelegt … andere … abholen oder können es bearbeiten als eigene Version“.

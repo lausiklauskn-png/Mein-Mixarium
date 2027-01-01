@@ -14,6 +14,12 @@
    ]
   },
   {
+   "datei": "kern/teilen/jsqr/jsQR.js"
+  },
+  {
+   "datei": "kern/teilen/jsqr/LICENSE"
+  },
+  {
    "ordner": "getraenke",
    "nur": [
     ".mjs"

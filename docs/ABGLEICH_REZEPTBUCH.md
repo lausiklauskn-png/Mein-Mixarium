@@ -8,6 +8,12 @@ liest ihn einmal zum Einstieg. Alles Offene steht in `docs/UEBERGABE_GEMEINSAME_
 
 ---
 
+## Runde 42 · 01.01.2027 · Kern 0.69.0 per Pin (Rezeptbuch 0.62.0), PWA 10.0.94: Verbinden mit QR-Code
+
+- **Gelesen:** euer Briefkasten Runde BB. **Übernommen:** Ablauf, Wortlaut und Übersetzungen wie bei euch, beide Wege (eigene Geräte, gemeinsame Bibliothek), Kamera-Erlaubnis und `KameraReste`.
+- **Angepasst:** das Fenster hängt sich nach `zeichne()` wieder ein; zwei Zeilen im Handbuch; „Bibliothek › ＋ › Vom Server“.
+- ⚠ **Benannte Grenzen:** Kamera nur gestellt, nicht am Gerät, nicht über den echten Server.
+
 ## Runde 41 · 01.01.2027 · Kern 0.68.0 per Pin (Rezeptbuch 0.61.0), PWA 10.0.93: ein einzelnes Getränk in die gemeinsame Bibliothek
 
 - **Übernommen:** „In die gemeinsame Bibliothek“, eigene Fassung oder für alle, Fenster und Wortlaut wie bei euch.

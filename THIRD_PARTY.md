@@ -7,6 +7,7 @@ Lizenz-Hinweis beim Weitergeben erhalten bleibt.
 | Wo | Bibliothek | Lizenz | Wie eingebunden |
 |---|---|---|---|
 | QR-Codes in der App | qrcode-generator, Kazuhiko Arase | MIT | eingebettet in `index.html`, Lizenz-Kopf erhalten |
+| QR-Code lesen (Geräte verbinden) | jsQR, Cosmo Wolfe | Apache License 2.0 | im Depot unter `kern/teilen/jsqr/`, mit Lizenz, erst beim Scannen geladen |
 | Fehlersuche (nur auf Wunsch) | Eruda 3, liriliri | MIT | beim Gebrauch von jsDelivr geladen |
 | Symbole der neuen Fassung (`neu/`) | Phosphor Icons 2.1.1 (Duotone), Phosphor Icons | MIT | nur die genutzten Symbole, eingebettet in `neu/vorlaeufig/symbole.mjs` |
 

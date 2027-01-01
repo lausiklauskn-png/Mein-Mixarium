@@ -1421,3 +1421,5 @@ body.abg-laeuft [data-a=abg-jetzt] .ico{animation:abg-dreh 1.2s linear infinite}
 .mx .abg-fehler{color:#b3261e}.mx .abg-fehler:empty{display:none}.mx.dunkel .abg-fehler{color:#ff9d9d}
 .mx .abg-frage{border:1px solid #b3261e;border-radius:12px;padding:10px 12px;margin:0 0 12px}.mx .abg-frage p{margin:0 0 8px}
 .mx .abg-zahl{color:var(--ink);font-size:44px;font-weight:750;letter-spacing:.18em;text-align:center;margin:6px 0 12px;font-variant-numeric:tabular-nums}.mx .abg-zahlfeld{font-size:26px;letter-spacing:.3em;text-align:center}
+/* Verbinden mit QR-Code (verbinden-qr.mjs) */
+.mx .qr-bild svg{display:block;width:min(300px,76vw,50vh);height:auto;margin:4px auto 10px;border-radius:8px}.mx .qr-film{display:block;width:100%;max-height:44vh;min-height:120px;object-fit:cover;border-radius:12px;background:#111;margin:4px 0 10px}.mx .qr-film[hidden]{display:none}.mx .qr-foto{display:inline-flex;align-items:center;cursor:pointer}.mx [data-qr-fenster] .reihe{flex-wrap:wrap}
