@@ -174,6 +174,7 @@ export const handbuch = (L) => [
     [L('Haken „Eine Bewertung genügt“ → sonst braucht es drei.', 'Tick “One rating is enough” → otherwise it takes three.'), 'labSolo'],
   ]],
   ['bibliothek', L('Bibliothek und Tresor', 'Library and vault'), [
+    [L('Getränk › Zeichen „Bibliothek“ → ins gemeinsame Buch; beim Ändern: eigene Fassung oder für alle', 'Drink › “Library” symbol → into the shared book; when editing: my version or for everyone'), 'bib'],
     [L('Bibliothek → „Vom Server“ → gemeinsame Bücher mit Freunden holen, ergänzen, „Aktualisieren“.', 'Library → “From the server” → get shared books with friends, add to them, “Refresh”.'), 'bib'],
     [L('Bibliothek in der Leiste → mehrere Getränkebücher; Tipp auf ein Buch → wechseln oder dazunehmen; ✎ → umbenennen.', 'Library in the bar → several drinks books; tap a book → switch or add; ✎ → rename.'), 'bib'],
     [L('Einstellungen → Sichern → „Tresor-Ordner wählen“ → alle Sicherungen an einem Ort, automatisch einmal am Tag.', 'Settings → Backup → “Choose vault folder” → all backups in one place, automatically once a day.'), 'toWaehlen'],

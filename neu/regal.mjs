@@ -8,7 +8,7 @@ import { regal, einladungLesen } from '../kern/abgleich/regal.mjs';
 import { serverForm } from '../kern/abgleich/briefkasten.mjs';
 import { fuelle } from '../kern/oberflaeche/sprache.mjs';
 
-/** app: { L, esc, I, frag, Z, TUN, A(), setzeA, E(), einstSichern, sichern, zeichne, melde, frage, fZu, getr, lager, gespeichert(), diktatLaeuft, teilText, bib { bereit, neuesBuch(name) → Name des leeren, geöffneten Buchs oder null, da(name) } } */
+/** app: { L, esc, I, frag, Z, TUN, A(), setzeA, E(), einstSichern, sichern, zeichne, melde, frage, fZu, getr, getraenkNeu(uid, tun), alleAendern(war, uid), lager, gespeichert(), diktatLaeuft, teilText, bib { bereit, neuesBuch(name) → Name des leeren, geöffneten Buchs oder null, da(name) } } */
 export function regalUi(app) {
   const { L, esc, I: ic, frag, Z, TUN, melde } = app; const E = () => app.E(), buch = () => E().buch?.name || '';
   let laeuft = null, mein = null, merk = null;
@@ -79,7 +79,33 @@ export function regalUi(app) {
   /** Knöpfe für das Fenster des offenen Buchs. */
   function buchKnoepfe(name) { return !x.an() ? '' : x.verbunden(name) ? `<button class="knopf" data-a="rg-aktualisieren">${ic('abgleich')}${L('Aktualisieren', 'Refresh')}</button><button class="knopf hell" data-a="rg-weggenommen">${L('Hier weggenommen', 'Removed here')}</button>` : `<button class="knopf hell" data-a="rg-hinauf">${ic('plus')}${L('Auf den Server legen', 'Put on the server')}</button>`; }
 
+  // ---------- Ein einzelnes Getränk (Klaus 01.01.2027: „mit einem Klick auf den Server gelegt … oder können es bearbeiten als eigene Version“), wie Mein Rezeptbuch 0.61.0 ----------
+  const undo = () => L('Rückgängig', 'Undo'), still = () => { Z.toast = ''; Z.toastKnopf = ''; } /* eine Meldung läge sonst auf den Knöpfen der Frage */, einzeln = (tun) => Object.assign(tun, { einzeln: true }), ohneEigen = ({ eigen: _e, ...r }) => r;
+  const hereinWennOffen = async (id) => { if (x.offen() === id) await aktualisieren(false, true); };
+  /** Genau dieses Getränk in das Buch `id`. Steht dort schon ein anderer Text, wird gefragt. */
+  async function legen(id, r, wie) {
+    fensterZu(); melde(L('Einen Moment …', 'One moment …')); let y; try { y = await x.rezeptDazu(id, r, wie); } catch (f) { melde(satz(f)); return; } const hier = x.offen() === id, neuHier = hier && !r.eigen;
+    if (y.gleich) { if (hier && r.eigen) app.getraenkNeu(r.uid, ohneEigen); melde(fuelle(L('„{0}“ steht schon in „{1}“', '“{0}” is already in “{1}”'), r.name, y.buch)); return; }
+    if (y.da) { x.wartet = { id, r }; still(); zeige(`${kopf(fuelle(L('Schon in „{0}“', 'Already in “{0}”'), y.buch))}<p class="ftext">${esc(fuelle(L('„{0}“ steht dort mit anderem Text.', '“{0}” is there with different text.'), r.name))}</p><div class="reihe"><button class="knopf" data-a="rg-rezept-zweite">${L('Als zweite Fassung dazulegen', 'Add as a second version')}</button><button class="knopf hell" data-a="rg-rezept-ersetzen">${L('Für alle ersetzen', 'Replace for everyone')}</button>${zu}</div>`); return; }
+    if (hier && y.uid === r.uid) app.getraenkNeu(r.uid, ohneEigen); await hereinWennOffen(id);
+    melde(fuelle(L('Jetzt in „{0}“', 'Now in “{0}”'), y.buch), undo(), einzeln(async () => { try { if (hier && y.uid === r.uid && !y.vorher) app.getraenkNeu(r.uid, (z) => ({ ...z, eigen: 1 }));   /* zurückgenommen: hier bleibt es, nur bei dir */ const ok = await x.rezeptZurueck(y); await hereinWennOffen(id); melde(ok ? (neuHier ? fuelle(L('„{0}“ steht wieder nur bei dir', '“{0}” is only here again'), y.name) : fuelle(L('„{0}“ ist wieder aus „{1}“ genommen', '“{0}” was taken out of “{1}” again'), y.name, y.buch)) : L('Inzwischen hat es jemand geändert. Es bleibt im gemeinsamen Buch.', 'Someone has changed it in the meantime. It stays in the shared book.')); } catch (f) { melde(satz(f)); } }));
+  }
+  /** Ein geändertes Getränk des offenen gemeinsamen Buchs gleich für alle; `war`: wie es vorher aussah. */
+  async function fuerAlle(war) {
+    const r = app.getr(war.uid), id = x.offen(); if (!r || !id) return; let y; try { y = await x.rezeptDazu(id, r, 'ersetzen', war); } catch (f) { melde(`${satz(f)} ${L('Mit „Aktualisieren“ geht es später hinaus.', 'It goes out later with “Refresh”.')}`); return; }
+    if (y.streit) { melde(fuelle(L('„{0}“ hat inzwischen auch jemand anderes geändert', 'Someone else has changed “{0}” too'), r.name), L('Aktualisieren', 'Refresh'), () => A['rg-aktualisieren']()); return; }
+    await hereinWennOffen(id); if (y.gleich) { melde(L('Für alle geändert', 'Changed for everyone')); return; }
+    melde(L('Für alle geändert', 'Changed for everyone'), undo(), einzeln(async () => { try { const ok = await x.rezeptZurueck(y); if (ok) app.getraenkNeu(war.uid, () => structuredClone(war)); await hereinWennOffen(id); melde(ok ? L('Wie vorher', 'As before') : L('Inzwischen hat es jemand geändert. Es bleibt im gemeinsamen Buch.', 'Someone has changed it in the meantime. It stays in the shared book.')); } catch (f) { melde(satz(f)); } }));
+  }
+  /** Die Änderung steht schon in der eigenen Fassung `neu`; wer nichts sagt, behält sie so. */
+  function frageAlle(war, neu) { x.wartet = { war, neu }; still(); zeige(`${kopf(fuelle(L('„{0}“ gehört allen', '“{0}” belongs to everyone'), war.name))}<p class="ftext">${L('Deine Änderung steht in einer eigenen Fassung, nur bei dir.', 'Your change is in a version of your own, only here.')}</p><div class="reihe"><button class="knopf" type="button" data-a="fenster-zu">${L('Als eigene Fassung', 'As my version')}</button><button class="knopf hell" data-a="rg-fuer-alle">${L('Für alle ändern', 'Change for everyone')}</button></div>`); }
+
   const A = {
+    'rg-rezept': async () => { const r = app.getr(Z.uid); if (!r) return; await x.laden(); if (!x.an()) { zeige(ohneHtml()); return; } const offen = x.offen(); if (offen) return legen(offen, r); fensterZu(); melde(L('Einen Moment …', 'One moment …')); try { await x.buecher(); } catch (f) { melde(satz(f)); return; }
+      const l = x.lage().buecher; if (!l.length) { still(); zeige(listeHtml(L('Lege zuerst ein Buch auf den Server.', 'Put a book on the server first.'))); return; } if (l.length === 1) return legen(l[0].id, r);
+      x.wartet = { r }; still(); zeige(`${kopf(fuelle(L('„{0}“ in welches Buch?', 'Which book for “{0}”?'), r.name))}<div class="eliste" id="rg-wohin">${l.map((b) => zeile('rg-rezept-in', 'plus', b.name, `${anzahl(b.anzahl)}${b.von ? ` · ${b.von}` : ''}`, `data-id="${esc(b.id)}"`)).join('')}</div><div class="reihe" style="margin-top:12px">${zu}</div>`); },
+    'rg-rezept-in': (e) => { const w = x.wartet; x.wartet = null; if (w?.r) return legen(e.dataset.id, w.r); }, 'rg-rezept-zweite': () => { const w = x.wartet; x.wartet = null; if (w?.r) return legen(w.id, w.r, 'zweite'); }, 'rg-rezept-ersetzen': () => { const w = x.wartet; x.wartet = null; if (w?.r) return legen(w.id, w.r, 'ersetzen'); },
+    'rg-fuer-alle': () => { const w = x.wartet; x.wartet = null; fensterZu(); if (w?.war) return app.alleAendern(w.war, w.neu); },
     'rg-auf': () => auf().catch((f) => fehlerFenster(f)), 'rg-link': () => zeige(linkHtml()), 'rg-neu': () => zeige(neuHtml()), 'rg-aktualisieren': async () => { fensterZu(); melde(L('Einen Moment …', 'One moment …')); await aktualisieren(true); },
     'rg-einladen': async () => { const l = await x.einladung(); zeige(`${kopf(L('Freund einladen', 'Invite a friend'))}<p class="ftext">${L('Wer diesen Link hat, kann alle Bücher dieser Bibliothek lesen und ergänzen, sonst nichts von dir. Schick ihn nur Menschen, denen du das erlaubst.', 'Anyone with this link can read and add to all books in this library, nothing else of yours. Only send it to people you allow this.')}</p><input class="feld" id="rg-linkfeld" readonly value="${esc(l)}" aria-label="${L('Link', 'Link')}"><div class="reihe" style="margin-top:12px"><button class="knopf" data-a="rg-teilen">${ic('teilen')}${L('Teilen', 'Share')}</button><button class="knopf hell" data-a="rg-kopieren">${L('Kopieren', 'Copy')}</button>${zu}</div>`); },
     'rg-kopieren': async () => { const f = document.getElementById('rg-linkfeld'); try { await navigator.clipboard.writeText(f.value); melde(L('Link kopiert', 'Link copied')); } catch { f.focus(); f.select(); melde(L('Bitte den Link von Hand kopieren.', 'Please copy the link by hand.')); } },
@@ -102,7 +128,7 @@ export function regalUi(app) {
     catch (e) { if (offenHier()) zeige(f === 'rg-link' ? linkHtml(d.t, satz(e)) : neuHtml(d, satz(e))); else melde(satz(e)); }
   });
 
-  return { auf, aktualisieren, buchKnoepfe, verbunden: x.verbunden, loesen: x.loesen, laden: x.laden,
+  return { auf, aktualisieren, buchKnoepfe, rezept: A['rg-rezept'], geteilt: x.geteilt, fuerAlle, frageAlle, verbunden: x.verbunden, loesen: x.loesen, laden: x.laden,
     /** Für die Bibliothek: Zeichen je Buch und Zahl der neuen Bücher. */
     marken: () => { const l = x.lage(); return { hier: Object.fromEntries((l?.buecher || []).filter((b) => b.hier).map((b) => [b.hier, b.neu])), neue: (l?.buecher || []).filter((b) => !b.hier && b.neu).length }; },
     /** Ein Einladungslink, mit dem die App geöffnet wurde. */

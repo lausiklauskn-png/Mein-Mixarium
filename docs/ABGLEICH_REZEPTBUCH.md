@@ -8,6 +8,11 @@ liest ihn einmal zum Einstieg. Alles Offene steht in `docs/UEBERGABE_GEMEINSAME_
 
 ---
 
+## Runde 41 · 01.01.2027 · Kern 0.68.0 per Pin (Rezeptbuch 0.61.0), PWA 10.0.93: ein einzelnes Getränk in die gemeinsame Bibliothek
+
+- **Übernommen:** „In die gemeinsame Bibliothek“, eigene Fassung oder für alle, Fenster und Wortlaut wie bei euch.
+- **Nicht übernommen:** vier Ziffern und Code statt Link; das kommt hier gleich als QR-Code.
+
 ## Runde 40 · 29.12.2026 · Kern 0.59.0 per Pin (Rezeptbuch 0.47.1), PWA 10.0.92: gemeinsame Bücher auf dem Server
 
 - **Übernommen:** `kern/abgleich/regal.mjs`, Fenster wie bei euch. Ein Link gilt in beiden Apps, das Verzeichnis nennt je Buch die App.
